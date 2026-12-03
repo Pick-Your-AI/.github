@@ -22,7 +22,7 @@ python governance/organization.py --state /PRIVATE/organization-state \
   --source-revision "$(git rev-parse HEAD:governance)"
 ```
 
-`gh` supplies the current authenticated identity. Set `PUPPETEER_EXECUTABLE_PATH` for an existing Chromium installation if needed. Keep private state outside the repository and outside the public directory. The CLI never pushes or contacts role holders. A failed collection or export retains the last complete public directory and records a private failure sidecar. The lock rejects concurrent refreshes; reconcile a crashed process and its state before removing a surviving lock.
+`gh` supplies the current authenticated identity. Set `PUPPETEER_EXECUTABLE_PATH` for an existing Chromium installation if needed. Keep private state outside the repository and outside the public directory. The CLI never pushes or contacts role holders. A failed collection or export retains the last complete public directory and records private failure sidecars. Before collection or state writes, organization refresh acquires `routing-snapshot.json.refresh.lock`, then `model.json.refresh.lock`. The routing lock is shared with manual/event routing refreshes and cached resolver reads. An active or retained lock rejects a competing operation with `refresh_busy_or_reconciliation_required`; it does not collect or change cached data. Reconcile a crashed process and its state before removing a surviving lock.
 
 For routing from the exact same observation:
 
@@ -70,11 +70,60 @@ The #21 snapshot is not reused as a public roster approval. Its pending invitees
 
 Inspect the latest workflow summary, its source revision, pending artifact PR, private `status.json`, and the public observation time separately. Auth/permission failure, partial or repeated pages, malformed JSON, cycles, invalid mappings, inconsistent double observations, rendering failure and publication failure fail closed. Cached state has an integrity checksum; archive corrupt state privately and reconcile before retrying. Do not replace inaccessible data with `[]`.
 
+Both organization locks remain held throughout collection, rendering, the public
+directory swap and all private writes. Cached routing reads therefore cannot
+observe a new routing snapshot with an old complete status, and a manual routing
+refresh cannot overwrite an in-flight organization transaction. A successful
+transaction releases its own locks. A failed transaction releases them only after
+confirmed rollback and durable writes of **both** failure sidecars. Routing
+`last_success_at` identifies the retained routing snapshot's collection completion;
+organization `last_success_at` identifies the model's observation completion.
+These times can differ and neither becomes the failed attempt time.
+Routing failure sidecars also record the retained `snapshot_generation` completion
+time and content digest (or null when no previous snapshot existed). The cached
+reader uses that explicit identity even across clock adjustments. A marker from a
+different explicit generation cannot suppress a later successful observation;
+legacy markers retain the conservative behavior documented in the escalation guide.
+The retained routing identity is read from the actual locked routing cache before
+reading the model: manual or event refreshes may have advanced that cache since the
+model was collected. An absent or corrupt model never substitutes its older embedded
+routing observation for the current file. If the prior routing cache cannot be read,
+both locks remain held for reconciliation rather than recording a false absence.
+
+Before replacing data, refresh persists exact private originals as `0600` files
+in a `0700` `.refresh-*` directory under private state. Its `originals.json` records
+original modes and absent files. Rollback restores bytes and modes using copies,
+preserving the originals until recovery and failure-status persistence finish.
+The previous public bundle is retained as `last-good` inside a private temporary
+directory beside the output. Public originals are never placed inside the new
+public bundle. A first refresh has no last-good bundle: confirmed rollback removes
+newly installed data instead of inventing a prior observation.
+
+An unconfirmed rollback, unwritable failure sidecar or interrupt retains both
+locks and any remaining recovery originals. The original error remains available;
+rollback errors are grouped with it and failure-marker errors add a diagnostic
+note. Stop organization, manual and event refreshes before an authorized operator
+privately inspects both lock receipts, backup manifest, retained originals, current
+private state and the public bundle. Restore or verify the last-good bytes and
+modes (including recorded absence), synchronize files/directories, and durably
+record failed-attempt status before clearing the locks. Do not expire locks by age
+or PID, delete backups prematurely, or use a complete sidecar alone as evidence of
+a committed transaction. An interrupt after successful persistence may leave locks
+after backups have been removed; verify the whole bundle and its matching model,
+routing snapshot and completion statuses before accepting that state. Missing
+backups alone do not prove either success or a first refresh. Keep reads blocked
+when the last-good state cannot be established.
+
 Disable the workflow through GitHub Actions to stop publication. Revert a faulty generator through the normal reviewed PR path, retain private failure evidence, then manually refresh and verify. Revert a faulty published artifact commit if necessary. Never rewrite the historical snapshot branch or delete audit evidence. The last merged directory stays available when a new observation or artifact PR fails.
 
 ## Verification boundary
 
 Tests and the [acceptance ledger](ORGANIZATION_ACCEPTANCE.md) distinguish fixtures, live authenticated reads, fresh-VM tests, independent code review, hosted checks, merge, actual scheduled execution and visible publication. Do not close #17 based on this chart extension: cross-repository flows, real event delivery, activation and its other acceptance criteria remain separately tracked.
+
+Synthetic local persistence, interruption and lock-contention tests establish
+behavior under their injected failures only. They do not establish production
+filesystem crash durability, live collection, active scheduling, deployed event
+delivery or operator recovery on a real persistent store.
 
 ## Prepared handoff to the existing website host
 
