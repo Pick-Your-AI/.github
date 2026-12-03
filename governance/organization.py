@@ -383,6 +383,29 @@ def render(public, output):
     return sources
 
 
+def _sync_bundle(directory):
+    """Persist the validated flat bundle before discarding recovery copies."""
+    for path in directory.iterdir():
+        with path.open('rb') as stream:
+            os.fsync(stream.fileno())
+    router.sync_directory(directory)
+
+
+def _restore_private(path, original, mode):
+    """Restore exact bytes/mode without consuming the durable original."""
+    temporary = Path(tempfile.mkdtemp(prefix='.refresh-restore-', dir=original.parent))
+    try:
+        restored = temporary / path.name
+        shutil.copyfile(original, restored)
+        restored.chmod(mode)
+        with restored.open('rb') as stream:
+            os.fsync(stream.fileno())
+        os.replace(restored, path)
+        router.sync_directory(path.parent)
+    finally:
+        shutil.rmtree(temporary, ignore_errors=True)
+
+
 def refresh(policy, mapping, state, output, source_revision, api=None, exporter=None):
     """Private durable state + staged public output; preserve last-good on failure.
 
@@ -397,9 +420,35 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
         raise router.RoutingError('Private state and public output must not overlap')
     state.mkdir(parents=True, exist_ok=True)
     snapshot, status = state / 'model.json', state / 'status.json'
-    with router.snapshot_lock(snapshot):
+    routing_snapshot = state / 'routing-snapshot.json'
+    private_paths = [snapshot, state / 'hierarchy.mmd', routing_snapshot,
+                     state / 'routing-status.json', status]
+    # Reject aliases before choosing locks or writing failure markers. The
+    # routing projection must use the same lock as manual refresh/cache reads.
+    for path in private_paths:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise router.RoutingError('Private state must be a regular file')
+    router.distinct_paths([*private_paths, router.refresh_lock_path(snapshot),
+                           router.refresh_lock_path(routing_snapshot)])
+    with router.snapshot_lock(routing_snapshot) as routing_lock, router.snapshot_lock(snapshot) as model_lock:
+        # Arm only after both acquisitions: a busy model lock must release the
+        # routing lock we just acquired, without collecting or changing data.
+        routing_lock['retain'] = model_lock['retain'] = True
         previous = None
+        previous_success = previous_routing_success = None
+        previous_routing_generation = None
+        previous_routing_known = False
+        private_backup = tmp = None
+        rollback_confirmed = True
+        cleanup_public = True
         try:
+            # Manual/event refreshes may advance this shared cache without
+            # changing the organization model. Bind failure to the actual file
+            # under its lock, including when the model is absent or corrupt.
+            if routing_snapshot.exists():
+                previous_routing_generation = router.snapshot_generation(router.read_json(routing_snapshot))
+                previous_routing_success = previous_routing_generation['completed_at']
+            previous_routing_known = True
             if snapshot.exists():
                 previous = router.read_json(snapshot)
                 # Old policy may legitimately differ; verify persisted bytes.
@@ -407,6 +456,7 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                 expected = check.pop('integrity_sha256', None)
                 if expected != router.digest(check):
                     raise router.RoutingError('Corrupt cached model; reconcile before refresh')
+                previous_success = previous['observation']['completed_at']
             model = copy.deepcopy(collect(policy, mapping, source_revision, api))
             public = public_model(model, policy, mapping)
             if output.exists() and any(path.is_symlink() or not path.is_file() for path in output.iterdir()):
@@ -459,9 +509,7 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                 # succeeds. Private backups stay outside the public tree and
                 # retain their original bytes and permissions for rollback.
                 private_backup = Path(tempfile.mkdtemp(prefix='.refresh-', dir=state))
-                private_paths = [snapshot, state / 'hierarchy.mmd', state / 'routing-snapshot.json',
-                                 state / 'routing-status.json', status]
-                originals, touched = {}, []
+                originals, modes, touched = {}, {}, []
                 backup = Path(tmp) / 'last-good'
                 public_installed = False
                 try:
@@ -470,20 +518,36 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                             raise router.RoutingError('Private state must be a regular file')
                         originals[path] = private_backup / path.name if path.exists() else None
                         if originals[path] is not None:
-                            shutil.copy2(path, originals[path])
+                            modes[path] = router._backup_snapshot(path, originals[path])
+                    # Record original absence/modes for operator recovery after
+                    # interruption; backups themselves are always private.
+                    router.atomic_write(private_backup / 'originals.json', router.dump({
+                        path.name: modes.get(path) for path in private_paths}), private=True)
+                    router.sync_directory(state)
+                    _sync_bundle(staged)
+                    # From here, even BaseException must preserve both sets of
+                    # originals. Only confirmed recovery permits cleanup.
+                    rollback_confirmed = False
+                    cleanup_public = False
                     if changed and output.exists():
                         os.replace(output, backup)
+                        _sync_bundle(backup)
+                        router.sync_directory(tmp)
+                        router.sync_directory(output.parent)
                     if changed:
-                        os.replace(staged, output)
                         public_installed = True
+                        os.replace(staged, output)
+                        router.sync_directory(tmp)
+                        router.sync_directory(output.parent)
                     model['integrity_sha256'] = router.digest(model)
                     writes = [
                         (snapshot, router.dump(model)),
                         (state / 'hierarchy.mmd', private_hierarchy(model)),
                         (state / 'routing-snapshot.json', router.dump(model['routing'])),
                         (state / 'routing-status.json', router.dump({
-                            'schema_version': 1, 'status': 'complete', 'attempted_at': model['observation']['completed_at'],
-                            'last_success_at': model['observation']['completed_at']})),
+                            'schema_version': 1, 'status': 'complete', 'attempted_at': model['routing']['collection']['completed_at'],
+                            'last_success_at': model['routing']['collection']['completed_at'],
+                            'content_sha256': model['routing']['collection']['content_sha256']})),
                         (status, router.dump({'status': 'complete', 'observed_at': model['observation']['completed_at'],
                                              'changed': changed, 'content_sha256': semantic(public), 'published_at': None})),
                     ]
@@ -498,15 +562,23 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                         try:
                             if originals[path] is None:
                                 path.unlink(missing_ok=True)
+                                router.sync_directory(path.parent)
                             else:
-                                os.replace(originals[path], path)
+                                _restore_private(path, originals[path], modes[path])
                         except OSError as rollback_error:
                             rollback_errors.append(rollback_error)
                     try:
-                        if public_installed:
+                        if public_installed and output.exists():
                             shutil.rmtree(output)
+                            router.sync_directory(output.parent)
                         if backup.exists():
-                            os.replace(backup, output)
+                            # Keep last-good until both failure markers are
+                            # durable, even if the restore rename/fsync fails.
+                            restored = Path(tmp) / 'restore' / 'last-good'
+                            shutil.copytree(backup, restored)
+                            _sync_bundle(restored)
+                            os.replace(restored, output)
+                            router.sync_directory(output.parent)
                     except OSError as rollback_error:
                         rollback_errors.append(rollback_error)
                     if rollback_errors:
@@ -515,33 +587,46 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                         cleanup_public = False
                         raise ExceptionGroup('Refresh rollback failed; reconcile retained private backups',
                                              [error, *rollback_errors]) from None
-                    shutil.rmtree(private_backup, ignore_errors=True)
+                    rollback_confirmed = True
                     raise
                 else:
                     # Persistence has committed. Cleanup can leave private
                     # backups behind, but must not report a failed refresh.
                     shutil.rmtree(private_backup, ignore_errors=True)
+                    cleanup_public = True
             finally:
                 if cleanup_public:
                     shutil.rmtree(tmp, ignore_errors=True)
+            routing_lock['retain'] = model_lock['retain'] = False
             return changed
         except Exception as error:
             failures = [
                 (status, {'status': 'failed', 'attempted_at': router.now(),
-                          'last_success_at': previous['observation']['completed_at'] if previous else None,
+                          'last_success_at': previous_success,
                           'detail': 'Refresh failed; inspect private collector logs before using retained state.'}),
                 (state / 'routing-status.json', {
                     'schema_version': 1, 'status': 'failed', 'attempted_at': router.now(),
-                    'last_success_at': previous['observation']['completed_at'] if previous else None,
+                    'last_success_at': previous_routing_success,
+                    'snapshot_generation': previous_routing_generation,
                     'errors': [{'category': 'organization_refresh_failed', 'http_status': None}]}),
             ]
+            failure_status_confirmed = True
             for path, failure in failures:
                 try:
                     router.atomic_write(path, router.dump(failure), private=True)
-                except OSError:
+                except Exception:
                     # Still attempt the routing failure marker if status.json
                     # is unwritable, and preserve the original refresh error.
                     error.add_note('A refresh failure sidecar could not be persisted.')
+                    failure_status_confirmed = False
+            if previous_routing_known and rollback_confirmed and failure_status_confirmed:
+                if private_backup is not None:
+                    shutil.rmtree(private_backup, ignore_errors=True)
+                if tmp is not None:
+                    shutil.rmtree(tmp, ignore_errors=True)
+                routing_lock['retain'] = model_lock['retain'] = False
+            else:
+                error.add_note('Refresh locks and recovery originals retained; reconcile before retrying.')
             raise
 
 
