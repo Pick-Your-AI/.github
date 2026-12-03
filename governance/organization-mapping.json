@@ -328,6 +328,87 @@
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22"
       ]
+    },
+    {
+      "id": "voice-builder",
+      "name": "Voice Builder",
+      "teams": [
+        20982418,
+        20982419
+      ],
+      "repositories": [
+        1481584837
+      ],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ]
+    },
+    {
+      "id": "schema",
+      "name": "Schema",
+      "teams": [
+        20982449,
+        20982450
+      ],
+      "repositories": [
+        1481586300
+      ],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ]
+    },
+    {
+      "id": "hardware-infrastructure",
+      "name": "Hardware & Infrastructure",
+      "teams": [
+        20422305,
+        20422306,
+        20982459,
+        20982461
+      ],
+      "repositories": [
+        1481587224
+      ],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ]
+    },
+    {
+      "id": "data-quality",
+      "name": "Data Quality",
+      "teams": [
+        20982473,
+        20982474
+      ],
+      "repositories": [
+        1481588537
+      ],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ]
+    },
+    {
+      "id": "volunteer-operations",
+      "name": "Volunteer Operations",
+      "teams": [],
+      "repositories": [
+        1439294441
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BpZWN"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ]
     }
   ],
   "project_responsibilities": []

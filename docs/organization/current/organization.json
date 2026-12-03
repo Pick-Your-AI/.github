@@ -239,6 +239,87 @@
         20422276,
         20422282
       ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "voice-builder",
+      "name": "Voice Builder",
+      "projects": [],
+      "repositories": [
+        1481584837
+      ],
+      "teams": [
+        20982418,
+        20982419
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "schema",
+      "name": "Schema",
+      "projects": [],
+      "repositories": [
+        1481586300
+      ],
+      "teams": [
+        20982449,
+        20982450
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "hardware-infrastructure",
+      "name": "Hardware & Infrastructure",
+      "projects": [],
+      "repositories": [
+        1481587224
+      ],
+      "teams": [
+        20422305,
+        20422306,
+        20982459,
+        20982461
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "data-quality",
+      "name": "Data Quality",
+      "projects": [],
+      "repositories": [
+        1481588537
+      ],
+      "teams": [
+        20982473,
+        20982474
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "volunteer-operations",
+      "name": "Volunteer Operations",
+      "projects": [
+        "PVT_kwDOFHg4Xc4BpZWN"
+      ],
+      "repositories": [
+        1439294441
+      ],
+      "teams": []
     }
   ],
   "coverage": {
@@ -249,11 +330,11 @@
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-12-03T03:44:37Z",
-    "mapping_revision": "318d9e11135af519e1f0d1de22e50d1870ead371a62fbda9601d34fba4cf5be8",
+    "completed_at": "2026-12-03T04:02:01Z",
+    "mapping_revision": "1166192c46ce944506900d7bcedd8d71441e913ad554b6e9bb12abfab9a52f61",
     "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "f48eb98babbd98d3d59873013eb87aa657607bce"
+    "source_revision": "1069c382238a5d000a97a369bc4831c841696e6d"
   },
   "organization": {
     "id": 343423069,
@@ -3047,7 +3128,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-12-03T03:44:37Z",
+    "snapshot_content_verified_at": "2026-12-03T04:02:01Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
@@ -3312,33 +3393,16 @@
     "teams": []
   },
   "unmapped": {
-    "projects": [
-      "PVT_kwDOFHg4Xc4BpZWN"
-    ],
+    "projects": [],
     "repositories": [
-      1422014674,
-      1439294441,
-      1481584837,
-      1481586300,
-      1481587224,
-      1481588537
+      1422014674
     ],
     "teams": [
       20136531,
       20169020,
       20182720,
       20182744,
-      20422305,
-      20422306,
-      20424197,
-      20982418,
-      20982419,
-      20982449,
-      20982450,
-      20982459,
-      20982461,
-      20982473,
-      20982474
+      20424197
     ]
   }
 }
