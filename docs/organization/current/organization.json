@@ -249,11 +249,11 @@
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-10-30T04:33:35Z",
-    "mapping_revision": "235e6601f1e21cd4df5bdb84fdcb1bf957960111571768d34f32eb6cd3fde5b5",
+    "completed_at": "2026-12-03T03:44:37Z",
+    "mapping_revision": "318d9e11135af519e1f0d1de22e50d1870ead371a62fbda9601d34fba4cf5be8",
     "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "aa4682b0404237d2c6365c85c7c755ec85c9333b"
+    "source_revision": "f48eb98babbd98d3d59873013eb87aa657607bce"
   },
   "organization": {
     "id": 343423069,
@@ -338,6 +338,12 @@
       "project_id": "PVT_kwDOFHg4Xc4BpYpe",
       "state": "unresolved",
       "team_ids": []
+    },
+    {
+      "decision_refs": [],
+      "project_id": "PVT_kwDOFHg4Xc4BpZWN",
+      "state": "unresolved",
+      "team_ids": []
     }
   ],
   "projects": [
@@ -418,6 +424,12 @@
       "id": "PVT_kwDOFHg4Xc4BpYpe",
       "name": "Pick Your AI — Community — Education",
       "url": "https://github.com/orgs/Pick-Your-AI/projects/13"
+    },
+    {
+      "closed": false,
+      "id": "PVT_kwDOFHg4Xc4BpZWN",
+      "name": "Pick Your AI — Volunteer Operations",
+      "url": "https://github.com/orgs/Pick-Your-AI/projects/14"
     }
   ],
   "relationships": [
@@ -534,6 +546,24 @@
     },
     {
       "from": "team:20136531",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20136531",
       "kind": "github_parent",
       "to": "team:20184157"
     },
@@ -618,6 +648,36 @@
       "to": "team:20421774"
     },
     {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20422305"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20422306"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20982449"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20982450"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20982473"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20982474"
+    },
+    {
       "from": "team:20166812",
       "kind": "access",
       "label": "push",
@@ -700,6 +760,12 @@
       "kind": "access",
       "label": "triage",
       "to": "repository:1422874501"
+    },
+    {
+      "from": "team:20169020",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481584837"
     },
     {
       "from": "team:20169020",
@@ -720,6 +786,16 @@
       "from": "team:20169020",
       "kind": "github_parent",
       "to": "team:20423968"
+    },
+    {
+      "from": "team:20169020",
+      "kind": "github_parent",
+      "to": "team:20982418"
+    },
+    {
+      "from": "team:20169020",
+      "kind": "github_parent",
+      "to": "team:20982419"
     },
     {
       "from": "team:20182720",
@@ -786,6 +862,30 @@
       "kind": "access",
       "label": "triage",
       "to": "repository:1437739257"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "access",
+      "label": "triage",
+      "to": "repository:1481588537"
     },
     {
       "from": "team:20182720",
@@ -936,6 +1036,24 @@
     },
     {
       "from": "team:20198473",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20198473",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20198473",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20198473",
       "kind": "responsibility",
       "label": "repository_maintainer",
       "to": "repository:1421934086"
@@ -973,7 +1091,7 @@
     {
       "from": "team:20284775",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1424960984"
     },
     {
@@ -985,7 +1103,7 @@
     {
       "from": "team:20398066",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1437739257"
     },
     {
@@ -1087,7 +1205,7 @@
     {
       "from": "team:20421514",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1439072266"
     },
     {
@@ -1099,7 +1217,7 @@
     {
       "from": "team:20421768",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1421934086"
     },
     {
@@ -1111,7 +1229,7 @@
     {
       "from": "team:20421770",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1430404173"
     },
     {
@@ -1123,7 +1241,7 @@
     {
       "from": "team:20421771",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1430403712"
     },
     {
@@ -1135,7 +1253,7 @@
     {
       "from": "team:20421773",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1430404474"
     },
     {
@@ -1147,7 +1265,7 @@
     {
       "from": "team:20421774",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1431120964"
     },
     {
@@ -1159,7 +1277,7 @@
     {
       "from": "team:20422096",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1422874501"
     },
     {
@@ -1189,7 +1307,7 @@
     {
       "from": "team:20422282",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1439194215"
     },
     {
@@ -1199,9 +1317,37 @@
       "to": "repository:1439194215"
     },
     {
+      "from": "team:20422305",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1421934086"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "github_parent",
+      "to": "team:20982459"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "github_parent",
+      "to": "team:20982461"
+    },
+    {
+      "from": "team:20422306",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1421934086"
+    },
+    {
       "from": "team:20423968",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1422238606"
     },
     {
@@ -1213,7 +1359,7 @@
     {
       "from": "team:20423992",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1422897313"
     },
     {
@@ -1225,7 +1371,7 @@
     {
       "from": "team:20424010",
       "kind": "access",
-      "label": "admin",
+      "label": "maintain",
       "to": "repository:1422897390"
     },
     {
@@ -1311,6 +1457,78 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1439194215"
+    },
+    {
+      "from": "team:20424197",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20424197",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20424197",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20424197",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20982418",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20982419",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20982449",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20982450",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20982459",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20982461",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20982473",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20982474",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481588537"
     }
   ],
   "repositories": [
@@ -1397,6 +1615,36 @@
       "id": 1439194215,
       "name": "Pick-Your-AI/pick-your-ai-education",
       "url": "https://github.com/Pick-Your-AI/pick-your-ai-education"
+    },
+    {
+      "archived": false,
+      "id": 1439294441,
+      "name": "Pick-Your-AI/pick-your-ai-volunteers",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-volunteers"
+    },
+    {
+      "archived": false,
+      "id": 1481584837,
+      "name": "Pick-Your-AI/pick-your-ai-voice-builder",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-voice-builder"
+    },
+    {
+      "archived": false,
+      "id": 1481586300,
+      "name": "Pick-Your-AI/pick-your-ai-schema",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-schema"
+    },
+    {
+      "archived": false,
+      "id": 1481587224,
+      "name": "Pick-Your-AI/pick-your-ai-hardware",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-hardware"
+    },
+    {
+      "archived": false,
+      "id": 1481588537,
+      "name": "Pick-Your-AI/pick-your-ai-data-quality",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-data-quality"
     }
   ],
   "roles": [
@@ -2133,7 +2381,7 @@
         "exceptions": [],
         "levels": [
           {
-            "disposition": "placeholder_only",
+            "disposition": "resolved",
             "level": "repository_team",
             "member_selector": "members",
             "policy_state": "accepted",
@@ -2157,7 +2405,7 @@
             ]
           },
           {
-            "disposition": "vacant",
+            "disposition": "already_included",
             "level": "repository_lead_maintainer",
             "member_selector": "members",
             "policy_state": "accepted",
@@ -2392,7 +2640,7 @@
           }
         ],
         "repository": "Pick-Your-AI/pick-your-ai-education",
-        "repository_state": "unbootstrapped",
+        "repository_state": "populated",
         "url": "https://github.com/Pick-Your-AI/pick-your-ai-education"
       },
       {
@@ -2799,7 +3047,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-10-30T04:33:35Z",
+    "snapshot_content_verified_at": "2026-12-03T03:44:37Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
@@ -2974,6 +3222,18 @@
       "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-education"
     },
     {
+      "id": 20422305,
+      "name": "Hardware & Infrastructure",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/hardware-infrastructure"
+    },
+    {
+      "id": 20422306,
+      "name": "Lead Maintainers - Hardware & Infrastructure",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-hardware-infrastructure"
+    },
+    {
       "id": 20423968,
       "name": "Lead Maintainers - Main Website",
       "parent_id": 20169020,
@@ -2996,6 +3256,54 @@
       "name": "Review Leads",
       "parent_id": null,
       "url": "https://github.com/orgs/Pick-Your-AI/teams/review-leads"
+    },
+    {
+      "id": 20982418,
+      "name": "Voice Builder",
+      "parent_id": 20169020,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/voice-builder"
+    },
+    {
+      "id": 20982419,
+      "name": "Lead Maintainers - Voice Builder",
+      "parent_id": 20169020,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-voice-builder"
+    },
+    {
+      "id": 20982449,
+      "name": "Schema",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/schema"
+    },
+    {
+      "id": 20982450,
+      "name": "Lead Maintainers - Schema",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-schema"
+    },
+    {
+      "id": 20982459,
+      "name": "Hardware",
+      "parent_id": 20422305,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/hardware"
+    },
+    {
+      "id": 20982461,
+      "name": "Lead Maintainers - Hardware",
+      "parent_id": 20422305,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-hardware"
+    },
+    {
+      "id": 20982473,
+      "name": "Data Quality",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/data-quality"
+    },
+    {
+      "id": 20982474,
+      "name": "Lead Maintainers - Data Quality",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-data-quality"
     }
   ],
   "unavailable_approved": {
@@ -3004,16 +3312,33 @@
     "teams": []
   },
   "unmapped": {
-    "projects": [],
+    "projects": [
+      "PVT_kwDOFHg4Xc4BpZWN"
+    ],
     "repositories": [
-      1422014674
+      1422014674,
+      1439294441,
+      1481584837,
+      1481586300,
+      1481587224,
+      1481588537
     ],
     "teams": [
       20136531,
       20169020,
       20182720,
       20182744,
-      20424197
+      20422305,
+      20422306,
+      20424197,
+      20982418,
+      20982419,
+      20982449,
+      20982450,
+      20982459,
+      20982461,
+      20982473,
+      20982474
     ]
   }
 }
