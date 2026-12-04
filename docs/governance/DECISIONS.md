@@ -62,3 +62,9 @@ The live configuration audit is kept privately, with exact repository/ruleset ID
 The routing role definition above is selected. Policy review still owns expected-access discrepancies, accepted cache/research thresholds and automation transport. Public output is limited to team destinations. Production activation needs a narrow read-only credential and real trigger/fallback receipts. The existing membership-writing Early Contributors App is not silently repurposed.
 
 No model verdict substitutes for affected owner decisions, human review, merge, deployment or live acceptance. Keep partial issue references as `Refs`; close nothing on the strength of these artifacts alone.
+
+## Marketing team routing
+
+The organization owner assigned the marketing repository to Marketing and its repository leadership to Lead Maintainers - Marketing. Route questions first to Marketing, then to its directly designated team maintainers, then to Lead Maintainers - Marketing. Organization Maintainers is the next escalation step before the organization owner. Both teams inherit that parent’s repository grants.
+
+On the marketing repository, the Marketing team has Write and the lead team has Maintain. The resolver reads current membership from GitHub. Individual issue assignments remain with their assignees.
