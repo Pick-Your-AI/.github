@@ -26,6 +26,8 @@
 
 ## Get involved
 
+Follow Pick Your AI on [LinkedIn](https://www.linkedin.com/company/pick-your-ai/), [Instagram](https://www.instagram.com/pickyour.ai/), and [YouTube](https://www.youtube.com/@Pick-Your-AI).
+
 <table>
 <tr>
 <td width="33%" valign="top">
