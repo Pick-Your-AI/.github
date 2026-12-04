@@ -26,6 +26,10 @@
 
 ## Get involved
 
+### Official project links
+
+[Website](https://pickyour.ai/) · [LinkedIn](https://www.linkedin.com/company/pick-your-ai/) · [Instagram](https://www.instagram.com/pickyour.ai/) · [YouTube](https://www.youtube.com/@Pick-Your-AI) · [X](https://x.com/Pick_Your_AI) · [Threads](https://www.threads.com/@pickyour.ai) · [Discord](https://discord.gg/pick-your-ai) · [Bluesky](https://bsky.app/profile/did:plc:q7yjj25tgcuvdktsqi6ectpo) · [Hugging Face](https://huggingface.co/Pick-Your-AI) · [Reddit](https://www.reddit.com/r/PickYourAI/)
+
 <table>
 <tr>
 <td width="33%" valign="top">
