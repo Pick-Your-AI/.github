@@ -18,6 +18,68 @@ python governance/router.py resolve --policy governance/escalation-policy.json -
 
 The last value is an explicitly selected example tolerance, **not an approved organization threshold**. Refresh before a new escalation. A cached operation without an accepted policy threshold requires the caller to select a tolerance. The proposed one-day value in the policy is inert. A failed refresh preserves the last successful snapshot and its timestamp; consult the failure status as well. Do not describe stale, partial, denied or unavailable information as current.
 
+### Local persistence and recovery
+
+The manual refresh protects the snapshot and status sidecar with the same exclusive
+local lock used by event refreshes. Before replacing an existing snapshot, it saves
+the original bytes in a `0600` backup inside the `0700` `SNAPSHOT.refresh.lock`
+directory. A persistence failure restores the previous bytes and permissions, or
+removes the uncommitted snapshot when this was the first refresh, then records the
+failed attempt separately from the previous successful verification time.
+New failure sidecars identify that retained routing generation through
+`snapshot_generation`, containing its completion time and content digest, alongside
+`last_success_at`. Cached reads honor a failure for that same generation even when
+a backward clock adjustment puts `attempted_at` before its completion time. A
+marker for another explicit generation cannot suppress a later successful
+snapshot through its attempt time. A failed first refresh records a null generation
+because there was no previous snapshot. Malformed explicit references refuse the
+read; older sidecars without this field retain conservative timestamp handling
+because their `last_success_at` may refer to an overall organization observation.
+The reported attempt time is never rewritten to simulate a successful verification.
+After acquiring the lock, refresh must establish snapshot absence or read a valid
+prior generation before collection begins. If that check cannot be completed, it
+returns `refresh_recovery_required`, preserves the existing snapshot and status,
+and retains the lock for reconciliation. Unknown prior state is never recorded as
+a null generation; null remains reserved for a confirmed absent snapshot. An old
+complete status is historical evidence while the retained lock blocks cached reads.
+Snapshot and sidecar aliases are resolved before choosing the lock and performing
+writes, so a supplied symlink does not change the recovery lock's identity.
+
+On POSIX, every successful `private=True` write leaves mode `0600`, including
+unchanged content with a different existing mode. Permission repair uses atomic
+replacement and can change the inode and filesystem modification time; it preserves
+the requested bytes and never invents a new observation timestamp. Identical
+content already at `0600` remains a no-op. Public writes retain their existing
+no-op behavior. Transaction rollback restores the exact original permission bits,
+including special bits and a read-only or previously broader mode. Other platforms
+retain the existing file-mode handling; no platform ACL validation is implied.
+
+If snapshot restoration or the failure-status write cannot be confirmed, the
+command returns `refresh_recovery_required` and retains its lock and any original
+backup. An interrupt or unexpected exception also retains the pending lock until
+recovery is confirmed; interruption still propagates to the caller. Cached
+`resolve`, `directory`, and `check` commands acquire the same lock
+while reading their snapshot/status pair. An active or retained lock therefore
+returns `refresh_busy_or_reconciliation_required` without contact results. Cached
+CLI reads need permission to create and remove this local lock; they do not call
+GitHub or change membership, permissions, or policy.
+
+Do not expire or blindly delete a retained lock. Stop manual and event invocations
+before an authorized operator privately inspects `owner.json`, any
+`snapshot-before.json` backup, the snapshot and its sidecar. Reconcile the snapshot
+from the retained original (or verify absence after a failed first refresh), retain
+its actual prior verification time, and persist a failed-attempt sidecar before
+clearing the lock. Keep private recovery material until destination writes and
+their directory synchronization have been verified. A later successful refresh
+can establish a new verification time. An interruption can also happen after a
+complete snapshot/status pair was persisted and its backup removed: verify both
+the content digest and completion time before treating that pair as last-good.
+Missing backup material alone is not proof of a first refresh or permission to
+discard a snapshot. Keep cached reads blocked if the last-good state cannot be
+established. These are recovery instructions, not a
+claim that a real receiver, persistent store or crash-recovery system has been
+activated or tested.
+
 Private resolver output can contain current people. Public directory output contains team destinations and dispositions, never a membership roster or pending invitees. Do not post raw snapshots, credentials, private repository metadata or access audit details.
 
 ```sh
