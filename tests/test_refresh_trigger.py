@@ -53,7 +53,11 @@ class TriggerTests(unittest.TestCase):
         return json.loads(self.args['ledger'].read_text())
 
     def test_supported_events_and_actions(self):
-        for event, actions in trigger.SUPPORTED.items():
+        for event, actions in (
+            ('membership', ('added', 'removed')),
+            ('team', ('created', 'deleted', 'edited', 'added_to_repository', 'removed_from_repository')),
+            ('team_add', (None,)),
+        ):
             for action in actions:
                 with self.subTest(event=event, action=action):
                     value = {'organization': {'id': 100}}
@@ -70,6 +74,7 @@ class TriggerTests(unittest.TestCase):
             ({'action': 'added', 'organization': {'id': 999}}, 'membership', 'organization_mismatch'),
             ({'action': 'added', 'organization': {'id': True}}, 'membership', 'organization_invalid'),
             ({'action': 'unknown', 'organization': {'id': 100}}, 'membership', 'event_unsupported'),
+            ({'action': 'added', 'organization': {'id': 100}}, 'team', 'event_unsupported'),
             ({'action': 'added', 'organization': {'id': 100}}, 'push', 'event_unsupported'),
         ]:
             with self.subTest(status=status):
@@ -95,12 +100,10 @@ class TriggerTests(unittest.TestCase):
             self.process()
         self.assertEqual(self.calls, [])
 
-    def test_dedup_and_changed_payload_or_event_conflict(self):
+    def test_duplicate_delivery_and_changed_payload_conflict(self):
         self.assertEqual(self.process()['status'], 'succeeded')
         self.assertEqual(self.process()['status'], 'duplicate_succeeded')
         self.assertEqual(len(self.calls), 1)
-        with self.assertRaisesRegex(trigger.TriggerError, 'event_unsupported'):
-            self.process(event='team')
         self.sign({'action': 'removed', 'organization': {'id': 100}})
         with self.assertRaisesRegex(trigger.TriggerError, 'delivery_conflict'):
             self.process()
