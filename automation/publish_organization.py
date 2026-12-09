@@ -14,6 +14,7 @@ from governance import organization as org
 
 BRANCH = 'automation/current-organization'
 OUTPUT = 'docs/organization/current'
+DISCORD_LAYOUT = 'governance/discord-layout.json'
 
 
 def run(*args, **kwargs):
@@ -35,6 +36,8 @@ def main():
     root = Path.cwd()
     policy = org.router.read_json(root / 'governance/escalation-policy.json')
     mapping = org.router.read_json(root / 'governance/organization-mapping.json')
+    # Required: publishing without it would silently drop the Discord layer.
+    discord = org.router.read_json(root / DISCORD_LAYOUT)
     revision = run('git', 'rev-parse', 'HEAD:governance')
     trusted_sha = run('git', 'rev-parse', 'HEAD')
     run('git', 'fetch', 'origin', 'main')
@@ -59,7 +62,7 @@ def main():
     os.environ.pop('PYA_READ_TOKEN', None)
     collector_env['GH_TOKEN'] = read_token
     api = org.router.GitHub(runner=lambda args, **kw: subprocess.run(args, env=collector_env, **kw))
-    changed = org.refresh(policy, mapping, os.environ['PYA_STATE'], root / OUTPUT, revision, api, org.mermaid_exporter)
+    changed = org.refresh(policy, mapping, os.environ['PYA_STATE'], root / OUTPUT, revision, api, org.mermaid_exporter, discord)
     summary = Path(os.environ['GITHUB_STEP_SUMMARY'])
     with summary.open('a') as report:
         report.write(f'## Organization observation\n\nSucceeded at {org.router.now()}. Artifacts changed: {changed}. Publication requires independent review; this run did not merge.\n')

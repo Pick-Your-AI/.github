@@ -108,6 +108,56 @@ def validate_mapping(mapping, policy):
     router.validate_policy(policy)
 
 
+DISCORD_LAYOUT_KEYS = ('schema_version', 'organization', 'source', 'source_revision', 'categories')
+SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*'
+
+
+def validate_discord_layout(layout, mapping):
+    """Discord layout exported by pick-your-ai-discord-github-bridge (sync.py
+    --export-layout). Display areas must be exactly its categories, in order,
+    each holding the approved teams the bridge places in that category."""
+    router.object_keys(layout, DISCORD_LAYOUT_KEYS, 'discord layout')
+    if layout['schema_version'] != 1:
+        raise router.RoutingError('Unsupported Discord layout version')
+    for key in ('organization', 'source'):
+        router.string(layout[key], 'discord layout ' + key)
+    if layout['source_revision'] is not None and not re.fullmatch('[0-9a-f]{7,64}', layout['source_revision']):
+        raise router.RoutingError('Invalid Discord layout source revision')
+    router.array(layout['categories'], 'discord categories')
+    channels, roles = set(), set()
+    for cat in layout['categories']:
+        router.object_keys(cat, ('id', 'name', 'team_id', 'team_slug', 'channels', 'roles'), 'discord category')
+        if not re.fullmatch(SLUG, cat['id']):
+            raise router.RoutingError('Invalid Discord category')
+        router.string(cat['name'], 'discord category name')
+        router.array(cat['channels'], 'discord channels')
+        router.array(cat['roles'], 'discord roles')
+        for ch in cat['channels']:
+            router.object_keys(ch, ('name', 'team_id', 'team_slug', 'kind'), 'discord channel')
+            if not re.fullmatch(SLUG, ch['name']) or ch['name'] in channels:
+                raise router.RoutingError('Invalid or duplicate Discord channel')
+            channels.add(ch['name'])
+            router.positive(ch['team_id'], 'discord channel team')
+            router.enum(ch['kind'], {'team', 'leads'}, 'discord channel kind')
+        for role in cat['roles']:
+            router.object_keys(role, ('team_id', 'team_slug', 'kind'), 'discord role')
+            router.positive(role['team_id'], 'discord role team')
+            router.enum(role['kind'], {'team', 'lead', 'maintainer', 'lane'}, 'discord role kind')
+            if role['team_id'] in roles:
+                raise router.RoutingError('Team placed in two Discord categories')
+            roles.add(role['team_id'])
+        if not {ch['team_id'] for ch in cat['channels']} <= {r['team_id'] for r in cat['roles']}:
+            raise router.RoutingError('Discord channel outside its category')
+    approved = set(mapping['approved_public']['teams'])
+    areas = mapping['areas']
+    if [a['id'] for a in areas] != [c['id'] for c in layout['categories']]:
+        raise router.RoutingError('Display areas must match the Discord categories; run automation/discord_areas.py')
+    for area, cat in zip(areas, layout['categories']):
+        want = {r['team_id'] for r in cat['roles'] if r['team_id'] in approved}
+        if area['name'] != cat['name'] or set(area['teams']) != want:
+            raise router.RoutingError(f"Display area {area['id']} does not match its Discord category; run automation/discord_areas.py")
+
+
 def collect(policy, mapping, source_revision, api=None):
     validate_mapping(mapping, policy)
     api = api or router.GitHub()
@@ -205,8 +255,19 @@ def validate_model(model, policy, mapping):
             raise router.RoutingError('Invalid Project state')
 
 
-def public_model(model, policy, mapping):
+def public_model(model, policy, mapping, discord=None):
     validate_model(model, policy, mapping)
+    if discord is not None:
+        validate_discord_layout(discord, mapping)
+        observed = {t['id']: t['slug'] for t in model['teams']}
+        for cat in discord['categories']:
+            for row in cat['roles']:
+                if observed.get(row['team_id']) != row['team_slug']:
+                    seen = observed.get(row['team_id'])
+                    reason = (f"now named {seen}" if seen else
+                              'not visible to the collector (deleted, secret, or outside its access)')
+                    raise router.RoutingError(f"Discord layout team {row['team_slug']} (ID {row['team_id']}) is {reason}; "
+                                              're-export the layout from the bridge, or check collector access')
     approval = mapping['approved_public']
     teams = [{'id': t['id'], 'name': t['name'], 'url': f"https://github.com/orgs/{model['organization']['login']}/teams/{t['slug']}",
               'parent_id': t['parent_id']} for t in model['teams'] if t['id'] in approval['teams'] and t['privacy'] == 'closed']
@@ -274,7 +335,19 @@ def public_model(model, policy, mapping):
             level['teams'] = [t for t in level['teams'] if t['url'] in allowed_urls]
     routing['coordination_roles'] = [r for r in routing['coordination_roles'] if r['team_url'] in allowed_urls]
     mapped = {kind: {x for a in areas for x in a[kind]} for kind in allowed}
-    return {'schema_version': 1, 'organization': model['organization'], 'teams': teams, 'repositories': repositories,
+    extra = {}
+    if discord is not None:
+        # Only team channels of approved public teams; private bot channels and
+        # members are never in the export.
+        categories = [{'id': c['id'], 'name': c['name'],
+                       'channels': [{'name': ch['name'], 'team_id': ch['team_id'], 'kind': ch['kind']}
+                                    for ch in c['channels'] if ch['team_id'] in allowed['teams']]}
+                      for c in discord['categories']]
+        for c in categories:
+            for ch in c['channels']:
+                edges.append({'kind': 'discord_channel', 'from': f"team:{ch['team_id']}", 'to': f"channel:{ch['name']}"})
+        extra['discord'] = {'source': discord['source'], 'source_revision': discord['source_revision'], 'categories': categories}
+    return {**extra, 'schema_version': 1, 'organization': model['organization'], 'teams': teams, 'repositories': repositories,
             'projects': projects, 'areas': areas, 'roles': roles, 'project_roles': project_roles, 'routing': routing, 'relationships': sorted(edges, key=router.canonical),
             'unavailable_approved': {kind: sorted(set(approval[kind]) - allowed[kind], key=str) for kind in allowed},
             'unmapped': {kind: sorted(allowed[kind] - mapped[kind], key=str) for kind in allowed},
@@ -304,19 +377,62 @@ def label(value):
     return ''.join(c if ord(c) >= 32 and c not in forbidden else f' U+{ord(c):04X} ' for c in value)[:1200]
 
 
+DISCORD_STYLE = '  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff'
+
+
 def charts(public):
     nodes = {f'{kind}:{r["id"]}': r for kind, plural in [('team', 'teams'), ('repository', 'repositories'), ('project', 'projects')] for r in public[plural]}
-    def chart(keys, edge_kinds):
-        lines = ['flowchart TB', 'accTitle: Pick Your AI organization relationships',
-                 'accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility and Project links.']
-        for key in sorted(keys):
-            lines.append(f'  {node_id(key)}["{label(nodes[key]["name"])}"]')
+    discord = public.get('discord')
+    channels_of = {}
+    if discord:
+        for c in discord['categories']:
+            for ch in c['channels']:
+                nodes['channel:' + ch['name']] = {'name': 'Discord ' + ch['name']}
+                channels_of.setdefault(c['id'], []).append('channel:' + ch['name'])
+
+    def node(key):
+        text = label(nodes[key]['name'])
+        return f'  {node_id(key)}(["{text}"])' if key.startswith('channel:') else f'  {node_id(key)}["{text}"]'
+
+    def edge_lines(keys, edge_kinds):
+        out = []
         for edge in public['relationships']:
             if edge['kind'] in edge_kinds and edge['from'] in keys and edge['to'] in keys:
                 arrow = '-->' if edge['kind'] == 'github_parent' else '-.->'
-                lines.append(f'  {node_id(edge["from"])} {arrow}|{label(edge.get("label", edge["kind"]))}| {node_id(edge["to"])}')
+                text = 'Discord' if edge['kind'] == 'discord_channel' else edge.get('label', edge['kind'])
+                out.append(f'  {node_id(edge["from"])} {arrow}|{label(text)}| {node_id(edge["to"])}')
+        return out
+
+    def styled(keys):
+        chans = sorted(node_id(k) for k in keys if k.startswith('channel:'))
+        return [DISCORD_STYLE, '  class ' + ','.join(chans) + ' discord'] if chans else []
+
+    def chart(keys, edge_kinds):
+        lines = ['flowchart TB', 'accTitle: Pick Your AI organization relationships',
+                 'accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.']
+        lines += [node(key) for key in sorted(keys)]
+        lines += edge_lines(keys, edge_kinds) + styled(keys)
         return '\n'.join(lines) + '\n'
     result = {'hierarchy': chart({k for k in nodes if k.startswith('team:')}, {'github_parent'})}
+    area_edges = {'github_parent', 'responsibility', 'project_link', 'project_responsibility', 'discord_channel'}
+    if discord:
+        # Overview mirrors the Discord server: one box per category, holding its
+        # teams (with GitHub nesting), their channels, repositories and Projects.
+        lines = ['flowchart LR', 'accTitle: Pick Your AI areas as Discord categories',
+                 'accDescr: Each box is a Discord category. Solid arrows show actual team parents; dotted arrows lead to each team Discord channel. Repositories and Projects are display grouping only.']
+        every = set()
+        for a in public['areas']:
+            keys = {f'{kind}:{rid}' for kind, plural in [('team', 'teams'), ('repository', 'repositories'), ('project', 'projects')] for rid in a[plural]}
+            keys |= set(channels_of.get(a['id'], []))
+            every |= keys
+            lines.append(f'  subgraph {node_id("area:" + a["id"])}["{label(a["name"])}"]')
+            lines.append('    direction TB')
+            lines += ['  ' + node(key) for key in sorted(keys)]
+            lines.append('  end')
+            result['area-' + a['id']] = chart(keys, area_edges)
+        lines += edge_lines(every, {'github_parent', 'discord_channel'}) + styled(every)
+        result['overview'] = '\n'.join(lines) + '\n'
+        return result
     # Overview contains areas, not every access edge in the organization.
     lines = ['flowchart LR', 'accTitle: Pick Your AI area overview',
              'accDescr: Display grouping connects areas with approved teams, Projects and repositories. It does not describe GitHub nesting.']
@@ -328,7 +444,7 @@ def charts(public):
                 key = f'{kind}:{rid}'
                 lines += [f'  {node_id(key)}["{label(nodes[key]["name"])}"]', f'  {aid} -.->|display grouping| {node_id(key)}']
         keys = {f'{kind}:{rid}' for kind, plural in [('team', 'teams'), ('repository', 'repositories'), ('project', 'projects')] for rid in a[plural]}
-        result['area-' + a['id']] = chart(keys, {'github_parent', 'responsibility', 'project_link', 'project_responsibility'})
+        result['area-' + a['id']] = chart(keys, area_edges)
     result['overview'] = '\n'.join(lines) + '\n'
     return result
 
@@ -360,6 +476,10 @@ def render(public, output):
                 route = next((r for r in public['routing']['repositories'] if r['url'] == row['url']), None)
                 if route:
                     state += ' · ' + '; '.join(l['level'].replace('_', ' ') + ': ' + l['disposition'].replace('_', ' ') for l in route['levels'])
+            if kind == 'teams' and public.get('discord'):
+                names = [ch['name'] for c in public['discord']['categories'] for ch in c['channels'] if ch['team_id'] == row['id']]
+                if names:
+                    state += ' · Discord: ' + ', '.join('#' + n for n in names)
             if row.get('archived') or row.get('closed'):
                 state += ' · Archived / closed'
             if kind == 'projects':
@@ -379,7 +499,7 @@ def render(public, output):
         page = page.replace('<!--' + field.upper() + '-->', html.escape(public['observation'][field]))
     router.atomic_write(output / 'index.html', page)
     router.atomic_write(output / 'directory.js', Path(__file__).with_name('directory.js').read_text(encoding='utf-8'))
-    router.atomic_write(output / 'README.md', '# Current organization\n\n[Searchable directory](index.html) · [Model](organization.json) · [Overview](overview.svg)\n\nObservation: ' + public['observation']['completed_at'] + '\n\nThis is a generated approved-public projection, not a membership roster. Unmapped entities have unresolved responsibility. See [operation](../../ORGANIZATION.md).\n')
+    router.atomic_write(output / 'README.md', '# Current organization\n\n[Searchable directory](index.html) · [Model](organization.json) · [Overview](overview.svg)\n\nObservation: ' + public['observation']['completed_at'] + '\n\n' + ('Areas are the Discord server categories; team nodes link to their Discord channels. ' if public.get('discord') else '') + 'This is a generated approved-public projection, not a membership roster. Unmapped entities have unresolved responsibility. See [operation](../../ORGANIZATION.md).\n')
     return sources
 
 
@@ -406,7 +526,7 @@ def _restore_private(path, original, mode):
         shutil.rmtree(temporary, ignore_errors=True)
 
 
-def refresh(policy, mapping, state, output, source_revision, api=None, exporter=None):
+def refresh(policy, mapping, state, output, source_revision, api=None, exporter=None, discord=None):
     """Private durable state + staged public output; preserve last-good on failure.
 
     Caller publishes staged artifacts through the repository's reviewed PR path.
@@ -458,7 +578,7 @@ def refresh(policy, mapping, state, output, source_revision, api=None, exporter=
                     raise router.RoutingError('Corrupt cached model; reconcile before refresh')
                 previous_success = previous['observation']['completed_at']
             model = copy.deepcopy(collect(policy, mapping, source_revision, api))
-            public = public_model(model, policy, mapping)
+            public = public_model(model, policy, mapping, discord)
             if output.exists() and any(path.is_symlink() or not path.is_file() for path in output.iterdir()):
                 raise router.RoutingError('Artifact must be a regular file')
             old_public = router.read_json(output / 'organization.json') if (output / 'organization.json').exists() else None
@@ -652,9 +772,12 @@ def main():
     parser.add_argument('--state', required=True, help='Private durable state outside checkout')
     parser.add_argument('--output', default='docs/organization/current')
     parser.add_argument('--source-revision', required=True)
+    parser.add_argument('--discord-layout', default='governance/discord-layout.json',
+                        help='Layout from pick-your-ai-discord-github-bridge (sync.py --export-layout); "" to omit')
     args = parser.parse_args()
     try:
-        changed = refresh(router.read_json(args.policy), router.read_json(args.mapping), args.state, args.output, args.source_revision, exporter=mermaid_exporter)
+        changed = refresh(router.read_json(args.policy), router.read_json(args.mapping), args.state, args.output, args.source_revision, exporter=mermaid_exporter,
+                          discord=router.read_json(args.discord_layout) if args.discord_layout else None)
         print('changed' if changed else 'unchanged')
     except Exception:
         print('Refresh failed. Inspect private status and logs; verify public output and reconcile any retained backups before retrying.', file=__import__('sys').stderr)
