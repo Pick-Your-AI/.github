@@ -549,16 +549,16 @@
       }
     ],
     "source": "Pick-Your-AI/pick-your-ai-discord-github-bridge",
-    "source_revision": "e6531bdb9ad334f179b245a98e2d19d467287c52"
+    "source_revision": "bdc7823968f942184f2a1282571e210c6feae16e"
   },
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-12-09T07:04:40Z",
+    "completed_at": "2026-12-09T14:32:10Z",
     "mapping_revision": "c48afdcb33d71b4c1275902f717732db3271f56953647ac96c46e57c71f5dbff",
     "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "8c1d6d347b4a5fc1623794874b218d46e3f76dc6"
+    "source_revision": "db3f916ea559e05f83581d00744ef404cc5f7e3a"
   },
   "organization": {
     "id": 343423069,
@@ -3940,7 +3940,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-12-09T07:04:40Z",
+    "snapshot_content_verified_at": "2026-12-09T14:32:10Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
