@@ -10,6 +10,21 @@ Private `hierarchy.mmd` contains every observed team and its exact parent edge. 
 
 The current proposed publication path is [docs/organization/current](organization/current/README.md) on the default branch. Its HTML directory is an artifact until an approved host serves it. The existing approved website host is the static Apache/GoDaddy deployment at `https://pickyour.ai`, behind Cloudflare. Its operations-owned deployment is in `pick-your-ai-website/.github/workflows/deploy-production.yml`; this task does not bypass that pipeline or copy credentials into `.github`. There is no existing GitHub Pages site; this implementation does not silently create one. GitHub's Markdown view supports the JSON/Mermaid sources and downloadable exports; GitHub does not render the HTML directory as a website. A public URL for the interactive directory remains a hosting decision.
 
+## Discord categories and channels
+
+Display areas are the Discord server's categories, and each team node links to its Discord channels. The layout is not hand-written: `pick-your-ai-discord-github-bridge` builds the server, and its `sync.py --export-layout` writes `governance/discord-layout.json` using the same rules (categories, channel names, lead channels). The export contains no members, Discord IDs, private bot channels (owners-desk, opt-in-log, inactivity-review, opt-in-channels) or hand-made channels. Only channels of approved public teams are published.
+
+When the Discord layout changes:
+
+```sh
+# in pick-your-ai-discord-github-bridge (GitHub read access only; changes nothing)
+python bridge/sync.py --export-layout ../.github/governance/discord-layout.json
+# here
+python automation/discord_areas.py          # areas follow the categories; --check to verify only
+```
+
+`discord_areas.py` never approves a team. It lists teams that have a Discord channel but are not on the public allowlist, which still needs a reviewed change. Refresh fails closed if the layout names a team slug GitHub no longer reports (re-export), or if the areas and categories disagree (rerun the script). Pass `--discord-layout ''` to `organization.py` to render without the Discord layer.
+
 ## Manual refresh
 
 Use Python 3.12, Node 22 and Mermaid CLI 12.0.0 with Chromium available:

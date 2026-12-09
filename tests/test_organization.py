@@ -324,7 +324,7 @@ class OrganizationTests(unittest.TestCase):
                 return replace(source, target)
 
             argv = ['organization.py', '--policy', str(policy_path), '--mapping', str(mapping_path),
-                    '--state', str(state), '--output', str(output), '--source-revision', 'abc']
+                    '--state', str(state), '--output', str(output), '--source-revision', 'abc', '--discord-layout', '']
             stdout, stderr = io.StringIO(), io.StringIO()
             with patch.object(sys, 'argv', argv), patch.object(org, 'collect', return_value=updated), patch.object(org, 'mermaid_exporter', fake_exporter), patch.object(org.router, 'atomic_write', side_effect=fail_write), patch.object(org.os, 'replace', side_effect=fail_public_restore), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
                 self.assertEqual(org.main(), 1)
@@ -476,6 +476,92 @@ class OrganizationTests(unittest.TestCase):
                 org.refresh(p, m, state, Path(tmp, 'output'), 'test')
             with self.assertRaises(org.router.RoutingError):
                 org.refresh(p, m, state, state / 'public', 'test')
+
+
+def discord_fixture():
+    p, m, model = fixture()
+    m['areas'] = [{'id': 'org-wide', 'name': 'Org-wide', 'teams': [20, 50], 'repositories': [101], 'projects': ['P1', 'P2'], 'decision_refs': [REF]},
+                  {'id': 'research', 'name': 'Research', 'teams': [10], 'repositories': [], 'projects': [], 'decision_refs': [REF]}]
+    layout = {'schema_version': 1, 'organization': 'Example', 'source': 'Example/bridge', 'source_revision': 'abc1234',
+              'categories': [
+                  {'id': 'org-wide', 'name': 'Org-wide', 'team_id': 50, 'team_slug': 'team-50',
+                   'channels': [{'name': 'maintainers', 'team_id': 50, 'team_slug': 'team-50', 'kind': 'team'},
+                                {'name': 'team-20-leads', 'team_id': 20, 'team_slug': 'team-20', 'kind': 'leads'}],
+                   'roles': [{'team_id': 20, 'team_slug': 'team-20', 'kind': 'lead'},
+                             {'team_id': 50, 'team_slug': 'team-50', 'kind': 'team'},
+                             {'team_id': 999, 'team_slug': 'hidden-team', 'kind': 'team'}]},
+                  {'id': 'research', 'name': 'Research', 'team_id': None, 'team_slug': None,
+                   'channels': [{'name': 'team-10', 'team_id': 10, 'team_slug': 'team-10', 'kind': 'team'},
+                                {'name': 'hidden-team', 'team_id': 998, 'team_slug': 'hidden-two', 'kind': 'team'}],
+                   'roles': [{'team_id': 10, 'team_slug': 'team-10', 'kind': 'team'},
+                             {'team_id': 998, 'team_slug': 'hidden-two', 'kind': 'team'}]}]}
+    for t in model['teams']:
+        if t['id'] in (998, 999):
+            raise AssertionError('fixture IDs must stay unobserved')
+    return p, m, model, layout
+
+
+class DiscordLayoutTests(unittest.TestCase):
+    def test_areas_follow_discord_categories_and_channels_are_charted(self):
+        p, m, model, layout = discord_fixture()
+        layout['categories'][0]['roles'] = layout['categories'][0]['roles'][:2]
+        layout['categories'][1]['roles'] = layout['categories'][1]['roles'][:1]
+        layout['categories'][1]['channels'] = layout['categories'][1]['channels'][:1]
+        public = org.public_model(model, p, m, layout)
+        self.assertEqual([c['id'] for c in public['discord']['categories']], ['org-wide', 'research'])
+        self.assertIn({'kind': 'discord_channel', 'from': 'team:10', 'to': 'channel:team-10'}, public['relationships'])
+        sources = org.charts(public)
+        self.assertIn('subgraph', sources['overview'])
+        self.assertIn('Discord team-20-leads', sources['overview'])
+        self.assertIn('classDef discord', sources['area-research'])
+        self.assertNotIn('#', ''.join(l for l in sources['overview'].splitlines() if 'classDef' not in l))
+
+    def test_unapproved_and_unobserved_channels_are_withheld(self):
+        p, m, model, layout = discord_fixture()
+        layout['categories'][0]['roles'].pop()  # unobserved team would make the layout stale
+        layout['categories'][1]['roles'].pop()
+        layout['categories'][1]['channels'].pop()
+        m['approved_public']['teams'].remove(20)
+        m['areas'][0]['teams'].remove(20)
+        public = org.public_model(model, p, m, layout)
+        names = [ch['name'] for c in public['discord']['categories'] for ch in c['channels']]
+        self.assertEqual(names, ['maintainers', 'team-10'])
+        self.assertNotIn('team-20-leads', json.dumps(public))
+
+    def test_stale_layout_or_mismatched_areas_fail_closed(self):
+        p, m, model, layout = discord_fixture()
+        with self.assertRaisesRegex(org.router.RoutingError, 'stale'):
+            org.public_model(model, p, m, layout)  # hidden-team is not an observed team
+        p, m, model, layout = discord_fixture()
+        m['areas'][1]['teams'] = []
+        with self.assertRaisesRegex(org.router.RoutingError, 'Discord category'):
+            org.public_model(model, p, m, layout)
+        p, m, model, layout = discord_fixture()
+        m['areas'].reverse()
+        with self.assertRaisesRegex(org.router.RoutingError, 'Discord categories'):
+            org.public_model(model, p, m, layout)
+        p, m, model, layout = discord_fixture()
+        layout['categories'][0]['channels'][0]['name'] = 'Bad Name'
+        with self.assertRaises(org.router.RoutingError):
+            org.public_model(model, p, m, layout)
+        p, m, model, layout = discord_fixture()
+        layout['categories'][0]['members'] = ['someone']
+        with self.assertRaises(org.router.RoutingError):
+            org.public_model(model, p, m, layout)
+
+    def test_area_script_regroups_by_discord_category(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'automation'))
+        import discord_areas
+        p, m, model, layout = discord_fixture()
+        m['areas'] = [{'id': 'legacy', 'name': 'Legacy', 'teams': [10], 'repositories': [101], 'projects': ['P1'], 'decision_refs': [REF]},
+                      {'id': 'teamless', 'name': 'Teamless', 'teams': [], 'repositories': [], 'projects': ['P2'], 'decision_refs': [REF]}]
+        new, unplaced, unapproved = discord_areas.rebuild(m, layout)
+        self.assertEqual(unplaced, ['teamless'])
+        self.assertEqual([(a['id'], a['teams'], a['repositories']) for a in new['areas']],
+                         [('org-wide', [20, 50], []), ('research', [10], [101])])
+        self.assertEqual(unapproved, [('Research', 'hidden-two')])
+        new, unplaced, _ = discord_areas.rebuild(m, layout, {'teamless': 'org-wide'})
+        self.assertEqual((unplaced, new['areas'][0]['projects']), ([], ['P2']))
 
 
 if __name__ == '__main__': unittest.main()

@@ -3,223 +3,178 @@
     {
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
       ],
-      "id": "ai-builder",
-      "name": "AI Builder",
+      "id": "organization-maintainers",
+      "name": "Org-wide",
       "projects": [
-        "PVT_kwDOFHg4Xc4BnUon"
+        "PVT_kwDOFHg4Xc4BpZWN"
       ],
       "repositories": [
-        1421934086
+        1439294441
       ],
       "teams": [
-        20184179,
-        20198473,
-        20421768
+        20140728,
+        21045115,
+        20999780,
+        20182720,
+        20424197,
+        21025695,
+        20999779,
+        21025696
       ]
     },
     {
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
       ],
-      "id": "market-competitive-intelligence",
-      "name": "Market & Competitive Intelligence",
+      "id": "research",
+      "name": "Research",
       "projects": [
-        "PVT_kwDOFHg4Xc4BnViW"
-      ],
-      "repositories": [
-        1437739257
-      ],
-      "teams": [
-        20184157,
-        20398066
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "main-website",
-      "name": "Main Website",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BnX2e"
-      ],
-      "repositories": [
-        1422238606
-      ],
-      "teams": [
-        20166984,
-        20423968
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "android",
-      "name": "Android",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BnbMJ"
-      ],
-      "repositories": [
-        1422897313
-      ],
-      "teams": [
-        20166812,
-        20423992
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "apple-ios",
-      "name": "Apple/iOS",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BnbQs"
-      ],
-      "repositories": [
-        1422897390
-      ],
-      "teams": [
-        20166920,
-        20424010
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "contributor-leaderboard",
-      "name": "Contributor Leaderboard",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BnbgH"
-      ],
-      "repositories": [
-        1422874501
-      ],
-      "teams": [
-        20167030,
-        20422096
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "funding-grants-sustainability",
-      "name": "Funding, Grants & Sustainability",
-      "projects": [
-        "PVT_kwDOFHg4Xc4Bnqgs"
-      ],
-      "repositories": [
-        1424960984
-      ],
-      "teams": [
-        20184167,
-        20198473,
-        20284775
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "catalog-pipeline",
-      "name": "Catalog Pipeline",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BoUHM"
-      ],
-      "repositories": [
-        1430404474
-      ],
-      "teams": [
-        20198473,
-        20398347,
-        20421773
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "ai-papers-index",
-      "name": "AI Papers & Index",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BoUHz"
-      ],
-      "repositories": [
-        1430404173
-      ],
-      "teams": [
-        20198473,
-        20398339,
-        20421770
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "ai-applications",
-      "name": "AI Applications",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BoUH6"
-      ],
-      "repositories": [
-        1430403712
-      ],
-      "teams": [
-        20198473,
-        20398335,
-        20421771
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "datasets-benchmarks",
-      "name": "Datasets & Benchmarks",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BoZsU"
-      ],
-      "repositories": [
-        1431120964
-      ],
-      "teams": [
-        20198473,
-        20398330,
-        20421774
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
-      ],
-      "id": "cloud-agents",
-      "name": "Cloud Agents",
-      "projects": [
+        "PVT_kwDOFHg4Xc4BnUon",
+        "PVT_kwDOFHg4Xc4BnViW",
+        "PVT_kwDOFHg4Xc4Bnqgs",
+        "PVT_kwDOFHg4Xc4BoUHM",
+        "PVT_kwDOFHg4Xc4BoUHz",
+        "PVT_kwDOFHg4Xc4BoUH6",
+        "PVT_kwDOFHg4Xc4BoZsU",
         "PVT_kwDOFHg4Xc4BpXxK"
       ],
       "repositories": [
-        1439072266
+        1421934086,
+        1437739257,
+        1424960984,
+        1430404474,
+        1430404173,
+        1430403712,
+        1431120964,
+        1439072266,
+        1481586300,
+        1481588537
       ],
       "teams": [
+        20398335,
+        20184179,
+        20398339,
+        20398347,
         20421513,
-        20421514
+        20982473,
+        20398330,
+        20184167,
+        21045092,
+        21045093,
+        21045094,
+        21045097,
+        21045098,
+        21045100,
+        21045101,
+        21045103,
+        21045112,
+        21045117,
+        21045118,
+        20184157,
+        20136531,
+        20198473,
+        20982449,
+        21019811,
+        20421771,
+        20421768,
+        20421770,
+        20421773,
+        20421514,
+        20982474,
+        20421774,
+        20284775,
+        20398066,
+        20191279,
+        20982450,
+        21019812
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "hardware-infrastructure",
+      "name": "Hardware & Infrastructure",
+      "projects": [],
+      "repositories": [
+        1481587224
+      ],
+      "teams": [
+        20422308,
+        20982459,
+        20422305,
+        20422309,
+        20422310,
+        21045104,
+        21045106,
+        21045107,
+        21045108,
+        20982461,
+        20422306
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "mobile-apps",
+      "name": "Mobile Apps",
+      "projects": [
+        "PVT_kwDOFHg4Xc4BnbMJ",
+        "PVT_kwDOFHg4Xc4BnbQs"
+      ],
+      "repositories": [
+        1422897313,
+        1422897390
+      ],
+      "teams": [
+        20166812,
+        20166920,
+        21045095,
+        21045096,
+        20182744,
+        20423992,
+        20424010,
+        20191293
+      ]
+    },
+    {
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26"
+      ],
+      "id": "websites",
+      "name": "Websites",
+      "projects": [
+        "PVT_kwDOFHg4Xc4BnX2e",
+        "PVT_kwDOFHg4Xc4BnbgH"
+      ],
+      "repositories": [
+        1422238606,
+        1422874501,
+        1481584837
+      ],
+      "teams": [
+        20167030,
+        20166984,
+        21045099,
+        21045110,
+        21045119,
+        20982418,
+        20169020,
+        20422096,
+        20423968,
+        20982419,
+        20172997
       ]
     },
     {
@@ -237,89 +192,25 @@
       ],
       "teams": [
         20422276,
+        21045102,
         20422282
       ]
     },
     {
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26"
       ],
-      "id": "voice-builder",
-      "name": "Voice Builder",
+      "id": "marketing",
+      "name": "Marketing",
       "projects": [],
-      "repositories": [
-        1481584837
-      ],
+      "repositories": [],
       "teams": [
-        20982418,
-        20982419
+        21045114,
+        21006908,
+        21006925
       ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/26"
-      ],
-      "id": "schema",
-      "name": "Schema",
-      "projects": [],
-      "repositories": [
-        1481586300
-      ],
-      "teams": [
-        20982449,
-        20982450
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/26"
-      ],
-      "id": "hardware-infrastructure",
-      "name": "Hardware & Infrastructure",
-      "projects": [],
-      "repositories": [
-        1481587224
-      ],
-      "teams": [
-        20422305,
-        20422306,
-        20982459,
-        20982461
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/26"
-      ],
-      "id": "data-quality",
-      "name": "Data Quality",
-      "projects": [],
-      "repositories": [
-        1481588537
-      ],
-      "teams": [
-        20982473,
-        20982474
-      ]
-    },
-    {
-      "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/26"
-      ],
-      "id": "volunteer-operations",
-      "name": "Volunteer Operations",
-      "projects": [
-        "PVT_kwDOFHg4Xc4BpZWN"
-      ],
-      "repositories": [
-        1439294441
-      ],
-      "teams": []
     }
   ],
   "coverage": {
@@ -327,14 +218,347 @@
     "inventory": "complete for collector-visible data",
     "public": "approved entities only; excluded and inaccessible identities undisclosed"
   },
+  "discord": {
+    "categories": [
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "early-contributors",
+            "team_id": 20140728
+          },
+          {
+            "kind": "team",
+            "name": "meeting-transcriptions",
+            "team_id": 20999780
+          },
+          {
+            "kind": "team",
+            "name": "maintainers",
+            "team_id": 20182720
+          },
+          {
+            "kind": "team",
+            "name": "review-leads",
+            "team_id": 20424197
+          },
+          {
+            "kind": "leads",
+            "name": "education-repository-leads",
+            "team_id": 21025695
+          },
+          {
+            "kind": "leads",
+            "name": "meeting-transcriptions-leads",
+            "team_id": 20999779
+          },
+          {
+            "kind": "leads",
+            "name": "volunteers-leads",
+            "team_id": 21025696
+          }
+        ],
+        "id": "organization-maintainers",
+        "name": "Org-wide"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "ai-applications",
+            "team_id": 20398335
+          },
+          {
+            "kind": "team",
+            "name": "ai-builder",
+            "team_id": 20184179
+          },
+          {
+            "kind": "team",
+            "name": "ai-papers-index",
+            "team_id": 20398339
+          },
+          {
+            "kind": "team",
+            "name": "catalog-pipeline",
+            "team_id": 20398347
+          },
+          {
+            "kind": "team",
+            "name": "cloud-agents",
+            "team_id": 20421513
+          },
+          {
+            "kind": "team",
+            "name": "data-quality",
+            "team_id": 20982473
+          },
+          {
+            "kind": "team",
+            "name": "datasets-benchmarks",
+            "team_id": 20398330
+          },
+          {
+            "kind": "team",
+            "name": "funding-grants",
+            "team_id": 20184167
+          },
+          {
+            "kind": "team",
+            "name": "market-intel",
+            "team_id": 20184157
+          },
+          {
+            "kind": "team",
+            "name": "research",
+            "team_id": 20136531
+          },
+          {
+            "kind": "team",
+            "name": "research-maintainers",
+            "team_id": 20198473
+          },
+          {
+            "kind": "team",
+            "name": "schema",
+            "team_id": 20982449
+          },
+          {
+            "kind": "team",
+            "name": "universal-asset-discovery",
+            "team_id": 21019811
+          },
+          {
+            "kind": "leads",
+            "name": "ai-applications-leads",
+            "team_id": 20421771
+          },
+          {
+            "kind": "leads",
+            "name": "ai-builder-leads",
+            "team_id": 20421768
+          },
+          {
+            "kind": "leads",
+            "name": "ai-papers-index-leads",
+            "team_id": 20421770
+          },
+          {
+            "kind": "leads",
+            "name": "catalog-pipeline-leads",
+            "team_id": 20421773
+          },
+          {
+            "kind": "leads",
+            "name": "cloud-agents-leads",
+            "team_id": 20421514
+          },
+          {
+            "kind": "leads",
+            "name": "data-quality-leads",
+            "team_id": 20982474
+          },
+          {
+            "kind": "leads",
+            "name": "datasets-benchmarks-leads",
+            "team_id": 20421774
+          },
+          {
+            "kind": "leads",
+            "name": "funding-grants-leads",
+            "team_id": 20284775
+          },
+          {
+            "kind": "leads",
+            "name": "market-intel-leads",
+            "team_id": 20398066
+          },
+          {
+            "kind": "leads",
+            "name": "research-leads",
+            "team_id": 20191279
+          },
+          {
+            "kind": "leads",
+            "name": "schema-leads",
+            "team_id": 20982450
+          },
+          {
+            "kind": "leads",
+            "name": "universal-asset-discovery-leads",
+            "team_id": 21019812
+          }
+        ],
+        "id": "research",
+        "name": "Research"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "gpu-compute",
+            "team_id": 20422308
+          },
+          {
+            "kind": "team",
+            "name": "hardware",
+            "team_id": 20982459
+          },
+          {
+            "kind": "team",
+            "name": "hardware-infrastructure",
+            "team_id": 20422305
+          },
+          {
+            "kind": "team",
+            "name": "hosting-storage",
+            "team_id": 20422309
+          },
+          {
+            "kind": "team",
+            "name": "inference-engines",
+            "team_id": 20422310
+          },
+          {
+            "kind": "leads",
+            "name": "hardware-leads",
+            "team_id": 20982461
+          },
+          {
+            "kind": "leads",
+            "name": "hardware-infrastructure-leads",
+            "team_id": 20422306
+          }
+        ],
+        "id": "hardware-infrastructure",
+        "name": "Hardware & Infrastructure"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "android",
+            "team_id": 20166812
+          },
+          {
+            "kind": "team",
+            "name": "apple-ios",
+            "team_id": 20166920
+          },
+          {
+            "kind": "team",
+            "name": "mobile-apps",
+            "team_id": 20182744
+          },
+          {
+            "kind": "leads",
+            "name": "android-leads",
+            "team_id": 20423992
+          },
+          {
+            "kind": "leads",
+            "name": "apple-ios-leads",
+            "team_id": 20424010
+          },
+          {
+            "kind": "leads",
+            "name": "mobile-apps-leads",
+            "team_id": 20191293
+          }
+        ],
+        "id": "mobile-apps",
+        "name": "Mobile Apps"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "leaderboard",
+            "team_id": 20167030
+          },
+          {
+            "kind": "team",
+            "name": "main-website",
+            "team_id": 20166984
+          },
+          {
+            "kind": "team",
+            "name": "voice-builder",
+            "team_id": 20982418
+          },
+          {
+            "kind": "team",
+            "name": "websites",
+            "team_id": 20169020
+          },
+          {
+            "kind": "leads",
+            "name": "leaderboard-leads",
+            "team_id": 20422096
+          },
+          {
+            "kind": "leads",
+            "name": "main-website-leads",
+            "team_id": 20423968
+          },
+          {
+            "kind": "leads",
+            "name": "voice-builder-leads",
+            "team_id": 20982419
+          },
+          {
+            "kind": "leads",
+            "name": "websites-leads",
+            "team_id": 20172997
+          }
+        ],
+        "id": "websites",
+        "name": "Websites"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "education",
+            "team_id": 20422276
+          },
+          {
+            "kind": "leads",
+            "name": "education-leads",
+            "team_id": 20422282
+          }
+        ],
+        "id": "education",
+        "name": "Education"
+      },
+      {
+        "channels": [
+          {
+            "kind": "team",
+            "name": "marketing",
+            "team_id": 21006908
+          },
+          {
+            "kind": "leads",
+            "name": "marketing-leads",
+            "team_id": 21006925
+          }
+        ],
+        "id": "marketing",
+        "name": "Marketing"
+      }
+    ],
+    "source": "Pick-Your-AI/pick-your-ai-discord-github-bridge",
+    "source_revision": "e6531bdb9ad334f179b245a98e2d19d467287c52"
+  },
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-12-03T04:02:01Z",
-    "mapping_revision": "1166192c46ce944506900d7bcedd8d71441e913ad554b6e9bb12abfab9a52f61",
+    "completed_at": "2026-12-09T07:04:40Z",
+    "mapping_revision": "c48afdcb33d71b4c1275902f717732db3271f56953647ac96c46e57c71f5dbff",
     "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "1069c382238a5d000a97a369bc4831c841696e6d"
+    "source_revision": "8c1d6d347b4a5fc1623794874b218d46e3f76dc6"
   },
   "organization": {
     "id": 343423069,
@@ -645,6 +869,11 @@
     },
     {
       "from": "team:20136531",
+      "kind": "discord_channel",
+      "to": "channel:research"
+    },
+    {
+      "from": "team:20136531",
       "kind": "github_parent",
       "to": "team:20184157"
     },
@@ -657,6 +886,11 @@
       "from": "team:20136531",
       "kind": "github_parent",
       "to": "team:20184179"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:20191279"
     },
     {
       "from": "team:20136531",
@@ -759,10 +993,71 @@
       "to": "team:20982474"
     },
     {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:21019811"
+    },
+    {
+      "from": "team:20136531",
+      "kind": "github_parent",
+      "to": "team:21019812"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1421934086"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1422238606"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1422874501"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1422897313"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1422897390"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "access",
+      "label": "push",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20140728",
+      "kind": "discord_channel",
+      "to": "channel:early-contributors"
+    },
+    {
       "from": "team:20166812",
       "kind": "access",
       "label": "push",
       "to": "repository:1422897313"
+    },
+    {
+      "from": "team:20166812",
+      "kind": "discord_channel",
+      "to": "channel:android"
+    },
+    {
+      "from": "team:20166812",
+      "kind": "github_parent",
+      "to": "team:21045095"
     },
     {
       "from": "team:20166812",
@@ -781,6 +1076,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1422897390"
+    },
+    {
+      "from": "team:20166920",
+      "kind": "discord_channel",
+      "to": "channel:apple-ios"
+    },
+    {
+      "from": "team:20166920",
+      "kind": "github_parent",
+      "to": "team:21045096"
     },
     {
       "from": "team:20166920",
@@ -799,6 +1104,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1422238606"
+    },
+    {
+      "from": "team:20166984",
+      "kind": "discord_channel",
+      "to": "channel:main-website"
+    },
+    {
+      "from": "team:20166984",
+      "kind": "github_parent",
+      "to": "team:21045110"
     },
     {
       "from": "team:20166984",
@@ -817,6 +1132,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1422874501"
+    },
+    {
+      "from": "team:20167030",
+      "kind": "discord_channel",
+      "to": "channel:leaderboard"
+    },
+    {
+      "from": "team:20167030",
+      "kind": "github_parent",
+      "to": "team:21045099"
     },
     {
       "from": "team:20167030",
@@ -850,6 +1175,11 @@
     },
     {
       "from": "team:20169020",
+      "kind": "discord_channel",
+      "to": "channel:websites"
+    },
+    {
+      "from": "team:20169020",
       "kind": "github_parent",
       "to": "team:20166984"
     },
@@ -857,6 +1187,11 @@
       "from": "team:20169020",
       "kind": "github_parent",
       "to": "team:20167030"
+    },
+    {
+      "from": "team:20169020",
+      "kind": "github_parent",
+      "to": "team:20172997"
     },
     {
       "from": "team:20169020",
@@ -877,6 +1212,29 @@
       "from": "team:20169020",
       "kind": "github_parent",
       "to": "team:20982419"
+    },
+    {
+      "from": "team:20172997",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1422238606"
+    },
+    {
+      "from": "team:20172997",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1422874501"
+    },
+    {
+      "from": "team:20172997",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20172997",
+      "kind": "discord_channel",
+      "to": "channel:websites-leads"
     },
     {
       "from": "team:20182720",
@@ -967,6 +1325,11 @@
       "kind": "access",
       "label": "triage",
       "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "discord_channel",
+      "to": "channel:maintainers"
     },
     {
       "from": "team:20182720",
@@ -994,6 +1357,16 @@
       "to": "team:20422282"
     },
     {
+      "from": "team:20182720",
+      "kind": "github_parent",
+      "to": "team:21006908"
+    },
+    {
+      "from": "team:20182720",
+      "kind": "github_parent",
+      "to": "team:21006925"
+    },
+    {
       "from": "team:20182744",
       "kind": "access",
       "label": "triage",
@@ -1007,6 +1380,11 @@
     },
     {
       "from": "team:20182744",
+      "kind": "discord_channel",
+      "to": "channel:mobile-apps"
+    },
+    {
+      "from": "team:20182744",
       "kind": "github_parent",
       "to": "team:20166812"
     },
@@ -1014,6 +1392,11 @@
       "from": "team:20182744",
       "kind": "github_parent",
       "to": "team:20166920"
+    },
+    {
+      "from": "team:20182744",
+      "kind": "github_parent",
+      "to": "team:20191293"
     },
     {
       "from": "team:20182744",
@@ -1039,6 +1422,16 @@
     },
     {
       "from": "team:20184157",
+      "kind": "discord_channel",
+      "to": "channel:market-intel"
+    },
+    {
+      "from": "team:20184157",
+      "kind": "github_parent",
+      "to": "team:21045112"
+    },
+    {
+      "from": "team:20184157",
       "kind": "responsibility",
       "label": "repository_maintainer",
       "to": "repository:1437739257"
@@ -1063,6 +1456,16 @@
     },
     {
       "from": "team:20184167",
+      "kind": "discord_channel",
+      "to": "channel:funding-grants"
+    },
+    {
+      "from": "team:20184167",
+      "kind": "github_parent",
+      "to": "team:21045103"
+    },
+    {
+      "from": "team:20184167",
       "kind": "responsibility",
       "label": "repository_team",
       "to": "repository:1424960984"
@@ -1075,9 +1478,101 @@
     },
     {
       "from": "team:20184179",
+      "kind": "discord_channel",
+      "to": "channel:ai-builder"
+    },
+    {
+      "from": "team:20184179",
+      "kind": "github_parent",
+      "to": "team:21045093"
+    },
+    {
+      "from": "team:20184179",
       "kind": "responsibility",
       "label": "repository_team",
       "to": "repository:1421934086"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1421934086"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1424960984"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1430403712"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1430404173"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1430404474"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1431120964"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1437739257"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20191279",
+      "kind": "discord_channel",
+      "to": "channel:research-leads"
+    },
+    {
+      "from": "team:20191293",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1422897313"
+    },
+    {
+      "from": "team:20191293",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1422897390"
+    },
+    {
+      "from": "team:20191293",
+      "kind": "discord_channel",
+      "to": "channel:mobile-apps-leads"
     },
     {
       "from": "team:20198473",
@@ -1135,6 +1630,11 @@
     },
     {
       "from": "team:20198473",
+      "kind": "discord_channel",
+      "to": "channel:research-maintainers"
+    },
+    {
+      "from": "team:20198473",
       "kind": "responsibility",
       "label": "repository_maintainer",
       "to": "repository:1421934086"
@@ -1177,6 +1677,11 @@
     },
     {
       "from": "team:20284775",
+      "kind": "discord_channel",
+      "to": "channel:funding-grants-leads"
+    },
+    {
+      "from": "team:20284775",
       "kind": "responsibility",
       "label": "repository_lead_maintainer",
       "to": "repository:1424960984"
@@ -1186,6 +1691,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1437739257"
+    },
+    {
+      "from": "team:20398066",
+      "kind": "discord_channel",
+      "to": "channel:market-intel-leads"
     },
     {
       "from": "team:20398066",
@@ -1204,6 +1714,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1431120964"
+    },
+    {
+      "from": "team:20398330",
+      "kind": "discord_channel",
+      "to": "channel:datasets-benchmarks"
+    },
+    {
+      "from": "team:20398330",
+      "kind": "github_parent",
+      "to": "team:21045101"
     },
     {
       "from": "team:20398330",
@@ -1222,6 +1742,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1430403712"
+    },
+    {
+      "from": "team:20398335",
+      "kind": "discord_channel",
+      "to": "channel:ai-applications"
+    },
+    {
+      "from": "team:20398335",
+      "kind": "github_parent",
+      "to": "team:21045092"
     },
     {
       "from": "team:20398335",
@@ -1240,6 +1770,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1430404173"
+    },
+    {
+      "from": "team:20398339",
+      "kind": "discord_channel",
+      "to": "channel:ai-papers-index"
+    },
+    {
+      "from": "team:20398339",
+      "kind": "github_parent",
+      "to": "team:21045094"
     },
     {
       "from": "team:20398339",
@@ -1258,6 +1798,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1430404474"
+    },
+    {
+      "from": "team:20398347",
+      "kind": "discord_channel",
+      "to": "channel:catalog-pipeline"
+    },
+    {
+      "from": "team:20398347",
+      "kind": "github_parent",
+      "to": "team:21045097"
     },
     {
       "from": "team:20398347",
@@ -1270,6 +1820,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1439072266"
+    },
+    {
+      "from": "team:20421513",
+      "kind": "discord_channel",
+      "to": "channel:cloud-agents"
+    },
+    {
+      "from": "team:20421513",
+      "kind": "github_parent",
+      "to": "team:21045098"
     },
     {
       "from": "team:20421513",
@@ -1288,6 +1848,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1439072266"
+    },
+    {
+      "from": "team:20421514",
+      "kind": "discord_channel",
+      "to": "channel:cloud-agents-leads"
     },
     {
       "from": "team:20421514",
@@ -1300,6 +1865,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1421934086"
+    },
+    {
+      "from": "team:20421768",
+      "kind": "discord_channel",
+      "to": "channel:ai-builder-leads"
     },
     {
       "from": "team:20421768",
@@ -1312,6 +1882,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1430404173"
+    },
+    {
+      "from": "team:20421770",
+      "kind": "discord_channel",
+      "to": "channel:ai-papers-index-leads"
     },
     {
       "from": "team:20421770",
@@ -1324,6 +1899,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1430403712"
+    },
+    {
+      "from": "team:20421771",
+      "kind": "discord_channel",
+      "to": "channel:ai-applications-leads"
     },
     {
       "from": "team:20421771",
@@ -1336,6 +1916,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1430404474"
+    },
+    {
+      "from": "team:20421773",
+      "kind": "discord_channel",
+      "to": "channel:catalog-pipeline-leads"
     },
     {
       "from": "team:20421773",
@@ -1348,6 +1933,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1431120964"
+    },
+    {
+      "from": "team:20421774",
+      "kind": "discord_channel",
+      "to": "channel:datasets-benchmarks-leads"
     },
     {
       "from": "team:20421774",
@@ -1360,6 +1950,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1422874501"
+    },
+    {
+      "from": "team:20422096",
+      "kind": "discord_channel",
+      "to": "channel:leaderboard-leads"
     },
     {
       "from": "team:20422096",
@@ -1372,6 +1967,16 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1439194215"
+    },
+    {
+      "from": "team:20422276",
+      "kind": "discord_channel",
+      "to": "channel:education"
+    },
+    {
+      "from": "team:20422276",
+      "kind": "github_parent",
+      "to": "team:21045102"
     },
     {
       "from": "team:20422276",
@@ -1390,6 +1995,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1439194215"
+    },
+    {
+      "from": "team:20422282",
+      "kind": "discord_channel",
+      "to": "channel:education-leads"
     },
     {
       "from": "team:20422282",
@@ -1408,6 +2018,26 @@
       "kind": "access",
       "label": "push",
       "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "discord_channel",
+      "to": "channel:hardware-infrastructure"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "github_parent",
+      "to": "team:20422308"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "github_parent",
+      "to": "team:20422309"
+    },
+    {
+      "from": "team:20422305",
+      "kind": "github_parent",
+      "to": "team:20422310"
     },
     {
       "from": "team:20422305",
@@ -1426,10 +2056,50 @@
       "to": "repository:1421934086"
     },
     {
+      "from": "team:20422306",
+      "kind": "discord_channel",
+      "to": "channel:hardware-infrastructure-leads"
+    },
+    {
+      "from": "team:20422308",
+      "kind": "discord_channel",
+      "to": "channel:gpu-compute"
+    },
+    {
+      "from": "team:20422308",
+      "kind": "github_parent",
+      "to": "team:21045104"
+    },
+    {
+      "from": "team:20422309",
+      "kind": "discord_channel",
+      "to": "channel:hosting-storage"
+    },
+    {
+      "from": "team:20422309",
+      "kind": "github_parent",
+      "to": "team:21045107"
+    },
+    {
+      "from": "team:20422310",
+      "kind": "discord_channel",
+      "to": "channel:inference-engines"
+    },
+    {
+      "from": "team:20422310",
+      "kind": "github_parent",
+      "to": "team:21045108"
+    },
+    {
       "from": "team:20423968",
       "kind": "access",
       "label": "maintain",
       "to": "repository:1422238606"
+    },
+    {
+      "from": "team:20423968",
+      "kind": "discord_channel",
+      "to": "channel:main-website-leads"
     },
     {
       "from": "team:20423968",
@@ -1442,6 +2112,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1422897313"
+    },
+    {
+      "from": "team:20423992",
+      "kind": "discord_channel",
+      "to": "channel:android-leads"
     },
     {
       "from": "team:20423992",
@@ -1454,6 +2129,11 @@
       "kind": "access",
       "label": "maintain",
       "to": "repository:1422897390"
+    },
+    {
+      "from": "team:20424010",
+      "kind": "discord_channel",
+      "to": "channel:apple-ios-leads"
     },
     {
       "from": "team:20424010",
@@ -1564,10 +2244,25 @@
       "to": "repository:1481588537"
     },
     {
+      "from": "team:20424197",
+      "kind": "discord_channel",
+      "to": "channel:review-leads"
+    },
+    {
       "from": "team:20982418",
       "kind": "access",
       "label": "push",
       "to": "repository:1481584837"
+    },
+    {
+      "from": "team:20982418",
+      "kind": "discord_channel",
+      "to": "channel:voice-builder"
+    },
+    {
+      "from": "team:20982418",
+      "kind": "github_parent",
+      "to": "team:21045119"
     },
     {
       "from": "team:20982419",
@@ -1576,10 +2271,25 @@
       "to": "repository:1481584837"
     },
     {
+      "from": "team:20982419",
+      "kind": "discord_channel",
+      "to": "channel:voice-builder-leads"
+    },
+    {
       "from": "team:20982449",
       "kind": "access",
       "label": "push",
       "to": "repository:1481586300"
+    },
+    {
+      "from": "team:20982449",
+      "kind": "discord_channel",
+      "to": "channel:schema"
+    },
+    {
+      "from": "team:20982449",
+      "kind": "github_parent",
+      "to": "team:21045117"
     },
     {
       "from": "team:20982450",
@@ -1588,10 +2298,25 @@
       "to": "repository:1481586300"
     },
     {
+      "from": "team:20982450",
+      "kind": "discord_channel",
+      "to": "channel:schema-leads"
+    },
+    {
       "from": "team:20982459",
       "kind": "access",
       "label": "push",
       "to": "repository:1481587224"
+    },
+    {
+      "from": "team:20982459",
+      "kind": "discord_channel",
+      "to": "channel:hardware"
+    },
+    {
+      "from": "team:20982459",
+      "kind": "github_parent",
+      "to": "team:21045106"
     },
     {
       "from": "team:20982461",
@@ -1600,16 +2325,103 @@
       "to": "repository:1481587224"
     },
     {
+      "from": "team:20982461",
+      "kind": "discord_channel",
+      "to": "channel:hardware-leads"
+    },
+    {
       "from": "team:20982473",
       "kind": "access",
       "label": "push",
       "to": "repository:1481588537"
     },
     {
+      "from": "team:20982473",
+      "kind": "discord_channel",
+      "to": "channel:data-quality"
+    },
+    {
+      "from": "team:20982473",
+      "kind": "github_parent",
+      "to": "team:21045100"
+    },
+    {
       "from": "team:20982474",
       "kind": "access",
       "label": "maintain",
       "to": "repository:1481588537"
+    },
+    {
+      "from": "team:20982474",
+      "kind": "discord_channel",
+      "to": "channel:data-quality-leads"
+    },
+    {
+      "from": "team:20999779",
+      "kind": "discord_channel",
+      "to": "channel:meeting-transcriptions-leads"
+    },
+    {
+      "from": "team:20999780",
+      "kind": "discord_channel",
+      "to": "channel:meeting-transcriptions"
+    },
+    {
+      "from": "team:20999780",
+      "kind": "github_parent",
+      "to": "team:21045115"
+    },
+    {
+      "from": "team:21006908",
+      "kind": "discord_channel",
+      "to": "channel:marketing"
+    },
+    {
+      "from": "team:21006908",
+      "kind": "github_parent",
+      "to": "team:21045114"
+    },
+    {
+      "from": "team:21006925",
+      "kind": "discord_channel",
+      "to": "channel:marketing-leads"
+    },
+    {
+      "from": "team:21019811",
+      "kind": "discord_channel",
+      "to": "channel:universal-asset-discovery"
+    },
+    {
+      "from": "team:21019811",
+      "kind": "github_parent",
+      "to": "team:21045118"
+    },
+    {
+      "from": "team:21019812",
+      "kind": "discord_channel",
+      "to": "channel:universal-asset-discovery-leads"
+    },
+    {
+      "from": "team:21025695",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1439194215"
+    },
+    {
+      "from": "team:21025695",
+      "kind": "discord_channel",
+      "to": "channel:education-repository-leads"
+    },
+    {
+      "from": "team:21025696",
+      "kind": "access",
+      "label": "maintain",
+      "to": "repository:1439294441"
+    },
+    {
+      "from": "team:21025696",
+      "kind": "discord_channel",
+      "to": "channel:volunteers-leads"
     }
   ],
   "repositories": [
@@ -2553,7 +3365,7 @@
             ]
           },
           {
-            "disposition": "already_included",
+            "disposition": "resolved",
             "level": "repository_lead_maintainer",
             "member_selector": "members",
             "policy_state": "accepted",
@@ -2953,7 +3765,7 @@
             ]
           },
           {
-            "disposition": "vacant",
+            "disposition": "already_included",
             "level": "repository_lead_maintainer",
             "member_selector": "members",
             "policy_state": "accepted",
@@ -3087,7 +3899,7 @@
             ]
           },
           {
-            "disposition": "already_included",
+            "disposition": "resolved",
             "level": "repository_lead_maintainer",
             "member_selector": "members",
             "policy_state": "accepted",
@@ -3128,7 +3940,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-12-03T04:02:01Z",
+    "snapshot_content_verified_at": "2026-12-09T07:04:40Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
@@ -3139,6 +3951,12 @@
       "name": "Research",
       "parent_id": 20182720,
       "url": "https://github.com/orgs/Pick-Your-AI/teams/research"
+    },
+    {
+      "id": 20140728,
+      "name": "Early Contributors",
+      "parent_id": null,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/early-contributors"
     },
     {
       "id": 20166812,
@@ -3171,6 +3989,12 @@
       "url": "https://github.com/orgs/Pick-Your-AI/teams/websites"
     },
     {
+      "id": 20172997,
+      "name": "Lead Maintainers - Websites",
+      "parent_id": 20169020,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-websites"
+    },
+    {
       "id": 20182720,
       "name": "Organization Maintainers",
       "parent_id": null,
@@ -3199,6 +4023,18 @@
       "name": "AI Builder",
       "parent_id": 20136531,
       "url": "https://github.com/orgs/Pick-Your-AI/teams/ai-builder"
+    },
+    {
+      "id": 20191279,
+      "name": "Lead Maintainers - Research",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-research"
+    },
+    {
+      "id": 20191293,
+      "name": "Lead Maintainers - Mobile Apps",
+      "parent_id": 20182744,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-mobile-apps"
     },
     {
       "id": 20198473,
@@ -3315,6 +4151,24 @@
       "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-hardware-infrastructure"
     },
     {
+      "id": 20422308,
+      "name": "GPU & Compute",
+      "parent_id": 20422305,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/gpu-compute"
+    },
+    {
+      "id": 20422309,
+      "name": "Hosting & Storage",
+      "parent_id": 20422305,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/hosting-storage"
+    },
+    {
+      "id": 20422310,
+      "name": "Inference Engines",
+      "parent_id": 20422305,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/inference-engines"
+    },
+    {
       "id": 20423968,
       "name": "Lead Maintainers - Main Website",
       "parent_id": 20169020,
@@ -3385,6 +4239,192 @@
       "name": "Lead Maintainers - Data Quality",
       "parent_id": 20136531,
       "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-data-quality"
+    },
+    {
+      "id": 20999779,
+      "name": "Lead Maintainers - Meeting Transcriptions Pipeline",
+      "parent_id": null,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-meeting-transcriptions-pipeline"
+    },
+    {
+      "id": 20999780,
+      "name": "Meeting Transcriptions Pipeline",
+      "parent_id": null,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/meeting-transcriptions-pipeline"
+    },
+    {
+      "id": 21006908,
+      "name": "Marketing",
+      "parent_id": 20182720,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/marketing"
+    },
+    {
+      "id": 21006925,
+      "name": "Lead Maintainers - Marketing",
+      "parent_id": 20182720,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing"
+    },
+    {
+      "id": 21019811,
+      "name": "Universal Asset Discovery",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/universal-asset-discovery"
+    },
+    {
+      "id": 21019812,
+      "name": "Lead Maintainers - Universal Asset Discovery",
+      "parent_id": 20136531,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-universal-asset-discovery"
+    },
+    {
+      "id": 21025695,
+      "name": "Lead Maintainers - Education Repository",
+      "parent_id": null,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-education-repository"
+    },
+    {
+      "id": 21025696,
+      "name": "Lead Maintainers - Volunteers",
+      "parent_id": null,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-volunteers"
+    },
+    {
+      "id": 21045092,
+      "name": "Maintainers - AI Applications",
+      "parent_id": 20398335,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-ai-applications"
+    },
+    {
+      "id": 21045093,
+      "name": "Maintainers - AI Builder",
+      "parent_id": 20184179,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-ai-builder"
+    },
+    {
+      "id": 21045094,
+      "name": "Maintainers - AI Papers & Index",
+      "parent_id": 20398339,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-ai-papers-index"
+    },
+    {
+      "id": 21045095,
+      "name": "Maintainers - Android",
+      "parent_id": 20166812,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-android"
+    },
+    {
+      "id": 21045096,
+      "name": "Maintainers - Apple/iOS",
+      "parent_id": 20166920,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-apple-ios"
+    },
+    {
+      "id": 21045097,
+      "name": "Maintainers - Catalog Pipeline",
+      "parent_id": 20398347,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-catalog-pipeline"
+    },
+    {
+      "id": 21045098,
+      "name": "Maintainers - Cloud Agents",
+      "parent_id": 20421513,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-cloud-agents"
+    },
+    {
+      "id": 21045099,
+      "name": "Maintainers - Contributor Leaderboard",
+      "parent_id": 20167030,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-contributor-leaderboard"
+    },
+    {
+      "id": 21045100,
+      "name": "Maintainers - Data Quality",
+      "parent_id": 20982473,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-data-quality"
+    },
+    {
+      "id": 21045101,
+      "name": "Maintainers - Datasets & Benchmarks",
+      "parent_id": 20398330,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-datasets-benchmarks"
+    },
+    {
+      "id": 21045102,
+      "name": "Maintainers - Education",
+      "parent_id": 20422276,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-education"
+    },
+    {
+      "id": 21045103,
+      "name": "Maintainers - Funding, Grants & Sustainability",
+      "parent_id": 20184167,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-funding-grants-sustainability"
+    },
+    {
+      "id": 21045104,
+      "name": "Maintainers - GPU & Compute",
+      "parent_id": 20422308,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-gpu-compute"
+    },
+    {
+      "id": 21045106,
+      "name": "Maintainers - Hardware",
+      "parent_id": 20982459,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-hardware"
+    },
+    {
+      "id": 21045107,
+      "name": "Maintainers - Hosting & Storage",
+      "parent_id": 20422309,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-hosting-storage"
+    },
+    {
+      "id": 21045108,
+      "name": "Maintainers - Inference Engines",
+      "parent_id": 20422310,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-inference-engines"
+    },
+    {
+      "id": 21045110,
+      "name": "Maintainers - Main Website",
+      "parent_id": 20166984,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-main-website"
+    },
+    {
+      "id": 21045112,
+      "name": "Maintainers - Market & Competitive Intelligence",
+      "parent_id": 20184157,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-market-competitive-intelligence"
+    },
+    {
+      "id": 21045114,
+      "name": "Maintainers - Marketing",
+      "parent_id": 21006908,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-marketing"
+    },
+    {
+      "id": 21045115,
+      "name": "Maintainers - Meeting Transcriptions Pipeline",
+      "parent_id": 20999780,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-meeting-transcriptions-pipeline"
+    },
+    {
+      "id": 21045117,
+      "name": "Maintainers - Schema",
+      "parent_id": 20982449,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-schema"
+    },
+    {
+      "id": 21045118,
+      "name": "Maintainers - Universal Asset Discovery",
+      "parent_id": 21019811,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-universal-asset-discovery"
+    },
+    {
+      "id": 21045119,
+      "name": "Maintainers - Voice Builder",
+      "parent_id": 20982418,
+      "url": "https://github.com/orgs/Pick-Your-AI/teams/maintainers-voice-builder"
     }
   ],
   "unavailable_approved": {
@@ -3397,12 +4437,6 @@
     "repositories": [
       1422014674
     ],
-    "teams": [
-      20136531,
-      20169020,
-      20182720,
-      20182744,
-      20424197
-    ]
+    "teams": []
   }
 }

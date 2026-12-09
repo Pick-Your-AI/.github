@@ -1,0 +1,1075 @@
+{
+  "schema_version": 1,
+  "organization": "Pick-Your-AI",
+  "source": "Pick-Your-AI/pick-your-ai-discord-github-bridge",
+  "source_revision": "e6531bdb9ad334f179b245a98e2d19d467287c52",
+  "categories": [
+    {
+      "id": "organization-maintainers",
+      "name": "Org-wide",
+      "team_id": 20182720,
+      "team_slug": "organization-maintainers",
+      "channels": [
+        {
+          "name": "early-contributors",
+          "team_id": 20140728,
+          "team_slug": "early-contributors",
+          "kind": "team"
+        },
+        {
+          "name": "meeting-transcriptions",
+          "team_id": 20999780,
+          "team_slug": "meeting-transcriptions-pipeline",
+          "kind": "team"
+        },
+        {
+          "name": "maintainers",
+          "team_id": 20182720,
+          "team_slug": "organization-maintainers",
+          "kind": "team"
+        },
+        {
+          "name": "review-leads",
+          "team_id": 20424197,
+          "team_slug": "review-leads",
+          "kind": "team"
+        },
+        {
+          "name": "education-repository-leads",
+          "team_id": 21025695,
+          "team_slug": "lead-maintainers-education-repository",
+          "kind": "leads"
+        },
+        {
+          "name": "meeting-transcriptions-leads",
+          "team_id": 20999779,
+          "team_slug": "lead-maintainers-meeting-transcriptions-pipeline",
+          "kind": "leads"
+        },
+        {
+          "name": "volunteers-leads",
+          "team_id": 21025696,
+          "team_slug": "lead-maintainers-volunteers",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20140728,
+          "team_slug": "early-contributors",
+          "kind": "team"
+        },
+        {
+          "team_id": 21045115,
+          "team_slug": "maintainers-meeting-transcriptions-pipeline",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20999780,
+          "team_slug": "meeting-transcriptions-pipeline",
+          "kind": "team"
+        },
+        {
+          "team_id": 20182720,
+          "team_slug": "organization-maintainers",
+          "kind": "team"
+        },
+        {
+          "team_id": 20424197,
+          "team_slug": "review-leads",
+          "kind": "team"
+        },
+        {
+          "team_id": 21025695,
+          "team_slug": "lead-maintainers-education-repository",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20999779,
+          "team_slug": "lead-maintainers-meeting-transcriptions-pipeline",
+          "kind": "lead"
+        },
+        {
+          "team_id": 21025696,
+          "team_slug": "lead-maintainers-volunteers",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "team_id": 20136531,
+      "team_slug": "research",
+      "channels": [
+        {
+          "name": "ai-applications",
+          "team_id": 20398335,
+          "team_slug": "ai-applications",
+          "kind": "team"
+        },
+        {
+          "name": "ai-builder",
+          "team_id": 20184179,
+          "team_slug": "ai-builder",
+          "kind": "team"
+        },
+        {
+          "name": "ai-papers-index",
+          "team_id": 20398339,
+          "team_slug": "ai-papers-index",
+          "kind": "team"
+        },
+        {
+          "name": "catalog-pipeline",
+          "team_id": 20398347,
+          "team_slug": "catalog-pipeline",
+          "kind": "team"
+        },
+        {
+          "name": "cloud-agents",
+          "team_id": 20421513,
+          "team_slug": "cloud-agents",
+          "kind": "team"
+        },
+        {
+          "name": "data-quality",
+          "team_id": 20982473,
+          "team_slug": "data-quality",
+          "kind": "team"
+        },
+        {
+          "name": "datasets-benchmarks",
+          "team_id": 20398330,
+          "team_slug": "datasets-benchmarks",
+          "kind": "team"
+        },
+        {
+          "name": "funding-grants",
+          "team_id": 20184167,
+          "team_slug": "funding-grants-sustainability",
+          "kind": "team"
+        },
+        {
+          "name": "market-intel",
+          "team_id": 20184157,
+          "team_slug": "market-competitive-intelligence",
+          "kind": "team"
+        },
+        {
+          "name": "research",
+          "team_id": 20136531,
+          "team_slug": "research",
+          "kind": "team"
+        },
+        {
+          "name": "research-maintainers",
+          "team_id": 20198473,
+          "team_slug": "research-maintainers",
+          "kind": "team"
+        },
+        {
+          "name": "schema",
+          "team_id": 20982449,
+          "team_slug": "schema",
+          "kind": "team"
+        },
+        {
+          "name": "universal-asset-discovery",
+          "team_id": 21019811,
+          "team_slug": "universal-asset-discovery",
+          "kind": "team"
+        },
+        {
+          "name": "ai-applications-leads",
+          "team_id": 20421771,
+          "team_slug": "lead-maintainers-ai-applications",
+          "kind": "leads"
+        },
+        {
+          "name": "ai-builder-leads",
+          "team_id": 20421768,
+          "team_slug": "lead-maintainers-ai-builder",
+          "kind": "leads"
+        },
+        {
+          "name": "ai-papers-index-leads",
+          "team_id": 20421770,
+          "team_slug": "lead-maintainers-ai-papers-index",
+          "kind": "leads"
+        },
+        {
+          "name": "catalog-pipeline-leads",
+          "team_id": 20421773,
+          "team_slug": "lead-maintainers-catalog-pipeline",
+          "kind": "leads"
+        },
+        {
+          "name": "cloud-agents-leads",
+          "team_id": 20421514,
+          "team_slug": "lead-maintainers-cloud-agents",
+          "kind": "leads"
+        },
+        {
+          "name": "data-quality-leads",
+          "team_id": 20982474,
+          "team_slug": "lead-maintainers-data-quality",
+          "kind": "leads"
+        },
+        {
+          "name": "datasets-benchmarks-leads",
+          "team_id": 20421774,
+          "team_slug": "lead-maintainers-datasets-benchmarks",
+          "kind": "leads"
+        },
+        {
+          "name": "funding-grants-leads",
+          "team_id": 20284775,
+          "team_slug": "lead-maintainers-funding-grants-sustainability",
+          "kind": "leads"
+        },
+        {
+          "name": "market-intel-leads",
+          "team_id": 20398066,
+          "team_slug": "lead-maintainers-market-competitive-intelligence",
+          "kind": "leads"
+        },
+        {
+          "name": "research-leads",
+          "team_id": 20191279,
+          "team_slug": "lead-maintainers-research",
+          "kind": "leads"
+        },
+        {
+          "name": "schema-leads",
+          "team_id": 20982450,
+          "team_slug": "lead-maintainers-schema",
+          "kind": "leads"
+        },
+        {
+          "name": "universal-asset-discovery-leads",
+          "team_id": 21019812,
+          "team_slug": "lead-maintainers-universal-asset-discovery",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20398335,
+          "team_slug": "ai-applications",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423761,
+          "team_slug": "ai-applications-developer-data-tools",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423765,
+          "team_slug": "ai-applications-enterprise-industry-applications",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423759,
+          "team_slug": "ai-applications-personal-productivity-creative-tools",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423767,
+          "team_slug": "ai-applications-product-verification-comparisons",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20184179,
+          "team_slug": "ai-builder",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423826,
+          "team_slug": "ai-builder-compatibility-cost",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423823,
+          "team_slug": "ai-builder-knowledge-retrieval",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423822,
+          "team_slug": "ai-builder-models-providers",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423825,
+          "team_slug": "ai-builder-training-fine-tuning",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423819,
+          "team_slug": "ai-builder-workloads-architecture",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20398339,
+          "team_slug": "ai-papers-index",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423773,
+          "team_slug": "ai-papers-index-evidence-reproducibility",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423774,
+          "team_slug": "ai-papers-index-publication-rights-editorial-review",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423768,
+          "team_slug": "ai-papers-index-scholarly-discovery-indexing",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423770,
+          "team_slug": "ai-papers-index-taxonomy-knowledge-graph",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20398347,
+          "team_slug": "catalog-pipeline",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423781,
+          "team_slug": "catalog-pipeline-identity-normalization",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423784,
+          "team_slug": "catalog-pipeline-publishing-consumer-integration",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423777,
+          "team_slug": "catalog-pipeline-sources-connectors",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423782,
+          "team_slug": "catalog-pipeline-validation-freshness",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20421513,
+          "team_slug": "cloud-agents",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423751,
+          "team_slug": "cloud-agents-deployment-observability",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423744,
+          "team_slug": "cloud-agents-provider-integrations",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423746,
+          "team_slug": "cloud-agents-runtime-orchestration",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423749,
+          "team_slug": "cloud-agents-security-evaluation",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423747,
+          "team_slug": "cloud-agents-tools-mcp-memory",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20982473,
+          "team_slug": "data-quality",
+          "kind": "team"
+        },
+        {
+          "team_id": 20398330,
+          "team_slug": "datasets-benchmarks",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423758,
+          "team_slug": "datasets-benchmarks-benchmarks-evaluation-integrity",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423757,
+          "team_slug": "datasets-benchmarks-dataset-quality-documentation",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423752,
+          "team_slug": "datasets-benchmarks-discovery-cataloging",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423754,
+          "team_slug": "datasets-benchmarks-licensing-provenance",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20184167,
+          "team_slug": "funding-grants-sustainability",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423795,
+          "team_slug": "funding-grants-sustainability-donated-compute-services",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423786,
+          "team_slug": "funding-grants-sustainability-grants-applications",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423798,
+          "team_slug": "funding-grants-sustainability-nonprofit-financial-sustainability",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423793,
+          "team_slug": "funding-grants-sustainability-sponsorships-partnerships",
+          "kind": "lane"
+        },
+        {
+          "team_id": 21045092,
+          "team_slug": "maintainers-ai-applications",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045093,
+          "team_slug": "maintainers-ai-builder",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045094,
+          "team_slug": "maintainers-ai-papers-index",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045097,
+          "team_slug": "maintainers-catalog-pipeline",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045098,
+          "team_slug": "maintainers-cloud-agents",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045100,
+          "team_slug": "maintainers-data-quality",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045101,
+          "team_slug": "maintainers-datasets-benchmarks",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045103,
+          "team_slug": "maintainers-funding-grants-sustainability",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045112,
+          "team_slug": "maintainers-market-competitive-intelligence",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045117,
+          "team_slug": "maintainers-schema",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045118,
+          "team_slug": "maintainers-universal-asset-discovery",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20184157,
+          "team_slug": "market-competitive-intelligence",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423809,
+          "team_slug": "market-competitive-intelligence-competitors-positioning",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423812,
+          "team_slug": "market-competitive-intelligence-customers-demand",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423813,
+          "team_slug": "market-competitive-intelligence-pricing-business-models",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423815,
+          "team_slug": "market-competitive-intelligence-product-strategy-validation",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20136531,
+          "team_slug": "research",
+          "kind": "team"
+        },
+        {
+          "team_id": 20198473,
+          "team_slug": "research-maintainers",
+          "kind": "team"
+        },
+        {
+          "team_id": 20982449,
+          "team_slug": "schema",
+          "kind": "team"
+        },
+        {
+          "team_id": 21019811,
+          "team_slug": "universal-asset-discovery",
+          "kind": "team"
+        },
+        {
+          "team_id": 20421771,
+          "team_slug": "lead-maintainers-ai-applications",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20421768,
+          "team_slug": "lead-maintainers-ai-builder",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20421770,
+          "team_slug": "lead-maintainers-ai-papers-index",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20421773,
+          "team_slug": "lead-maintainers-catalog-pipeline",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20421514,
+          "team_slug": "lead-maintainers-cloud-agents",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20982474,
+          "team_slug": "lead-maintainers-data-quality",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20421774,
+          "team_slug": "lead-maintainers-datasets-benchmarks",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20284775,
+          "team_slug": "lead-maintainers-funding-grants-sustainability",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20398066,
+          "team_slug": "lead-maintainers-market-competitive-intelligence",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20191279,
+          "team_slug": "lead-maintainers-research",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20982450,
+          "team_slug": "lead-maintainers-schema",
+          "kind": "lead"
+        },
+        {
+          "team_id": 21019812,
+          "team_slug": "lead-maintainers-universal-asset-discovery",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "hardware-infrastructure",
+      "name": "Hardware & Infrastructure",
+      "team_id": 20422305,
+      "team_slug": "hardware-infrastructure",
+      "channels": [
+        {
+          "name": "gpu-compute",
+          "team_id": 20422308,
+          "team_slug": "gpu-compute",
+          "kind": "team"
+        },
+        {
+          "name": "hardware",
+          "team_id": 20982459,
+          "team_slug": "hardware",
+          "kind": "team"
+        },
+        {
+          "name": "hardware-infrastructure",
+          "team_id": 20422305,
+          "team_slug": "hardware-infrastructure",
+          "kind": "team"
+        },
+        {
+          "name": "hosting-storage",
+          "team_id": 20422309,
+          "team_slug": "hosting-storage",
+          "kind": "team"
+        },
+        {
+          "name": "inference-engines",
+          "team_id": 20422310,
+          "team_slug": "inference-engines",
+          "kind": "team"
+        },
+        {
+          "name": "hardware-leads",
+          "team_id": 20982461,
+          "team_slug": "lead-maintainers-hardware",
+          "kind": "leads"
+        },
+        {
+          "name": "hardware-infrastructure-leads",
+          "team_id": 20422306,
+          "team_slug": "lead-maintainers-hardware-infrastructure",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20422308,
+          "team_slug": "gpu-compute",
+          "kind": "team"
+        },
+        {
+          "team_id": 20982459,
+          "team_slug": "hardware",
+          "kind": "team"
+        },
+        {
+          "team_id": 20422305,
+          "team_slug": "hardware-infrastructure",
+          "kind": "team"
+        },
+        {
+          "team_id": 20422309,
+          "team_slug": "hosting-storage",
+          "kind": "team"
+        },
+        {
+          "team_id": 20422310,
+          "team_slug": "inference-engines",
+          "kind": "team"
+        },
+        {
+          "team_id": 21045104,
+          "team_slug": "maintainers-gpu-compute",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045106,
+          "team_slug": "maintainers-hardware",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045107,
+          "team_slug": "maintainers-hosting-storage",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045108,
+          "team_slug": "maintainers-inference-engines",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20982461,
+          "team_slug": "lead-maintainers-hardware",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20422306,
+          "team_slug": "lead-maintainers-hardware-infrastructure",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "mobile-apps",
+      "name": "Mobile Apps",
+      "team_id": 20182744,
+      "team_slug": "mobile-apps",
+      "channels": [
+        {
+          "name": "android",
+          "team_id": 20166812,
+          "team_slug": "android",
+          "kind": "team"
+        },
+        {
+          "name": "apple-ios",
+          "team_id": 20166920,
+          "team_slug": "apple-ios",
+          "kind": "team"
+        },
+        {
+          "name": "mobile-apps",
+          "team_id": 20182744,
+          "team_slug": "mobile-apps",
+          "kind": "team"
+        },
+        {
+          "name": "android-leads",
+          "team_id": 20423992,
+          "team_slug": "lead-maintainers-android",
+          "kind": "leads"
+        },
+        {
+          "name": "apple-ios-leads",
+          "team_id": 20424010,
+          "team_slug": "lead-maintainers-apple-ios",
+          "kind": "leads"
+        },
+        {
+          "name": "mobile-apps-leads",
+          "team_id": 20191293,
+          "team_slug": "lead-maintainers-mobile-apps",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20166812,
+          "team_slug": "android",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423806,
+          "team_slug": "android-backend-integrations",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423808,
+          "team_slug": "android-platform-quality",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423804,
+          "team_slug": "android-ui-ux",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20166920,
+          "team_slug": "apple-ios",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423801,
+          "team_slug": "apple-ios-backend-integrations",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423803,
+          "team_slug": "apple-ios-platform-quality",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423800,
+          "team_slug": "apple-ios-ui-ux",
+          "kind": "lane"
+        },
+        {
+          "team_id": 21045095,
+          "team_slug": "maintainers-android",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045096,
+          "team_slug": "maintainers-apple-ios",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20182744,
+          "team_slug": "mobile-apps",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423992,
+          "team_slug": "lead-maintainers-android",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20424010,
+          "team_slug": "lead-maintainers-apple-ios",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20191293,
+          "team_slug": "lead-maintainers-mobile-apps",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "websites",
+      "name": "Websites",
+      "team_id": 20169020,
+      "team_slug": "websites",
+      "channels": [
+        {
+          "name": "leaderboard",
+          "team_id": 20167030,
+          "team_slug": "contributor-leaderboard",
+          "kind": "team"
+        },
+        {
+          "name": "main-website",
+          "team_id": 20166984,
+          "team_slug": "main-website",
+          "kind": "team"
+        },
+        {
+          "name": "voice-builder",
+          "team_id": 20982418,
+          "team_slug": "voice-builder",
+          "kind": "team"
+        },
+        {
+          "name": "websites",
+          "team_id": 20169020,
+          "team_slug": "websites",
+          "kind": "team"
+        },
+        {
+          "name": "leaderboard-leads",
+          "team_id": 20422096,
+          "team_slug": "lead-maintainers-contributor-leaderboard",
+          "kind": "leads"
+        },
+        {
+          "name": "main-website-leads",
+          "team_id": 20423968,
+          "team_slug": "lead-maintainers-main-website",
+          "kind": "leads"
+        },
+        {
+          "name": "voice-builder-leads",
+          "team_id": 20982419,
+          "team_slug": "lead-maintainers-voice-builder",
+          "kind": "leads"
+        },
+        {
+          "name": "websites-leads",
+          "team_id": 20172997,
+          "team_slug": "lead-maintainers-websites",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20167030,
+          "team_slug": "contributor-leaderboard",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423593,
+          "team_slug": "contributor-leaderboard-backend-metrics",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423595,
+          "team_slug": "contributor-leaderboard-platform-integrity",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423589,
+          "team_slug": "contributor-leaderboard-ui-ux",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20166984,
+          "team_slug": "main-website",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423580,
+          "team_slug": "main-website-backend-integrations",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423583,
+          "team_slug": "main-website-platform-quality",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423578,
+          "team_slug": "main-website-ui-ux",
+          "kind": "lane"
+        },
+        {
+          "team_id": 21045099,
+          "team_slug": "maintainers-contributor-leaderboard",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045110,
+          "team_slug": "maintainers-main-website",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21045119,
+          "team_slug": "maintainers-voice-builder",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20982418,
+          "team_slug": "voice-builder",
+          "kind": "team"
+        },
+        {
+          "team_id": 20169020,
+          "team_slug": "websites",
+          "kind": "team"
+        },
+        {
+          "team_id": 20422096,
+          "team_slug": "lead-maintainers-contributor-leaderboard",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20423968,
+          "team_slug": "lead-maintainers-main-website",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20982419,
+          "team_slug": "lead-maintainers-voice-builder",
+          "kind": "lead"
+        },
+        {
+          "team_id": 20172997,
+          "team_slug": "lead-maintainers-websites",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "team_id": 20422276,
+      "team_slug": "education",
+      "channels": [
+        {
+          "name": "education",
+          "team_id": 20422276,
+          "team_slug": "education",
+          "kind": "team"
+        },
+        {
+          "name": "education-leads",
+          "team_id": 20422282,
+          "team_slug": "lead-maintainers-education",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 20422276,
+          "team_slug": "education",
+          "kind": "team"
+        },
+        {
+          "team_id": 20423933,
+          "team_slug": "education-curriculum-learning-paths",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423950,
+          "team_slug": "education-learner-support-feedback",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423945,
+          "team_slug": "education-learning-resources",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423936,
+          "team_slug": "education-tutorials-guides",
+          "kind": "lane"
+        },
+        {
+          "team_id": 20423941,
+          "team_slug": "education-workshops-training",
+          "kind": "lane"
+        },
+        {
+          "team_id": 21045102,
+          "team_slug": "maintainers-education",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 20422282,
+          "team_slug": "lead-maintainers-education",
+          "kind": "lead"
+        }
+      ]
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "team_id": 21006908,
+      "team_slug": "marketing",
+      "channels": [
+        {
+          "name": "marketing",
+          "team_id": 21006908,
+          "team_slug": "marketing",
+          "kind": "team"
+        },
+        {
+          "name": "marketing-leads",
+          "team_id": 21006925,
+          "team_slug": "lead-maintainers-marketing",
+          "kind": "leads"
+        }
+      ],
+      "roles": [
+        {
+          "team_id": 21045114,
+          "team_slug": "maintainers-marketing",
+          "kind": "maintainer"
+        },
+        {
+          "team_id": 21006908,
+          "team_slug": "marketing",
+          "kind": "team"
+        },
+        {
+          "team_id": 21006925,
+          "team_slug": "lead-maintainers-marketing",
+          "kind": "lead"
+        }
+      ]
+    }
+  ]
+}
