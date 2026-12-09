@@ -263,7 +263,11 @@ def public_model(model, policy, mapping, discord=None):
         for cat in discord['categories']:
             for row in cat['roles']:
                 if observed.get(row['team_id']) != row['team_slug']:
-                    raise router.RoutingError('Discord layout is stale; re-export it from the bridge')
+                    seen = observed.get(row['team_id'])
+                    reason = (f"now named {seen}" if seen else
+                              'not visible to the collector (deleted, secret, or outside its access)')
+                    raise router.RoutingError(f"Discord layout team {row['team_slug']} (ID {row['team_id']}) is {reason}; "
+                                              're-export the layout from the bridge, or check collector access')
     approval = mapping['approved_public']
     teams = [{'id': t['id'], 'name': t['name'], 'url': f"https://github.com/orgs/{model['organization']['login']}/teams/{t['slug']}",
               'parent_id': t['parent_id']} for t in model['teams'] if t['id'] in approval['teams'] and t['privacy'] == 'closed']

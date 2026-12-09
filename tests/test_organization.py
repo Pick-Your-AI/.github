@@ -530,7 +530,7 @@ class DiscordLayoutTests(unittest.TestCase):
 
     def test_stale_layout_or_mismatched_areas_fail_closed(self):
         p, m, model, layout = discord_fixture()
-        with self.assertRaisesRegex(org.router.RoutingError, 'stale'):
+        with self.assertRaisesRegex(org.router.RoutingError, 'hidden-team .*not visible'):
             org.public_model(model, p, m, layout)  # hidden-team is not an observed team
         p, m, model, layout = discord_fixture()
         m['areas'][1]['teams'] = []

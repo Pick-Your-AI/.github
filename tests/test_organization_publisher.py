@@ -68,3 +68,30 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(detail, 'gh exited with status 3')
         self.assertNotIn('SYNTHETIC_SECRET', detail)
         self.assertEqual(publisher.failure_detail(RuntimeError('SYNTHETIC_SECRET')), 'RuntimeError')
+
+class DiscordLayoutPublication(unittest.TestCase):
+    def test_publisher_passes_the_committed_layout_to_refresh(self):
+        layout = {'synthetic': 'layout'}
+        def read_json(path):
+            return layout if str(path).endswith(publisher.DISCORD_LAYOUT) else {}
+        def run(*args, **kwargs):
+            if args[:2] == ('git', 'rev-parse'):
+                return 'same'
+            if args[:2] == ('git', 'ls-remote'):
+                return ''
+            return ''
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main', 'PYA_READ_TOKEN': 'synthetic', 'PYA_STATE': tmp, 'GITHUB_STEP_SUMMARY': os.path.join(tmp, 'summary')}), \
+                patch.object(publisher, 'run', side_effect=run), patch.object(publisher.org.router, 'read_json', side_effect=read_json), \
+                patch.object(publisher.org, 'refresh', return_value=False) as refresh:
+            publisher.main()
+        self.assertIs(refresh.call_args.args[7], layout)
+
+    def test_missing_layout_fails_before_collection(self):
+        def read_json(path):
+            if str(path).endswith(publisher.DISCORD_LAYOUT):
+                raise FileNotFoundError(path)
+            return {}
+        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main'}), patch.object(publisher.org.router, 'read_json', side_effect=read_json), \
+                patch.object(publisher.org, 'refresh') as refresh, self.assertRaises(FileNotFoundError):
+            publisher.main()
+        refresh.assert_not_called()
