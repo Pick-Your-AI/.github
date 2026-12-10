@@ -1,0 +1,13 @@
+flowchart TB
+accTitle: Pick Your AI organization relationships
+accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.
+  n1e2cef769417274b6329(["Discord marketing"])
+  n9cbd35bd41b7a01f5761(["Discord marketing-leads"])
+  n8c9a2cfd53a118c295ae["Marketing"]
+  n06da72e3bd72d67080a7["Lead Maintainers - Marketing"]
+  na68a24bbc3620d877fd3["Maintainers - Marketing"]
+  n8c9a2cfd53a118c295ae -.->|Discord| n1e2cef769417274b6329
+  n8c9a2cfd53a118c295ae -->|github_parent| na68a24bbc3620d877fd3
+  n06da72e3bd72d67080a7 -.->|Discord| n9cbd35bd41b7a01f5761
+  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff
+  class n1e2cef769417274b6329,n9cbd35bd41b7a01f5761 discord

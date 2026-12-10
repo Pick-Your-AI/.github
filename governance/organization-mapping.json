@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "owner": "Pick-Your-AI/.github maintainers; policy decisions retain issue ownership",
+  "decision_refs": [
+    "https://github.com/Pick-Your-AI/.github/issues/17",
+    "https://github.com/Pick-Your-AI/.github/pull/22",
+    "https://github.com/Pick-Your-AI/.github/pull/26",
+    "https://github.com/Pick-Your-AI/.github/pull/57"
+  ],
+  "approved_public": {
+    "teams": [
+      20136531,
+      20166812,
+      20166920,
+      20166984,
+      20167030,
+      20169020,
+      20182720,
+      20182744,
+      20184157,
+      20184167,
+      20184179,
+      20198473,
+      20284775,
+      20398066,
+      20398330,
+      20398335,
+      20398339,
+      20398347,
+      20421513,
+      20421514,
+      20421768,
+      20421770,
+      20421771,
+      20421773,
+      20421774,
+      20422096,
+      20422276,
+      20422282,
+      20422305,
+      20422306,
+      20423968,
+      20423992,
+      20424010,
+      20424197,
+      20982418,
+      20982419,
+      20982449,
+      20982450,
+      20982459,
+      20982461,
+      20982473,
+      20982474,
+      20140728,
+      21045115,
+      20999780,
+      21025695,
+      20999779,
+      21025696,
+      21045092,
+      21045093,
+      21045094,
+      21045097,
+      21045098,
+      21045100,
+      21045101,
+      21045103,
+      21045112,
+      21045117,
+      21045118,
+      21019811,
+      20191279,
+      21019812,
+      20422308,
+      20422309,
+      20422310,
+      21045104,
+      21045106,
+      21045107,
+      21045108,
+      21045095,
+      21045096,
+      20191293,
+      21045099,
+      21045110,
+      21045119,
+      20172997,
+      21045102,
+      21045114,
+      21006908,
+      21006925
+    ],
+    "repositories": [
+      1422014674,
+      1422897313,
+      1422897390,
+      1430403712,
+      1430404474,
+      1439072266,
+      1431120964,
+      1439194215,
+      1422874501,
+      1437739257,
+      1430404173,
+      1421934086,
+      1424960984,
+      1422238606,
+      1439294441,
+      1481584837,
+      1481586300,
+      1481587224,
+      1481588537
+    ],
+    "projects": [
+      "PVT_kwDOFHg4Xc4BpYpe",
+      "PVT_kwDOFHg4Xc4BpXxK",
+      "PVT_kwDOFHg4Xc4BoZsU",
+      "PVT_kwDOFHg4Xc4BoUH6",
+      "PVT_kwDOFHg4Xc4BoUHz",
+      "PVT_kwDOFHg4Xc4BoUHM",
+      "PVT_kwDOFHg4Xc4Bnqgs",
+      "PVT_kwDOFHg4Xc4BnbgH",
+      "PVT_kwDOFHg4Xc4BnbQs",
+      "PVT_kwDOFHg4Xc4BnbMJ",
+      "PVT_kwDOFHg4Xc4BnX2e",
+      "PVT_kwDOFHg4Xc4BnViW",
+      "PVT_kwDOFHg4Xc4BnUon",
+      "PVT_kwDOFHg4Xc4BpZWN"
+    ]
+  },
+  "areas": [
+    {
+      "id": "organization-maintainers",
+      "name": "Org-wide",
+      "teams": [
+        20140728,
+        21045115,
+        20999780,
+        20182720,
+        20424197,
+        21025695,
+        20999779,
+        21025696
+      ],
+      "repositories": [
+        1439294441
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BpZWN"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "teams": [
+        20398335,
+        20184179,
+        20398339,
+        20398347,
+        20421513,
+        20982473,
+        20398330,
+        20184167,
+        21045092,
+        21045093,
+        21045094,
+        21045097,
+        21045098,
+        21045100,
+        21045101,
+        21045103,
+        21045112,
+        21045117,
+        21045118,
+        20184157,
+        20136531,
+        20198473,
+        20982449,
+        21019811,
+        20421771,
+        20421768,
+        20421770,
+        20421773,
+        20421514,
+        20982474,
+        20421774,
+        20284775,
+        20398066,
+        20191279,
+        20982450,
+        21019812
+      ],
+      "repositories": [
+        1421934086,
+        1437739257,
+        1424960984,
+        1430404474,
+        1430404173,
+        1430403712,
+        1431120964,
+        1439072266,
+        1481586300,
+        1481588537
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BnUon",
+        "PVT_kwDOFHg4Xc4BnViW",
+        "PVT_kwDOFHg4Xc4Bnqgs",
+        "PVT_kwDOFHg4Xc4BoUHM",
+        "PVT_kwDOFHg4Xc4BoUHz",
+        "PVT_kwDOFHg4Xc4BoUH6",
+        "PVT_kwDOFHg4Xc4BoZsU",
+        "PVT_kwDOFHg4Xc4BpXxK"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "hardware-infrastructure",
+      "name": "Hardware & Infrastructure",
+      "teams": [
+        20422308,
+        20982459,
+        20422305,
+        20422309,
+        20422310,
+        21045104,
+        21045106,
+        21045107,
+        21045108,
+        20982461,
+        20422306
+      ],
+      "repositories": [
+        1481587224
+      ],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "mobile-apps",
+      "name": "Mobile Apps",
+      "teams": [
+        20166812,
+        20166920,
+        21045095,
+        21045096,
+        20182744,
+        20423992,
+        20424010,
+        20191293
+      ],
+      "repositories": [
+        1422897313,
+        1422897390
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BnbMJ",
+        "PVT_kwDOFHg4Xc4BnbQs"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "websites",
+      "name": "Websites",
+      "teams": [
+        20167030,
+        20166984,
+        21045099,
+        21045110,
+        21045119,
+        20982418,
+        20169020,
+        20422096,
+        20423968,
+        20982419,
+        20172997
+      ],
+      "repositories": [
+        1422238606,
+        1422874501,
+        1481584837
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BnX2e",
+        "PVT_kwDOFHg4Xc4BnbgH"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "teams": [
+        20422276,
+        21045102,
+        20422282
+      ],
+      "repositories": [
+        1439194215
+      ],
+      "projects": [
+        "PVT_kwDOFHg4Xc4BpYpe"
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "teams": [
+        21045114,
+        21006908,
+        21006925
+      ],
+      "repositories": [],
+      "projects": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/pull/26",
+        "https://github.com/Pick-Your-AI/.github/pull/57"
+      ]
+    }
+  ],
+  "project_responsibilities": []
+}
