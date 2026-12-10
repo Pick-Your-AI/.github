@@ -5,6 +5,7 @@ Approved naming alignment: 2026-10-29. This register defines names and links; Gi
 ## Conventions
 
 - Product name in prose: **Pick Your AI**. GitHub organization: `Pick-Your-AI`. Public domain: `pickyour.ai`.
+- Brand: the name, logo, colours, type and image rules are defined in [pick-your-ai-brand-kit](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit) ([decision 0002](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/main/decisions/0002-logo-and-name.md) retires "PickYour.AI" and "PickYourAI" as names). Repositories link to the kit from their `AGENTS.md`.
 - Project title: `Pick Your AI — <Category> — <Area>`.
 - Area team: `<Area>`. Specialist team: `<Area> - <Specialty>`. Lead team: `Lead Maintainers - <Area>`.
 - Repository names remain lowercase `pick-your-ai-<purpose>`. `.github` and the private `internal-discussion` repository are intentional role-specific exceptions.
