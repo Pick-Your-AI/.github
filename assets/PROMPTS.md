@@ -18,13 +18,45 @@ Hero B was selected over A: clearer silhouettes, calmer negative space, exactly 
 | `repo-cards/pick-your-ai-android.png` | cardAndroid | 2 (1 rejected: gold contacts) |
 | `repo-cards/pick-your-ai-apple.png` | cardApple | 1 |
 
-The seven icon calls used `transparent_background: true`; other calls used `false`. heroLight used heroB as its referenced image. Generation is nondeterministic and the built-in tool exposes neither a model identifier nor a seed. Do not claim bit-for-bit regeneration from the prompts.
+`repo-cards/pickyour.ai.png` is the application card for `pick-your-ai-website`; its filename keeps the `pickyour.ai` domain, not the retired name. The seven icon calls used `transparent_background: true`; other calls used `false`. heroLight used heroB as its referenced image. Generation is nondeterministic and the built-in tool exposes neither a model identifier nor a seed. Do not claim bit-for-bit regeneration from the prompts.
 
 `build_assets.py` records each selected source filename. To reproduce postprocessing from the original generations, run `python assets/build_assets.py SOURCE_DIRECTORY PNGQUANT_PATH` (Python, Pillow 12.2.0 and Segoe UI fonts). For newly generated replacements, update the source IDs first. Originals remain in the generation store; they are not duplicated into this lightweight repository.
 
 Postprocessing: Lanczos resize to 1600×500 heroes, 128×128 transparent icons, 1280×640 cards. Cards receive real Segoe UI text through Pillow. PNGs use pngquant 2.17.0 with `--quality=65-85 --speed=1 --strip`; icons retain RGBA with Pillow optimization. The portable Windows binary was obtained from [pngquant's official site](https://pngquant.org/) because no pngquant, oxipng or cwebp was preinstalled. No optimizer binary is committed.
 
-`banner-dark.svg` and `banner-light.svg` are hand-composed wrappers, not additional image generations: each embeds a WebP encoding (Pillow quality 90, method 6) of the matching optimized hero, then adds canonical favicon geometry and real system-font SVG text. `favicon.svg` is copied unchanged from [pickyour.ai at dc66a9e2](https://github.com/Pick-Your-AI/pickyour.ai/blob/dc66a9e269917ab7241c7d08fd0e7f2a2f039872/public/favicon.svg). `divider.svg` is hand-built. `review/*.webp` are browser screenshots, not generated illustrations.
+`banner-dark.svg` and `banner-light.svg` are hand-composed wrappers, not additional image generations: each embeds a WebP encoding (Pillow quality 90, method 6) of the matching optimized hero, then places the brand kit's mark and real system-font SVG text. `review/*.webp` are browser screenshots, not generated illustrations.
+
+## Logo files
+
+The mark is never generated, redrawn or recoloured. These files are copied unchanged from [pick-your-ai-brand-kit v1.0.0](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/tree/v1.0.0/logo) ([decision 0002](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/v1.0.0/decisions/0002-logo-and-name.md)); the SHA-256 of each must equal its entry in that release's `logo/checksums.txt`.
+
+| File | Kit source | SHA-256 | Use |
+| --- | --- | --- | --- |
+| `favicon.svg` | `logo/favicon.svg` | `1882096c9e4af13a8baf0f989d1b03abb5ed946efd306433b65bf865f2edf27b` | Browser favicon |
+| `mark.svg` | `logo/mark.svg` | `d2f66f063ad7d25230c38e3b6b978518d3a681dea3d3f97415675794c3041ac5` | Placed in both banners |
+
+`build_assets.py` inlines the body of `mark.svg` into `banner-dark.svg` and `banner-light.svg` at `translate(64 104) scale(2.25)`, above the mark's 24 px minimum (a 72 px mark). It never draws the tile, "P" or dot itself. The previous banners carried a hand-copied equivalent of that geometry, which this change replaces with the kit file. Neither logo file is an image generation, so no prompt, seed or model applies.
+
+`avatar-500.png` is not a logo file: it is a 500 × 500 render of the favicon (full-bleed brand teal `#0f766e`, white "P", amber dot) with no added or altered geometry, uploaded by a maintainer as the organization avatar. `divider.svg` is hand-built (a teal rule with one amber node) and the kit now carries the same file as [`graphics/divider.svg`](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/v1.0.0/graphics/divider.svg).
+
+## Differences from the kit's imagery rules
+
+Audited against [decision 0001](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/v1.0.0/decisions/0001-palette.md) and [`imagery.md`](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/v1.0.0/imagery.md). No logo file differs: `favicon.svg` already matched the kit at v1.0.0, and `mark.svg` is added here. The illustrations are unchanged, because replacing one needs the image tool recorded above, so they stay open in [#54](https://github.com/Pick-Your-AI/.github/issues/54).
+
+| Asset | Difference | Why it matters |
+| --- | --- | --- |
+| `hero-dark.png`, `hero-light.png` | Generated with `image_gen`, so every surface is a shaded or lit tint of the teal scale rather than the token values (about 39 % of `hero-dark.png` and 22 % of `hero-light.png` opaque pixels are more than ΔRGB 12 from any palette colour). | 0001 item 7 makes the token palette the complete list of colours. The brief asked for the teal scale, but no raster matches it exactly. |
+| `banner-dark.svg`, `banner-light.svg` | Composites, not separate generations: the embedded WebP is the matching hero, so they carry its palette drift, and their text is Segoe UI / system sans. The mark itself is now the kit's `mark.svg`, unchanged. | Inherits the hero and typography findings below; nothing else in the wrapper is off-brand. |
+| Six `repo-cards/*.png` | Same cause; 43–58 % of opaque pixels are outside the palette tolerance. Backgrounds run from near-black (`#000605` in `pickyour.ai.png`, `#000c0c` in `pick-your-ai-research.png`) up to `#084b48`, darker than the named `#042f2e` → `#0b1f1e` gradient. | As above. The card text and hairlines are exact palette values because Pillow sets them. |
+| `pick-your-ai-android.png`, `pick-your-ai-apple.png`, `pick-your-ai-leaderboard.png`, `pick-your-ai-research.png`, `pickyour.ai.png`, `github.png` | Each has a second amber element: the one-per-illustration dot, plus the amber node drawn on the rule above the wordmark. | Imagery: "**exactly one** small amber element … No other gold, yellow or orange." |
+| Seven `tiers/t0.png`–`t6.png` | Generated with `image_gen`, so 78–94 % of opaque pixels are more than ΔRGB 12 from any palette colour. The prompts asked for the teal scale with matte shading, so most of that is intended shading, and the rest is anti-aliased edge on a transparent ground. | Same 0001 item 7 finding as the heroes, at a larger share because the icons are small and mostly shaded surface. The silhouettes, palette family and "no amber, no violet" rules are met. |
+| `docs/images/banner.png` | The README showcase banner, made by the `github-showcase` toolchain (see `docs/images/.showcase.json`), not by `image_gen` and not recorded above. 89 % of pixels are exact palette values; the rest is anti-aliasing. It does contain amber: a filled `#fbbf24` "Organization profile" chip, set as dark text on amber. | Provenance: imagery requires a recorded entry for every generated image, and this file has none in this record. Accent: the chip is a large amber element, not the single small accent, and amber is also text-on-fill rather than a decorative dot. |
+| `icon.png` | Repository icon from the showcase toolchain, recorded above. Transparent ground (not white, despite the prompt); the teal outline is `#0c7572`-family, so 16 % of opaque pixels are more than ΔRGB 12 from any palette colour. The one `#FBBF24` spark is the only amber element. | Within 0001 on the accent and "one amber" rules. The outline sits just outside the token teal; it is a near-match of `#0f766e`, and re-rendering it needs the showcase toolchain. |
+| All banners, cards and the showcase banner | Text is Segoe UI / system sans, not Space Grotesk and DM Sans. | Typography: text must be set in the kit's fonts. Tracked in [#54](https://github.com/Pick-Your-AI/.github/issues/54); needs the fonts, not the image tool. |
+| `avatar-500.png` | 99.3 % exact palette (`#0f766e`, `#ffffff`, `#fbbf24`); the rest is the anti-aliased edge. It is a re-render of the favicon, not a copy of `logo/png/mark-1024.png`. | Imagery sizes app icons and avatars "from `logo/png/mark-1024.png`". Same tile, "P" and dot, different rasteriser. |
+| Favicon set | The repository ships `favicon.svg` only. The kit's Favicon row also lists `favicon.ico` and `logo/png/mark-32.png`, `mark-180.png` (Apple touch), `mark-192.png` and `mark-512.png` for a web manifest. | Imagery: the favicon set includes the ICO and PNG variants. A GitHub organization profile has no use for them; a web app that vendors these files would. |
+
+Violet is absent from every asset, as 0001 item 5 requires.
 
 ## heroA
 

@@ -41,7 +41,8 @@ def save_rgb(im, path):
     im.convert('RGB').save(path, optimize=True)
     subprocess.run([PNGQUANT, '--quality=65-85', '--speed=1', '--strip', '--force', '--output', str(path), str(path)], check=True)
 
-mark = (ROOT / 'favicon.svg').read_text(encoding='utf-8').split('>', 1)[1].rsplit('</svg>', 1)[0]
+# The banners place the brand kit's mark.svg unchanged (logo/checksums.txt), never a redrawn copy.
+mark = (ROOT / 'mark.svg').read_text(encoding='utf-8').split('>', 1)[1].rsplit('</svg>', 1)[0]
 for theme in ('dark', 'light'):
     path = ROOT / f'hero-{theme}.png'
     save_rgb(source(f'hero-{theme}', (1600, 500)), path)
