@@ -1,0 +1,44 @@
+flowchart TB
+accTitle: Pick Your AI organization relationships
+accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.
+  nd8d26cf78ba91aafbb79(["Discord android"])
+  ncc9b2e20de13fd6610b5(["Discord android-leads"])
+  n1bbeb3f2c66052b7f1ff(["Discord apple-ios"])
+  n5a0ae6a89e25feb04122(["Discord apple-ios-leads"])
+  nd1de05fb276fb1dc5e8b(["Discord mobile-apps"])
+  nfea93ec9cd1a98d235df(["Discord mobile-apps-leads"])
+  n5cb35c3c0e53a3c30cc2["Pick Your AI — Development — Android"]
+  n221c95c2fdcbe1ac8632["Pick Your AI — Development — Apple/iOS"]
+  n73b09bd7d0b68b822e8a["Pick-Your-AI/pick-your-ai-android"]
+  nfabeb3f159c91c157657["Pick-Your-AI/pick-your-ai-apple"]
+  nbf87853353206bc92644["Android"]
+  n73a59cf2024ea57630e6["Apple/iOS"]
+  n6216f5cac5888b3a4bbf["Mobile Apps"]
+  nb2091b24e262b696d8f7["Lead Maintainers - Mobile Apps"]
+  n86cb4b073d929c6b96e6["Lead Maintainers - Android"]
+  nf845745e8bce70bb9be6["Lead Maintainers - Apple/iOS"]
+  nb0c3aaa79f67cdedaceb["Maintainers - Android"]
+  nf5a2c2b099a2c7175088["Maintainers - Apple/iOS"]
+  n5cb35c3c0e53a3c30cc2 -.->|project_link| n73b09bd7d0b68b822e8a
+  n221c95c2fdcbe1ac8632 -.->|project_link| nfabeb3f159c91c157657
+  nbf87853353206bc92644 -.->|Discord| nd8d26cf78ba91aafbb79
+  nbf87853353206bc92644 -->|github_parent| nb0c3aaa79f67cdedaceb
+  nbf87853353206bc92644 -.->|repository_maintainer| n73b09bd7d0b68b822e8a
+  nbf87853353206bc92644 -.->|repository_team| n73b09bd7d0b68b822e8a
+  n73a59cf2024ea57630e6 -.->|Discord| n1bbeb3f2c66052b7f1ff
+  n73a59cf2024ea57630e6 -->|github_parent| nf5a2c2b099a2c7175088
+  n73a59cf2024ea57630e6 -.->|repository_maintainer| nfabeb3f159c91c157657
+  n73a59cf2024ea57630e6 -.->|repository_team| nfabeb3f159c91c157657
+  n6216f5cac5888b3a4bbf -.->|Discord| nd1de05fb276fb1dc5e8b
+  n6216f5cac5888b3a4bbf -->|github_parent| nbf87853353206bc92644
+  n6216f5cac5888b3a4bbf -->|github_parent| n73a59cf2024ea57630e6
+  n6216f5cac5888b3a4bbf -->|github_parent| nb2091b24e262b696d8f7
+  n6216f5cac5888b3a4bbf -->|github_parent| n86cb4b073d929c6b96e6
+  n6216f5cac5888b3a4bbf -->|github_parent| nf845745e8bce70bb9be6
+  nb2091b24e262b696d8f7 -.->|Discord| nfea93ec9cd1a98d235df
+  n86cb4b073d929c6b96e6 -.->|Discord| ncc9b2e20de13fd6610b5
+  n86cb4b073d929c6b96e6 -.->|repository_lead_maintainer| n73b09bd7d0b68b822e8a
+  nf845745e8bce70bb9be6 -.->|Discord| n5a0ae6a89e25feb04122
+  nf845745e8bce70bb9be6 -.->|repository_lead_maintainer| nfabeb3f159c91c157657
+  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff
+  class n1bbeb3f2c66052b7f1ff,n5a0ae6a89e25feb04122,ncc9b2e20de13fd6610b5,nd1de05fb276fb1dc5e8b,nd8d26cf78ba91aafbb79,nfea93ec9cd1a98d235df discord
