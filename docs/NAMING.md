@@ -31,7 +31,7 @@ Approved naming alignment: 2026-10-29. This register defines names and links; Gi
 | [#13](https://github.com/orgs/Pick-Your-AI/projects/13) | Community | [Education](https://github.com/orgs/Pick-Your-AI/teams/education) | [pick-your-ai-education](https://github.com/Pick-Your-AI/pick-your-ai-education) |
 | No dedicated Project | Community | [Marketing](https://github.com/orgs/Pick-Your-AI/teams/marketing) | [pick-your-ai-marketing](https://github.com/Pick-Your-AI/pick-your-ai-marketing) |
 
-The [Lead Maintainers - Marketing](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing) team manages the marketing repository. Both Marketing teams sit under Organization Maintainers.
+The [Lead Maintainers - Marketing](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing) team manages the marketing repository. Marketing and Lead Maintainers - Marketing sit under Organization Maintainers; [Maintainers - Marketing](https://github.com/orgs/Pick-Your-AI/teams/maintainers-marketing) sits under Marketing.
 
 Each Project title is the product prefix, category and area above, separated by em dashes. Hardware & Infrastructure is a specialist area sharing the research repository and Project #1; no separate Project or repository is implied. Market Project #2 still includes issues in the research repository; this map does not migrate them.
 

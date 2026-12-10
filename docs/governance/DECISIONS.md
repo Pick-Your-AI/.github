@@ -67,4 +67,4 @@ No model verdict substitutes for affected owner decisions, human review, merge, 
 
 The organization owner assigned the marketing repository to Marketing and its repository leadership to Lead Maintainers - Marketing. Route questions first to Marketing, then to its directly designated team maintainers, then to Lead Maintainers - Marketing. Organization Maintainers is the next escalation step before the organization owner. Both teams inherit that parent’s repository grants.
 
-On the marketing repository, the Marketing team has Write and the lead team has Maintain. The resolver reads current membership from GitHub. Individual issue assignments remain with their assignees.
+On the marketing repository, the Marketing team has Write and the lead team has Maintain. Maintainers - Marketing also holds Maintain there; the policy records that grant as observed, not as part of this decision. The resolver reads current membership from GitHub. Individual issue assignments remain with their assignees.

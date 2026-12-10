@@ -851,6 +851,12 @@
           "decision_refs": [
             "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
           ]
+        },
+        {
+          "team_id": 21045114,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
         }
       ],
       "path_overrides": [],
