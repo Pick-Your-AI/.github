@@ -488,7 +488,18 @@ def render(public, output):
             singular = {'teams': 'team', 'repositories': 'repository', 'projects': 'project'}[kind]
             mapped_attribute = 'true' if areas else 'false'
             rows.append(f'<tr data-kind="{kind}" data-mapped="{mapped_attribute}"><td>{singular}</td><th scope="row"><a href="{html.escape(row["url"], quote=True)}">{html.escape(row["name"])}</a></th><td>{html.escape(state)}</td></tr>')
-    links = ''.join(f'<li><a href="{name}.mmd">{html.escape(name)} Mermaid</a> · <a href="{name}.svg">SVG</a> · <a href="{name}.png">PNG</a></li>' for name in sorted(sources))
+    decisions = {'area-' + a['id']: a['decision_refs'] for a in public['areas']}
+
+    def decided(name):
+        # Show each area's approving issues and PRs beside its chart so the
+        # provenance is visible without opening the JSON model.
+        refs = decisions.get(name)
+        if not refs:
+            return ''
+        return ' · Decisions: ' + ', '.join(
+            f'<a href="{html.escape(ref, quote=True)}">#{html.escape(ref.rstrip("/").rsplit("/", 1)[-1])}</a>' for ref in refs)
+
+    links = ''.join(f'<li><a href="{name}.mmd">{html.escape(name)} Mermaid</a> · <a href="{name}.svg">SVG</a> · <a href="{name}.png">PNG</a>{decided(name)}</li>' for name in sorted(sources))
     page = template.replace('<!--ROWS-->', '\n'.join(rows)).replace('<!--CHARTS-->', links)
     notices = ['Approved identities missing or withheld: ' + ', '.join(f'{k}: {len(public["unavailable_approved"][k])}' for k in ('teams', 'repositories', 'projects'))]
     notices += [r['name'] + ': ' + r['state'] for r in public['routing']['coordination_roles']]

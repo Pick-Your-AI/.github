@@ -10,7 +10,8 @@ still exists; an area that is not a category hands its repositories and Projects
 to the category holding most of its teams. This never approves a team: teams
 that have a Discord channel but are not on the public allowlist are listed so a
 reviewed change can add them. Pass --ref with the issue or pull request that
-approved a regrouping so every area records it.
+approved a regrouping so every area records it. The mapping's top-level
+decision_refs always include every area's refs.
 """
 from __future__ import annotations
 
@@ -51,7 +52,10 @@ def rebuild(mapping, layout, place=None, refs=None):
                     areas[target][kind].append(x)
     unapproved = sorted({(c['name'], ch['team_slug']) for c in layout['categories'] for ch in c['channels']
                          if ch['team_id'] not in approved})
-    return {**mapping, 'areas': list(areas.values())}, unplaced, unapproved
+    # The mapping's own refs cover every decision behind its current areas, so
+    # it keeps describing the mapping as it is, not only its first approval.
+    top = list(dict.fromkeys(list(mapping['decision_refs']) + [r for a in areas.values() for r in a['decision_refs']]))
+    return {**mapping, 'decision_refs': top, 'areas': list(areas.values())}, unplaced, unapproved
 
 
 def main():

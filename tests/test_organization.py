@@ -126,6 +126,19 @@ class OrganizationTests(unittest.TestCase):
         self.assertIn("status.dataset.threshold", script)
         self.assertNotIn("text.includes('unmapped')", script)
 
+    def test_chart_list_links_each_area_decision(self):
+        p, m, model = fixture()
+        public = org.public_model(model, p, m)
+        with tempfile.TemporaryDirectory() as tmp:
+            org.render(public, tmp)
+            page = Path(tmp, 'index.html').read_text(encoding='utf-8')
+        for area in public['areas']:
+            item = next(line for line in page.split('<li>') if f'area-{area["id"]}.mmd' in line)
+            for ref in area['decision_refs']:
+                self.assertIn(f'<a href="{ref}">#{ref.rsplit("/", 1)[-1]}</a>', item)
+        overview = next(line for line in page.split('<li>') if 'overview.mmd' in line)
+        self.assertNotIn('Decisions:', overview)
+
     def test_unsafe_names_escaped(self):
         p, m, model = fixture()
         model['teams'][0]['name'] = '<script>alert("x")</script>\n%%{init:evil}'
@@ -573,6 +586,8 @@ class DiscordLayoutTests(unittest.TestCase):
         again, _, _ = discord_areas.rebuild(new, layout, refs=[decision])
         self.assertEqual(again, new)
         self.assertEqual(discord_areas.rebuild(new, layout)[0], new)
+        self.assertEqual(new['decision_refs'][-1], decision)
+        self.assertTrue(set(new['decision_refs']) >= {r for a in new['areas'] for r in a['decision_refs']})
 
     def test_snapshot_generation_names_the_invalid_field(self):
         good = {'completed_at': '2026-12-09T14:32:10Z', 'content_sha256': 'a' * 64}

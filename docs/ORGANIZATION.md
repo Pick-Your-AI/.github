@@ -23,6 +23,8 @@ python bridge/sync.py --export-layout ../.github/governance/discord-layout.json
 python automation/discord_areas.py          # areas follow the categories; --check to verify only
 ```
 
+When a reviewed issue or pull request approves a regrouping, pass it with `--ref URL`. The script adds it to every area, and keeps the mapping's top-level `decision_refs` as the union of every area's references, so both describe the mapping as it currently is. The directory page links each area's decisions beside its chart.
+
 `discord_areas.py` never approves a team. It lists teams that have a Discord channel but are not on the public allowlist, which still needs a reviewed change. Refresh fails closed if the layout names a team slug GitHub no longer reports (re-export), or if the areas and categories disagree (rerun the script). Pass `--discord-layout ''` to `organization.py` to render without the Discord layer.
 
 ## Manual refresh
