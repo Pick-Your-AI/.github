@@ -9,7 +9,8 @@ teams the bridge places there. Repositories and Projects keep their area when it
 still exists; an area that is not a category hands its repositories and Projects
 to the category holding most of its teams. This never approves a team: teams
 that have a Discord channel but are not on the public allowlist are listed so a
-reviewed change can add them.
+reviewed change can add them. Pass --ref with the issue or pull request that
+approved a regrouping so every area records it.
 """
 from __future__ import annotations
 
@@ -24,15 +25,16 @@ from governance import organization  # noqa: E402
 from governance import router  # noqa: E402
 
 
-def rebuild(mapping, layout, place=None):
+def rebuild(mapping, layout, place=None, refs=None):
     approved = set(mapping['approved_public']['teams'])
     category_of = {r['team_id']: c['id'] for c in layout['categories'] for r in c['roles']}
     old = {a['id']: a for a in mapping['areas']}
-    refs = list(dict.fromkeys(ref for a in mapping['areas'] for ref in a['decision_refs'])) or list(mapping['decision_refs'])
+    carried = list(dict.fromkeys(ref for a in mapping['areas'] for ref in a['decision_refs'])) or list(mapping['decision_refs'])
     areas = {c['id']: {'id': c['id'], 'name': c['name'],
                        'teams': [r['team_id'] for r in c['roles'] if r['team_id'] in approved],
                        'repositories': [], 'projects': [],
-                       'decision_refs': list(old[c['id']]['decision_refs']) if c['id'] in old else refs}
+                       'decision_refs': list(dict.fromkeys(
+                           (old[c['id']]['decision_refs'] if c['id'] in old else carried) + list(refs or [])))}
              for c in layout['categories']}
     unplaced = []
     for a in mapping['areas']:
@@ -59,10 +61,12 @@ def main():
     parser.add_argument('--policy', default='governance/escalation-policy.json')
     parser.add_argument('--place', action='append', default=[], metavar='AREA=CATEGORY',
                         help='category for an old area that has no team in Discord')
+    parser.add_argument('--ref', action='append', default=[], metavar='URL',
+                        help='decision (issue or PR) behind this regrouping; added to every area')
     parser.add_argument('--check', action='store_true', help='exit 1 if the mapping is out of step; write nothing')
     args = parser.parse_args()
     mapping, layout = router.read_json(args.mapping), router.read_json(args.layout)
-    new, unplaced, unapproved = rebuild(mapping, layout, dict(x.split('=', 1) for x in args.place))
+    new, unplaced, unapproved = rebuild(mapping, layout, dict(x.split('=', 1) for x in args.place), args.ref)
     for area in unplaced:
         print(f'area {area}: no team in any Discord category; its repositories and Projects need a manual area', file=sys.stderr)
     for cat, slug in unapproved:
