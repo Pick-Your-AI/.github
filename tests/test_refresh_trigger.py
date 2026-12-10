@@ -53,11 +53,13 @@ class TriggerTests(unittest.TestCase):
         return json.loads(self.args['ledger'].read_text())
 
     def test_supported_events_and_actions(self):
-        for event, actions in (
+        documented = (
             ('membership', ('added', 'removed')),
             ('team', ('created', 'deleted', 'edited', 'added_to_repository', 'removed_from_repository')),
             ('team_add', (None,)),
-        ):
+        )
+        self.assertEqual({event: set(actions) for event, actions in documented}, trigger.SUPPORTED)
+        for event, actions in documented:
             for action in actions:
                 with self.subTest(event=event, action=action):
                     value = {'organization': {'id': 100}}
