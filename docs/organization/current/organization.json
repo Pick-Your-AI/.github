@@ -561,11 +561,11 @@
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-12-10T16:30:37Z",
+    "completed_at": "2026-12-10T23:07:58Z",
     "mapping_revision": "d64ddd881ae3f01bd6e074e3388cff0451fcbbed7cc86a88b2d69c26fbfb4040",
-    "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
+    "policy_revision": "c82da4895b7a498a338064da76654260b60155123526cc6d1d7137fb0fbb4e6f",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "c645baf3aaefb3d1a2758595451804e0a9169b9c"
+    "source_revision": "1a83fb7dd4c818b50eb380bbb1f5e8db8172e8aa"
   },
   "organization": {
     "id": 343423069,
@@ -3581,9 +3581,7 @@
         "url": "https://github.com/Pick-Your-AI/pick-your-ai-datasets"
       },
       {
-        "exceptions": [
-          "unbootstrapped"
-        ],
+        "exceptions": [],
         "levels": [
           {
             "disposition": "resolved",
@@ -4049,7 +4047,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-12-10T16:30:37Z",
+    "snapshot_content_verified_at": "2026-12-10T23:07:58Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
