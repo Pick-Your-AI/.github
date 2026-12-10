@@ -1,0 +1,55 @@
+flowchart TB
+accTitle: Pick Your AI organization relationships
+accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.
+  n67ce5b5d3a1e9cb68862(["Discord leaderboard"])
+  n484b012eedf6a24c5b77(["Discord leaderboard-leads"])
+  n23db88dd15d2064d7129(["Discord main-website"])
+  n2d774c1bc47803583e21(["Discord main-website-leads"])
+  n3eadfb6fe1f4106b470f(["Discord voice-builder"])
+  n4fd169b5261d61799758(["Discord voice-builder-leads"])
+  ne6819854f92369e5671b(["Discord websites"])
+  n486329bc6df595c54bf7(["Discord websites-leads"])
+  na9152de9dd6e0ab5f06d["Pick Your AI — Development — Main Website"]
+  nb0f9e17c35f9e3006a2a["Pick Your AI — Development — Contributor Leaderboard"]
+  n171a17e80b3f18efb804["Pick-Your-AI/pick-your-ai-website"]
+  ncf855e81eada69e19ed0["Pick-Your-AI/pick-your-ai-leaderboard"]
+  n841073ec0792e6fcaed1["Pick-Your-AI/pick-your-ai-voice-builder"]
+  n93bec1579f79fea4eb6b["Main Website"]
+  n18be0b7e40d068401a9f["Contributor Leaderboard"]
+  n063f3780f41df8d87131["Websites"]
+  n0b9f0da0484198dd4275["Lead Maintainers - Websites"]
+  nd6e47c90c10af30d63e9["Lead Maintainers - Contributor Leaderboard"]
+  nc070178e8a5dce06ba8d["Lead Maintainers - Main Website"]
+  nbc15298eba0fca4ad0f3["Voice Builder"]
+  n4769ef3ebb7ab17b7a06["Lead Maintainers - Voice Builder"]
+  n3804ffd2dc4730b3103c["Maintainers - Contributor Leaderboard"]
+  nf9f4b3092d8c789a908d["Maintainers - Main Website"]
+  n8efa39cdaaaaffc58f4a["Maintainers - Voice Builder"]
+  na9152de9dd6e0ab5f06d -.->|project_link| n171a17e80b3f18efb804
+  nb0f9e17c35f9e3006a2a -.->|project_link| ncf855e81eada69e19ed0
+  n93bec1579f79fea4eb6b -.->|Discord| n23db88dd15d2064d7129
+  n93bec1579f79fea4eb6b -->|github_parent| nf9f4b3092d8c789a908d
+  n93bec1579f79fea4eb6b -.->|repository_maintainer| n171a17e80b3f18efb804
+  n93bec1579f79fea4eb6b -.->|repository_team| n171a17e80b3f18efb804
+  n18be0b7e40d068401a9f -.->|Discord| n67ce5b5d3a1e9cb68862
+  n18be0b7e40d068401a9f -->|github_parent| n3804ffd2dc4730b3103c
+  n18be0b7e40d068401a9f -.->|repository_maintainer| ncf855e81eada69e19ed0
+  n18be0b7e40d068401a9f -.->|repository_team| ncf855e81eada69e19ed0
+  n063f3780f41df8d87131 -.->|Discord| ne6819854f92369e5671b
+  n063f3780f41df8d87131 -->|github_parent| n93bec1579f79fea4eb6b
+  n063f3780f41df8d87131 -->|github_parent| n18be0b7e40d068401a9f
+  n063f3780f41df8d87131 -->|github_parent| n0b9f0da0484198dd4275
+  n063f3780f41df8d87131 -->|github_parent| nd6e47c90c10af30d63e9
+  n063f3780f41df8d87131 -->|github_parent| nc070178e8a5dce06ba8d
+  n063f3780f41df8d87131 -->|github_parent| nbc15298eba0fca4ad0f3
+  n063f3780f41df8d87131 -->|github_parent| n4769ef3ebb7ab17b7a06
+  n0b9f0da0484198dd4275 -.->|Discord| n486329bc6df595c54bf7
+  nd6e47c90c10af30d63e9 -.->|Discord| n484b012eedf6a24c5b77
+  nd6e47c90c10af30d63e9 -.->|repository_lead_maintainer| ncf855e81eada69e19ed0
+  nc070178e8a5dce06ba8d -.->|Discord| n2d774c1bc47803583e21
+  nc070178e8a5dce06ba8d -.->|repository_lead_maintainer| n171a17e80b3f18efb804
+  nbc15298eba0fca4ad0f3 -.->|Discord| n3eadfb6fe1f4106b470f
+  nbc15298eba0fca4ad0f3 -->|github_parent| n8efa39cdaaaaffc58f4a
+  n4769ef3ebb7ab17b7a06 -.->|Discord| n4fd169b5261d61799758
+  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff
+  class n23db88dd15d2064d7129,n2d774c1bc47803583e21,n3eadfb6fe1f4106b470f,n484b012eedf6a24c5b77,n486329bc6df595c54bf7,n4fd169b5261d61799758,n67ce5b5d3a1e9cb68862,ne6819854f92369e5671b discord
