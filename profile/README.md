@@ -93,7 +93,7 @@ Tiers constrain each other in both directions: models affect GPU requirements, a
 <table>
 <tr>
 <td width="33%" valign="top">
-<a href="https://github.com/Pick-Your-AI/pick-your-ai-website"><img src="../assets/repo-cards/thumbs/pickyour.ai.webp" width="260" alt="pickyour.ai repository card"></a><br>
+<a href="https://github.com/Pick-Your-AI/pick-your-ai-website"><img src="../assets/repo-cards/thumbs/pickyour.ai.webp" width="260" alt="pick-your-ai-website repository card"></a><br>
 <b><a href="https://github.com/Pick-Your-AI/pick-your-ai-website">pick-your-ai-website</a></b><br>
 <sub>Application, interface, tests, and data integration</sub>
 </td>
@@ -127,7 +127,7 @@ Tiers constrain each other in both directions: models affect GPU requirements, a
 </tr>
 </table>
 
-Application, research and leaderboard work have separate workflows. Funding, grants and sustainability work is coordinated in [pick-your-ai-sustainability](https://github.com/Pick-Your-AI/pick-your-ai-sustainability), tracked in [Project 7](https://github.com/orgs/Pick-Your-AI/projects/7). The application demonstrates selection with synthetic fixtures. Research gathers sourced facts, dated prices and proposed compatibility rules under a versioned shared contract. **Merged research does not automatically become production catalog data.**
+Application, research and leaderboard work have separate workflows. Every repository takes its name, logo, colours and type from the [brand kit](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit); this profile's mark is the kit's `logo/mark.svg` and `logo/favicon.svg` at [v1.0.0](https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/tree/v1.0.0/logo), copied unchanged. Funding, grants and sustainability work is coordinated in [pick-your-ai-sustainability](https://github.com/Pick-Your-AI/pick-your-ai-sustainability), tracked in [Project 7](https://github.com/orgs/Pick-Your-AI/projects/7). The application demonstrates selection with synthetic fixtures. Research gathers sourced facts, dated prices and proposed compatibility rules under a versioned shared contract. **Merged research does not automatically become production catalog data.**
 
 The mobile repositories are early-stage and unreleased. Android has a Kotlin/JVM core and an unsigned debug diagnostic; Apple/iOS has an unsigned SwiftUI app with local drafts. Neither has a signed installable product, production backend or release yet.
 
@@ -152,3 +152,5 @@ The [contributor leaderboard project](https://github.com/orgs/Pick-Your-AI/proje
 The [leaderboard repository](https://github.com/Pick-Your-AI/pick-your-ai-leaderboard) owns its metric definitions, delivery workflow, and correction process. Existing repository contribution and review rules continue to determine whether work is accepted.
 
 <img src="../assets/divider.svg" width="1200" alt="Teal closing divider with an amber node">
+
+[Current organization directory, routing and refresh status](https://github.com/Pick-Your-AI/.github/blob/main/docs/ORGANIZATION.md) · [Current chart sources and downloads](https://github.com/Pick-Your-AI/.github/tree/main/docs/organization/current).
