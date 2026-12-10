@@ -69,7 +69,12 @@ Volunteer participation planning and implementation status are tracked in [pick-
 
 ## Actions and deployments
 
-- Workflows can use only GitHub-owned actions (`actions/*`).
+- Workflows can use GitHub-owned actions (`actions/*`). Public repositories may also use Pullfrog for advisory reviews through Coral Bricks:
+  - Repositories that restrict actions allow both `pullfrog/pullfrog@v0` and the pinned `pullfrog/pullfrog@5925b5b60b78ecc44c906da3128ba015806694a8`, so a `pullfrog.yml` using either one starts.
+  - Where a repository requires every action pinned to a full commit SHA (`pick-your-ai-catalog-pipeline`), use the pinned form.
+  - When you move to a new pinned revision, add it to the allowlist of every restricted repository in the same change, or Pullfrog fails to start there.
+  - Pullfrog's Coral key is stored in the Pullfrog console, not as a repository or organization secret.
+  - Use **Only select repositories** to limit the Pullfrog GitHub App to public repositories.
 - Workflows on contributor branches run without access to deployment secrets. The `pick-your-ai-website` `production` environment accepts only `main`.
 - `pick-your-ai-website` deploys automatically when a pull request merges into `main`. Manual redeploys, rollbacks and re-runs of old deploys run only for logins in the admin-managed `DEPLOY_DISPATCHERS` repository variable.
 
@@ -85,3 +90,5 @@ The following rulesets describe the established control pattern; they are not a 
 | Review required: default branch | One approval, and approval of the most recent push, before merging into `main`. Only organization admins can bypass it. |
 
 `pick-your-ai-website` and `pick-your-ai-research` also keep their earlier `main` rulesets, which require a pull request and block deletion and force pushes. `pick-your-ai-website` also requires the `ci-required` check.
+
+See [current organization operation and mapping](docs/ORGANIZATION.md) for the shared directory, refresh status, unresolved responsibility and proposed mapping changes. Published artifact observations and latest refresh checks are separate timestamps.
