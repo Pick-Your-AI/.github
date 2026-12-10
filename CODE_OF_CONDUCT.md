@@ -1,5 +1,7 @@
 # Code of Conduct
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/community/code-of-conduct)
+
 Pick Your AI is an open research and software project. We want it to be a place where people of any background and experience level can contribute, question, and disagree productively.
 
 ## Our standards

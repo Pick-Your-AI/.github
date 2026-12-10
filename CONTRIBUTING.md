@@ -1,5 +1,7 @@
 # Contributing to Pick Your AI
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/community/contributing)
+
 This page sets the access, branch, review and merge rules for every Pick-Your-AI repository. Each repository's own CONTRIBUTING.md adds its workflow, checks and evidence rules, and links back here.
 
 ## Roles
