@@ -65,7 +65,7 @@ If you are not an early contributor, fork the repository, push your branch to th
 
 ## Actions and deployments
 
-- Workflows can use GitHub-owned actions (`actions/*`). Public repositories may also use `pullfrog/pullfrog@5925b5b60b78ecc44c906da3128ba015806694a8` for advisory reviews through Coral Bricks. Use **Only select repositories** to limit the Pullfrog GitHub App to public repositories.
+- Workflows can use GitHub-owned actions (`actions/*`). Public repositories may also use Pullfrog for advisory reviews through Coral Bricks. Repositories that restrict actions allow both `pullfrog/pullfrog@v0` and the pinned `pullfrog/pullfrog@5925b5b60b78ecc44c906da3128ba015806694a8`, so a `pullfrog.yml` using either one starts. Where a repository requires every action pinned to a full commit SHA (`pick-your-ai-catalog-pipeline`), use the pinned form. When you move to a new pinned revision, add it to the allowlist of every restricted repository in the same change, or Pullfrog fails to start there. Pullfrog's Coral key is stored in the Pullfrog console, not as a repository or organization secret. Use **Only select repositories** to limit the Pullfrog GitHub App to public repositories.
 - Workflows on contributor branches run without access to deployment secrets. The `pick-your-ai-website` `production` environment accepts only `main`.
 - `pick-your-ai-website` deploys automatically when a pull request merges into `main`. Manual redeploys, rollbacks and re-runs of old deploys run only for logins in the admin-managed `DEPLOY_DISPATCHERS` repository variable.
 
