@@ -21,6 +21,10 @@ function age() {
   const threshold = Number(status.dataset.threshold);
   const stale = !Number.isFinite(observed) || observed > Date.now() + 60000 ||
     !Number.isFinite(threshold) || threshold <= 0 || Date.now() - observed > threshold * 1000;
-  status.textContent = `${stale ? 'STALE — verify before relying on this directory.' : 'Within proposed model freshness threshold.'} Last observed: ${status.dataset.observed}. See refresh run status and pending publication reviews below. Publication time requires deployment readback.`;
+  const hours = Number.isFinite(threshold) && threshold > 0 ? `${+(threshold / 3600).toFixed(1)}-hour` : 'proposed';
+  const verdict = stale
+    ? `Snapshot may be out of date: it is older than the ${hours} freshness threshold (a proposed setting), so teams, repositories or channels may have changed since. This is not an error; check GitHub before relying on a specific entry.`
+    : `Within the ${hours} freshness threshold (a proposed setting).`;
+  status.textContent = `${verdict} Last observed: ${status.dataset.observed}. See refresh run status and pending publication reviews below. Publication time requires deployment readback.`;
 }
 filter(); age(); setInterval(age, 60000);

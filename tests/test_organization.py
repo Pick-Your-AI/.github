@@ -563,5 +563,25 @@ class DiscordLayoutTests(unittest.TestCase):
         new, unplaced, _ = discord_areas.rebuild(m, layout, {'teamless': 'org-wide'})
         self.assertEqual((unplaced, new['areas'][0]['projects']), ([], ['P2']))
 
+    def test_area_script_records_the_regrouping_decision(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'automation'))
+        import discord_areas
+        p, m, model, layout = discord_fixture()
+        decision = 'https://github.com/Pick-Your-AI/.github/pull/57'
+        new, _, _ = discord_areas.rebuild(m, layout, refs=[decision])
+        self.assertTrue(all(a['decision_refs'][-1] == decision for a in new['areas']))
+        again, _, _ = discord_areas.rebuild(new, layout, refs=[decision])
+        self.assertEqual(again, new)
+        self.assertEqual(discord_areas.rebuild(new, layout)[0], new)
+
+    def test_snapshot_generation_names_the_invalid_field(self):
+        good = {'completed_at': '2026-12-09T14:32:10Z', 'content_sha256': 'a' * 64}
+        self.assertEqual(org.router.snapshot_generation({'collection': good}), good)
+        for field, value in (('completed_at', 1765290730), ('completed_at', '2026-12-09T14:32:10'),
+                             ('content_sha256', None), ('content_sha256', 'A' * 64)):
+            with self.subTest(field=field, value=value):
+                with self.assertRaisesRegex(org.router.RoutingError, field):
+                    org.router.snapshot_generation({'collection': {**good, field: value}})
+
 
 if __name__ == '__main__': unittest.main()

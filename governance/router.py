@@ -585,10 +585,18 @@ def snapshot_generation(snapshot):
     if snapshot is None:
         return None
     try:
-        return {field: snapshot["collection"][field]
-                for field in ("completed_at", "content_sha256")}
+        generation = {field: snapshot["collection"][field]
+                      for field in ("completed_at", "content_sha256")}
     except (KeyError, TypeError):
         raise RoutingError("Invalid cached snapshot generation") from None
+    try:
+        timestamp(generation["completed_at"])
+    except RoutingError:
+        raise RoutingError("Invalid cached snapshot generation: completed_at is not a timestamp") from None
+    content = generation["content_sha256"]
+    if not isinstance(content, str) or not re.fullmatch(r"[0-9a-f]{64}", content):
+        raise RoutingError("Invalid cached snapshot generation: content_sha256 is not a SHA-256 digest")
+    return generation
 
 
 def distinct_paths(paths):
@@ -733,10 +741,6 @@ def _refresh_under_lock(policy, snapshot_path, status_path, api, lock_state):
             previous = read_json(snapshot_path)
             previous_generation = snapshot_generation(previous)
             if previous_generation is None:
-                raise RoutingError("Invalid cached snapshot generation")
-            timestamp(previous_generation["completed_at"])
-            content = previous_generation["content_sha256"]
-            if not isinstance(content, str) or not re.fullmatch(r"[0-9a-f]{64}", content):
                 raise RoutingError("Invalid cached snapshot generation")
             previous_known = True
             backup_path = refresh_lock_path(snapshot_path) / "snapshot-before.json"
