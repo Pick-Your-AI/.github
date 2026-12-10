@@ -561,11 +561,11 @@
   "freshness_basis": "proposed operational setting: three hourly intervals",
   "freshness_threshold_seconds": 10800,
   "observation": {
-    "completed_at": "2026-12-10T14:25:27Z",
-    "mapping_revision": "c6ce5e6d0bea027df4bcfaa4cb044b8567a6f39888f55e60d4a2d432268eb466",
+    "completed_at": "2026-12-10T16:30:37Z",
+    "mapping_revision": "d64ddd881ae3f01bd6e074e3388cff0451fcbbed7cc86a88b2d69c26fbfb4040",
     "policy_revision": "8a15e2d33423d680761d0a1ec120e28e2ce606db7765525258d21ab5455b4816",
     "scope": "entities visible to authenticated collector; hidden entities are unknown",
-    "source_revision": "d83d6abb5e0ff7efba89d345b6c4f27c3480a9c3"
+    "source_revision": "c645baf3aaefb3d1a2758595451804e0a9169b9c"
   },
   "organization": {
     "id": 343423069,
@@ -4049,7 +4049,7 @@
       }
     ],
     "schema_version": 1,
-    "snapshot_content_verified_at": "2026-12-10T14:25:27Z",
+    "snapshot_content_verified_at": "2026-12-10T16:30:37Z",
     "status": "current",
     "status_scope": "at_generation_only"
   },
