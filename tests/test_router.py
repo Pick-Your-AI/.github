@@ -168,24 +168,21 @@ class ResolverTests(unittest.TestCase):
         config = config or policy()
         return router.resolve(config, data or snapshot(config), "ExampleOrg/example", max_age_seconds=3600, at=AT, **kwargs)
 
-    def test_order_dedup_owner_placeholder_and_inherited_people(self):
-        result = self.resolve()
-        self.assertEqual([x["level"] for x in result["levels"]], [*router.LEVELS, "parent_teams", "owner"])
-        self.assertEqual([[p["id"] for p in stage["recipients"]] for stage in result["levels"]], [[1, 2], [3], [], [4], [900]])
-        self.assertEqual(result["levels"][2]["disposition"], "placeholder_only")
-        self.assertNotIn(7, [p["id"] for stage in result["levels"] for p in stage["recipients"]])
-
-    def test_parent_stage_excludes_inherited_siblings_and_deduplicates_direct(self):
-        data = snapshot()
+    def test_escalation_uses_each_recipient_once_in_the_correct_stage(self):
+        config = policy()
+        data = snapshot(config)
         parent = next(t for t in data["teams"] if t["id"] == 50)
         parent["inherited_members"].append(person(555, "CHILD_TEAM"))
         parent["direct_members"].append(person(1))
-        seal(data, policy())
-        stage = self.resolve(data=data)["levels"][3]
-        self.assertEqual(stage["member_selector"], "direct_members")
-        self.assertEqual([p["id"] for p in stage["recipients"]], [4])
-        self.assertNotIn(555, [p["id"] for p in stage["recipients"]])
-        self.assertIn({"id": 1, "reason": "already_included"}, stage["excluded"])
+        levels = self.resolve(config, seal(data, config))["levels"]
+        self.assertEqual(
+            [stage["level"] for stage in levels],
+            ["repository_team", "repository_maintainer", "repository_lead_maintainer", "parent_teams", "owner"],
+        )
+        self.assertEqual([[p["id"] for p in stage["recipients"]] for stage in levels], [[1, 2], [3], [], [4], [900]])
+        self.assertEqual(levels[2]["disposition"], "placeholder_only")
+        self.assertEqual(levels[3]["member_selector"], "direct_members")
+        self.assertIn({"id": 1, "reason": "already_included"}, levels[3]["excluded"])
 
     def test_repository_state_is_observed_and_bootstrap_drift_is_explicit(self):
         config = policy()
@@ -326,33 +323,28 @@ class ResolverTests(unittest.TestCase):
             seal(data, policy())
             self.assertEqual(self.resolve(data=data)["levels"][-1]["disposition"], "owner_drift")
 
-    def test_public_directory_omits_private_identity_rosters_permissions(self):
+    def test_public_directory_requires_both_visibility_checks_and_omits_private_details(self):
         config = policy()
         private = copy.deepcopy(config["repositories"][0])
         private.update(id=102, full_name="ExampleOrg/private-secret", public=False)
         config["repositories"].append(private)
         data = snapshot(config)
         private_data = copy.deepcopy(data["repositories"][0])
-        private_data.update(id=102, full_name=private["full_name"], private=True)
+        private_data.update(id=102, full_name=private["full_name"], private=False)
         data["repositories"].append(private_data)
+        data["teams"][0].update(privacy="secret", slug="secret-person-team", name="Secret person team")
         seal(data, config)
         result = router.directory(config, data, 3600, at=AT)
         public = router.dump(result) + router.markdown_directory(result)
-        for forbidden in ("private-secret", "person-", "example-owner", "effective_permissions", "team_grants", "\"id\":"):
+        for forbidden in ("private-secret", "person-", "example-owner", "effective_permissions", "team_grants",
+                          '"id":', "secret-person-team", "Secret person team"):
             self.assertNotIn(forbidden, public)
-        self.assertEqual(len(result["repositories"]), 1)
+        self.assertEqual([repo["repository"] for repo in result["repositories"]], ["ExampleOrg/example"])
+        self.assertEqual(result["repositories"][0]["levels"][0]["disposition"], "private_team_withheld")
+
         data["repositories"][0]["private"] = True
         seal(data, config)
         self.assertEqual(router.directory(config, data, 3600, at=AT)["repositories"], [])
-
-    def test_secret_team_name_and_url_not_published(self):
-        data = snapshot()
-        data["teams"][0].update(privacy="secret", slug="secret-person-team", name="Secret person team")
-        seal(data, policy())
-        result = router.directory(policy(), data, 3600, at=AT)
-        self.assertNotIn("secret-person", router.dump(result))
-        self.assertNotIn("Secret person", router.dump(result))
-        self.assertEqual(result["repositories"][0]["levels"][0]["disposition"], "private_team_withheld")
 
 
 class TransportTests(unittest.TestCase):
