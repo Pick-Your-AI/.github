@@ -26,9 +26,7 @@
 
 ## Get involved
 
-### Official project links
-
-[Website](https://pickyour.ai/) · [LinkedIn](https://www.linkedin.com/company/pick-your-ai/) · [Instagram](https://www.instagram.com/pickyour.ai/) · [YouTube](https://www.youtube.com/@Pick-Your-AI) · [X](https://x.com/Pick_Your_AI) · [Threads](https://www.threads.com/@pickyour.ai) · [Discord](https://discord.gg/pick-your-ai) · [Bluesky](https://bsky.app/profile/did:plc:q7yjj25tgcuvdktsqi6ectpo) · [Hugging Face](https://huggingface.co/Pick-Your-AI) · [Reddit](https://www.reddit.com/r/PickYourAI/)
+Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick-your-ai-volunteers); recruiting capacity is not yet confirmed, and an application does not grant repository access. Continue using the contribution paths below. Pick Your AI intends to pursue US 501(c)(3) status; this volunteer program does not establish incorporation, tax exemption or tax-deductible donation eligibility.
 
 <table>
 <tr>
@@ -61,6 +59,10 @@
 </table>
 
 Everyone follows our [Code of Conduct](https://github.com/Pick-Your-AI/.github/blob/main/CODE_OF_CONDUCT.md). Report security concerns privately through the affected repository's security policy; the research repository's [security policy](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/main/SECURITY.md) describes its process. Do not post credentials, personal data, or vulnerability details in public issues.
+
+### Official project links
+
+[Website](https://pickyour.ai/) · [LinkedIn](https://www.linkedin.com/company/pick-your-ai/) · [Instagram](https://www.instagram.com/pickyour.ai/) · [YouTube](https://www.youtube.com/@Pick-Your-AI) · [X](https://x.com/Pick_Your_AI) · [Threads](https://www.threads.com/@pickyour.ai) · [Discord](https://discord.gg/pick-your-ai) · [Bluesky](https://bsky.app/profile/did:plc:q7yjj25tgcuvdktsqi6ectpo) · [Hugging Face](https://huggingface.co/Pick-Your-AI) · [Reddit](https://www.reddit.com/r/PickYourAI/)
 
 ## What is Pick Your AI?
 

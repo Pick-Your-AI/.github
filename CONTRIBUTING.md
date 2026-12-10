@@ -27,7 +27,7 @@ GitHub team/repository grants remain authoritative for access. Parent Triage, re
 
 Team membership and settings are managed by organization owners and the relevant team's designated GitHub maintainers. The [accepted delegation record](https://github.com/Pick-Your-AI/.github/issues/18) distinguishes that role from repository Admin access and operational ownership. Do not infer an assignment from a name or membership. Organization-file changes still require a pull request and the applicable review rules; naming changes do not expand anyone's access.
 
-The `.github` repository retains its owner-control exception: no team has Write or Admin access here. Only organization owners can change this repository, through a pull request.
+The `.github` repository retains its owner-control exception: no team has Write or Admin access here. Organization owners control governance decisions; the separately authorized individual Write grant recorded in [#16](https://github.com/Pick-Your-AI/.github/issues/16) permits contributions within its granted scope. All changes still go through a pull request and the applicable review rules. Write access does not delegate governance authority.
 
 ## Workflow for early contributors
 
@@ -57,6 +57,10 @@ If you are not an early contributor, fork the repository, push your branch to th
 - Maintainers merge with **Merge without waiting for requirements to be met (bypass rules)**, or `gh pr merge --admin`. This skips only the branch restrictions; the approval is still required, as are the required checks where a repository enforces them (`ci-required` in `pick-your-ai-website`).
 - Nobody except an organization admin can push directly to `main`.
 
+## Volunteer participation
+
+The volunteer hub is [pick-your-ai-volunteers](https://github.com/Pick-Your-AI/pick-your-ai-volunteers). Its [volunteer guide](https://github.com/Pick-Your-AI/pick-your-ai-volunteers/blob/main/docs/volunteer-guide.md) describes applying, onboarding and leaving. Recruiting, review and onboarding capacity are not yet confirmed: an application does not promise acceptance, and acceptance does not grant GitHub access or change the review rules above. Continue contributing through the existing repository workflows; research submissions continue through their existing repository workflow.
+
 ## Credentials
 
 - Use your own account through `gh auth login` or an SSH key. Never share keys or tokens, and never paste them into issues, pull requests or logs.
@@ -76,7 +80,7 @@ If you are not an early contributor, fork the repository, push your branch to th
 
 ## Where the rules are enforced
 
-The following rulesets describe the established control pattern; they are not a claim that every current repository has every rule. The [configuration disposition](docs/governance/DECISIONS.md) records the outstanding alignment work, including Market, Cloud Agents and unbootstrapped Education. If an authorized change updates enforcement, update this page in the same change.
+The following rulesets describe the established control pattern; they are not a claim that every current repository has every rule. The [configuration disposition](docs/governance/DECISIONS.md) records the outstanding alignment work, including Market and Cloud Agents, and Education's completed bootstrap. If an authorized change updates enforcement, update this page in the same change.
 
 | Ruleset | Effect |
 | --- | --- |

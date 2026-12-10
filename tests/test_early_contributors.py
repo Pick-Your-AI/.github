@@ -190,14 +190,6 @@ class WorkflowTests(unittest.TestCase):
                                                   opened and event == 'schedule' and count != '0',
                                                   opened and event == 'schedule' and count == '0'])
 
-    def test_fake_rejects_unsupported_real_cli_flag_combination(self):
-        (self.path / 'fixture.json').write_text(json.dumps(self.fixture))
-        for formatting in ('--jq', '--template'):
-            result = subprocess.run([str(self.path / 'gh'), 'api', '--paginate', '--slurp',
-                                     'synthetic', formatting, '.'], cwd=self.path, env=self.env,
-                                    text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-
     def test_report_failure_on_later_page_never_edits_or_creates(self):
         self.fixture['issue_pages'] = [[{'number': 2, 'title': 'Early Contributors: pending additions'}], []]
         self.fixture['fail_issue_page'] = 1

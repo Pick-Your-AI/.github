@@ -433,15 +433,7 @@
       ],
       "anchor_team_id": 20422276,
       "full_name": "Pick-Your-AI/pick-your-ai-education",
-      "exceptions": [
-        {
-          "reason": "Empty repository; owner bootstrap is required before entrypoint publication.",
-          "decision_refs": [
-            "https://github.com/Pick-Your-AI/.github/issues/16"
-          ],
-          "code": "unbootstrapped"
-        }
-      ],
+      "exceptions": [],
       "public": true,
       "managed_by_team_ids": [],
       "expected_grants": null,
@@ -789,6 +781,87 @@
         ]
       },
       "id": 1422238606
+    },
+    {
+      "management_state": "accepted",
+      "management_decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+      ],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006908
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006908
+          ],
+          "member_selector": "team_managers"
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006925
+          ]
+        }
+      ],
+      "anchor_team_id": 21006908,
+      "full_name": "Pick-Your-AI/pick-your-ai-marketing",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [
+        21006925
+      ],
+      "expected_grants": [
+        {
+          "team_id": 21006908,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+          ]
+        },
+        {
+          "team_id": 21006925,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+          ]
+        },
+        {
+          "team_id": 21045114,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+        ]
+      },
+      "id": 1483008024
     }
   ],
   "organization": {
