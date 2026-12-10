@@ -60,6 +60,10 @@ Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick
 
 Everyone follows our [Code of Conduct](https://github.com/Pick-Your-AI/.github/blob/main/CODE_OF_CONDUCT.md). Report security concerns privately through the affected repository's security policy; the research repository's [security policy](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/main/SECURITY.md) describes its process. Do not post credentials, personal data, or vulnerability details in public issues.
 
+### Official project links
+
+[Website](https://pickyour.ai/) · [LinkedIn](https://www.linkedin.com/company/pick-your-ai/) · [Instagram](https://www.instagram.com/pickyour.ai/) · [YouTube](https://www.youtube.com/@Pick-Your-AI) · [X](https://x.com/Pick_Your_AI) · [Threads](https://www.threads.com/@pickyour.ai) · [Discord](https://discord.gg/pick-your-ai) · [Bluesky](https://bsky.app/profile/did:plc:q7yjj25tgcuvdktsqi6ectpo) · [Hugging Face](https://huggingface.co/Pick-Your-AI) · [Reddit](https://www.reddit.com/r/PickYourAI/)
+
 ## What is Pick Your AI?
 
 Pick Your AI is a web-based builder for assembling a complete AI solution, like a PC build. Start with a workload and deployment mode, then choose models, infrastructure, and optional capabilities. The goal is to help people understand compatibility, costs, and tradeoffs, with evidence behind each recommendation.
