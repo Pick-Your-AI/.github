@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,13 @@ class RoutingError(ValueError):
     """Safe-to-display validation or transport error (never raw API stderr)."""
 
 
+class RefreshRecoveryRequired(RoutingError):
+    """Keep the private refresh lock and originals for operator reconciliation."""
+
+    def __init__(self):
+        super().__init__("refresh_recovery_required")
+
+
 class APIError(RoutingError):
     def __init__(self, resource, category, status=None):
         self.resource, self.category, self.status = resource, category, status
@@ -57,7 +65,7 @@ def timestamp(value):
         if result.tzinfo is None:
             raise ValueError()
         return result.astimezone(dt.timezone.utc)
-    except (ValueError, AttributeError, TypeError):
+    except (ValueError, AttributeError, TypeError, OverflowError):
         raise RoutingError("Invalid timezone-aware timestamp") from None
 
 
@@ -289,7 +297,7 @@ class GitHub:
         for attempt in range(self.retries + 1):
             delay = min(2 ** attempt, 4)
             try:
-                result = self.runner(["gh", "api", *args, "--include"], capture_output=True, text=True, timeout=60, check=False)
+                result = self.runner(["gh", "api", *args, "--include"], capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
             except (OSError, subprocess.TimeoutExpired):
                 error = APIError(resource, "transport_unavailable")
             else:
@@ -547,7 +555,11 @@ def atomic_write(path, text, private=False):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() and target.read_text(encoding="utf-8") == text:
-        return False
+        # Private output is a permission postcondition, including stable data.
+        # Repair an existing mode through the normal atomic replacement path;
+        # correctly private and public no-ops still preserve inode and mtime.
+        if not private or os.name != "posix" or stat.S_IMODE(target.stat().st_mode) == 0o600:
+            return False
     fd, temp = tempfile.mkstemp(prefix=".routing-", dir=target.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
@@ -566,6 +578,25 @@ def atomic_write(path, text, private=False):
 
 def dump(value):
     return json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def snapshot_generation(snapshot):
+    """Identify the routing observation retained by a failed refresh."""
+    if snapshot is None:
+        return None
+    try:
+        generation = {field: snapshot["collection"][field]
+                      for field in ("completed_at", "content_sha256")}
+    except (KeyError, TypeError):
+        raise RoutingError("Invalid cached snapshot generation") from None
+    try:
+        timestamp(generation["completed_at"])
+    except RoutingError:
+        raise RoutingError("Invalid cached snapshot generation: completed_at is not a timestamp") from None
+    content = generation["content_sha256"]
+    if not isinstance(content, str) or not re.fullmatch(r"[0-9a-f]{64}", content):
+        raise RoutingError("Invalid cached snapshot generation: content_sha256 is not a SHA-256 digest")
+    return generation
 
 
 def distinct_paths(paths):
@@ -615,33 +646,105 @@ def snapshot_lock(snapshot_path):
         os.fsync(stream.fileno())
     sync_directory(lock)
     sync_directory(lock.parent)
+    state = {"retain": False}
     try:
-        yield
+        yield state
+    except RefreshRecoveryRequired:
+        # Keep owner.json and any last-good bytes for explicit recovery. A
+        # failed rollback or failure marker cannot authorize cached reads.
+        state["retain"] = True
+        raise
     finally:
-        try:
-            current = lock.stat()
-            owner = read_json(receipt)
-            if (identity.st_dev, identity.st_ino) != (current.st_dev, current.st_ino) or owner.get("token") != token:
-                raise RoutingError("refresh_lock_ownership_changed_reconciliation_required")
-            receipt.unlink()
-            lock.rmdir()
-            sync_directory(lock.parent)
-        except (OSError, AttributeError):
-            raise RoutingError("refresh_lock_cleanup_reconciliation_required") from None
+        if not state["retain"]:
+            try:
+                current = lock.stat()
+                owner = read_json(receipt)
+                if (identity.st_dev, identity.st_ino) != (current.st_dev, current.st_ino) or owner.get("token") != token:
+                    raise RoutingError("refresh_lock_ownership_changed_reconciliation_required")
+                receipt.unlink()
+                lock.rmdir()
+                sync_directory(lock.parent)
+            except (OSError, AttributeError):
+                raise RoutingError("refresh_lock_cleanup_reconciliation_required") from None
+
+
+def _backup_snapshot(snapshot_path, backup_path):
+    """Durable original bytes inside the already-private refresh lock."""
+    original_mode = stat.S_IMODE(Path(snapshot_path).stat().st_mode)
+    fd = os.open(backup_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(Path(snapshot_path).read_bytes())
+        stream.flush()
+        os.fsync(stream.fileno())
+    sync_directory(Path(backup_path).parent)
+    return original_mode
+
+
+def _restore_snapshot(snapshot_path, backup_path, original_mode):
+    """Do not consume the backup until the restored destination is durable."""
+    target = Path(snapshot_path)
+    fd, temporary = tempfile.mkstemp(prefix=".routing-restore-", dir=target.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(Path(backup_path).read_bytes())
+            stream.flush()
+            os.chmod(temporary, original_mode)
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+        sync_directory(target.parent)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _discard_snapshot_backup(backup_path):
+    if backup_path is not None and backup_path.exists():
+        backup_path.unlink()
+        sync_directory(backup_path.parent)
+
+
+def read_cached_snapshot(snapshot_path, status_path):
+    """Read one consistent cache pair; uncertain refreshes retain this lock."""
+    snapshot_path, status_path = Path(snapshot_path).resolve(), Path(status_path).resolve()
+    distinct_paths((snapshot_path, status_path, refresh_lock_path(snapshot_path)))
+    with snapshot_lock(snapshot_path):
+        return attach_refresh_status(read_json(snapshot_path), status_path)
 
 
 def refresh(policy, snapshot_path, status_path, api=None):
     """The sole public refresh transaction; always owns the shared snapshot lock."""
+    # Freeze aliases before both lock selection and replacement. Replacing a
+    # symlink itself would otherwise change the lock used by cached readers.
+    snapshot_path, status_path = Path(snapshot_path).resolve(), Path(status_path).resolve()
     distinct_paths((snapshot_path, status_path, refresh_lock_path(snapshot_path)))
-    with snapshot_lock(snapshot_path):
-        return _refresh_under_lock(policy, snapshot_path, status_path, api)
+    with snapshot_lock(snapshot_path) as state:
+        # Interrupts and unexpected exceptions retain a durable pending marker.
+        # Only confirmed commit or rollback/status persistence releases it.
+        state["retain"] = True
+        return _refresh_under_lock(policy, snapshot_path, status_path, api, state)
 
 
-def _refresh_under_lock(policy, snapshot_path, status_path, api):
+def _refresh_under_lock(policy, snapshot_path, status_path, api, lock_state):
     previous = None
+    previous_generation = None
+    previous_known = False
+    backup_path = None
+    original_mode = None
+    snapshot_touched = False
     try:
-        if Path(snapshot_path).exists():
+        try:
+            Path(snapshot_path).stat()
+        except FileNotFoundError:
+            # Only confirmed absence permits first-refresh recovery semantics.
+            previous_known = True
+        else:
             previous = read_json(snapshot_path)
+            previous_generation = snapshot_generation(previous)
+            if previous_generation is None:
+                raise RoutingError("Invalid cached snapshot generation")
+            previous_known = True
+            backup_path = refresh_lock_path(snapshot_path) / "snapshot-before.json"
+            original_mode = _backup_snapshot(snapshot_path, backup_path)
         snapshot = collect(policy, api)
         changes = []
         if previous:
@@ -657,14 +760,47 @@ def _refresh_under_lock(policy, snapshot_path, status_path, api):
         if previous and previous.get("collection", {}).get("content_sha256") == snapshot["collection"]["content_sha256"] and previous["collection"].get("policy_sha256") == digest(policy):
             snapshot["collection"]["content_verified_at"] = previous["collection"].get("content_verified_at", previous["collection"]["completed_at"])
         validate_snapshot(policy, snapshot)
+        # A writer can fail after replace/fsync: mark before calling it.
+        snapshot_touched = True
         atomic_write(snapshot_path, dump(snapshot), private=True)
         atomic_write(status_path, dump({"schema_version": 1, "status": "complete", "attempted_at": snapshot["collection"]["completed_at"], "last_success_at": snapshot["collection"]["completed_at"], "content_sha256": snapshot["collection"]["content_sha256"]}), private=True)
-        return snapshot
     except (RoutingError, OSError) as error:
-        failure = {"schema_version": 1, "status": "failed", "attempted_at": now(), "last_success_at": (previous or {}).get("collection", {}).get("completed_at"),
+        if not previous_known:
+            # An unreadable/invalid prior generation is not an absent snapshot.
+            # Keep both original paths and the pending lock for reconciliation;
+            # a null generation would let cached readers ignore this failure.
+            raise RefreshRecoveryRequired() from None
+        recovery_failed = False
+        if snapshot_touched:
+            try:
+                if backup_path is not None:
+                    _restore_snapshot(snapshot_path, backup_path, original_mode)
+                elif Path(snapshot_path).exists():
+                    Path(snapshot_path).unlink()
+                    sync_directory(Path(snapshot_path).parent)
+            except OSError:
+                recovery_failed = True
+        failure = {"schema_version": 1, "status": "failed", "attempted_at": now(), "last_success_at": previous_generation["completed_at"] if previous_generation else None,
+                   "snapshot_generation": previous_generation,
                    "errors": [{"category": error.category if isinstance(error, APIError) else "refresh_failed", "http_status": error.status if isinstance(error, APIError) else None}]}
-        atomic_write(status_path, dump(failure), private=True)
+        try:
+            atomic_write(status_path, dump(failure), private=True)
+        except OSError:
+            recovery_failed = True
+        if recovery_failed:
+            raise RefreshRecoveryRequired() from None
+        try:
+            _discard_snapshot_backup(backup_path)
+        except OSError:
+            raise RefreshRecoveryRequired() from None
+        lock_state["retain"] = False
         raise
+    try:
+        _discard_snapshot_backup(backup_path)
+    except OSError:
+        raise RefreshRecoveryRequired() from None
+    lock_state["retain"] = False
+    return snapshot
 
 
 def validate_snapshot(policy, snapshot):
@@ -779,8 +915,32 @@ def attach_refresh_status(snapshot, status_path):
     if not isinstance(status, dict) or status.get("schema_version") != 1 or status.get("status") not in {"complete", "failed"}:
         raise RoutingError("Invalid refresh status sidecar")
     attempted = timestamp(status.get("attempted_at"))
-    if status["status"] == "failed" and attempted >= timestamp(snapshot["collection"]["completed_at"]):
-        snapshot["_refresh_failed_at"] = status["attempted_at"]
+    if status["status"] == "failed":
+        completed = timestamp(snapshot["collection"]["completed_at"])
+        last_success = status.get("last_success_at")
+        if last_success is not None:
+            last_success = timestamp(last_success)
+        if "snapshot_generation" in status:
+            generation = status["snapshot_generation"]
+            if generation is None:
+                # No snapshot existed before this failed first refresh.
+                if last_success is not None:
+                    raise RoutingError("Invalid refresh snapshot generation")
+                failed = False
+            else:
+                object_keys(generation, ("completed_at", "content_sha256"), "refresh snapshot generation")
+                observed = timestamp(generation["completed_at"])
+                content = generation["content_sha256"]
+                if (observed != last_success or not isinstance(content, str)
+                        or not re.fullmatch(r"[0-9a-f]{64}", content)):
+                    raise RoutingError("Invalid refresh snapshot generation")
+                failed = observed == completed and content == snapshot["collection"]["content_sha256"]
+        else:
+            # Legacy organization markers can name the model completion, not
+            # the routing observation. Preserve their conservative time rule.
+            failed = last_success == completed or attempted >= completed
+        if failed:
+            snapshot["_refresh_failed_at"] = status["attempted_at"]
     return snapshot
 
 
@@ -1045,7 +1205,7 @@ def main(argv=None):
             print(dump({"status": "complete", "completed_at": snapshot["collection"]["completed_at"], "content_sha256": snapshot["collection"]["content_sha256"]}), end="")
             return 0
         live = not args.snapshot
-        snapshot = collect(policy) if live else attach_refresh_status(read_json(args.snapshot), args.status or args.snapshot + ".status.json")
+        snapshot = collect(policy) if live else read_cached_snapshot(args.snapshot, args.status or args.snapshot + ".status.json")
         if args.command == "resolve":
             result = resolve(policy, snapshot, args.repo, args.path, args.max_age_seconds, live)
         elif args.command == "directory":
