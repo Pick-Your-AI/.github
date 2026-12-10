@@ -59,7 +59,7 @@ If you are not an early contributor, fork the repository, push your branch to th
 
 ## Volunteer participation
 
-The volunteer hub is [pick-your-ai-volunteers](https://github.com/Pick-Your-AI/pick-your-ai-volunteers). Its [volunteer guide](https://github.com/Pick-Your-AI/pick-your-ai-volunteers/blob/main/docs/volunteer-guide.md) covers applying, onboarding and leaving. Recruiting and review capacity are not yet confirmed: an application does not promise acceptance, and acceptance does not grant GitHub access or change the review rules above. Continue contributing through the existing repository workflows; research submissions continue through their existing repository workflow.
+The volunteer hub is [pick-your-ai-volunteers](https://github.com/Pick-Your-AI/pick-your-ai-volunteers). Its [volunteer guide](https://github.com/Pick-Your-AI/pick-your-ai-volunteers/blob/main/docs/volunteer-guide.md) describes applying, onboarding and leaving. Recruiting, review and onboarding capacity are not yet confirmed: an application does not promise acceptance, and acceptance does not grant GitHub access or change the review rules above. Continue contributing through the existing repository workflows; research submissions continue through their existing repository workflow.
 
 ## Credentials
 
