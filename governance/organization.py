@@ -383,7 +383,10 @@ BRAND_FILES = ('tokens.css', 'fonts.css', 'space-grotesk-var.woff2', 'dm-sans-va
                'ibm-plex-mono-400.woff2', 'ibm-plex-mono-600.woff2', 'OFL-SpaceGrotesk.txt',
                'OFL-DMSans.txt', 'OFL-IBMPlexMono.txt', 'favicon.svg',
                'lockup-horizontal-on-dark.svg', 'lockup-horizontal-on-light.svg')
-DISCORD_STYLE = '  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff'
+# Chart colours are the kit's light theme: a solid page colour keeps them readable
+# on light and dark pages. The rest are in mermaid-config.json.
+CHART_BACKGROUND = '#f4f8f7'
+DISCORD_STYLE = '  classDef discord fill:#13775e,stroke:#0f5f45,color:#ffffff'
 
 
 def charts(public):
@@ -783,7 +786,7 @@ def mermaid_exporter(staged, sources):
     for name in sources:
         for suffix in ('svg', 'png'):
             subprocess.run([command, '-i', str(staged / (name + '.mmd')), '-o', str(staged / (name + '.' + suffix)),
-                            '-c', str(Path(__file__).with_name('mermaid-config.json')), '-b', 'white'], check=True, capture_output=True, timeout=180, env=renderer_env)
+                            '-c', str(Path(__file__).with_name('mermaid-config.json')), '-b', CHART_BACKGROUND], check=True, capture_output=True, timeout=180, env=renderer_env)
 
 
 def main():
