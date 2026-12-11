@@ -2,20 +2,64 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Current organization · Pick Your AI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Pick Your AI — Current organization</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="fonts.css">
+<script src="theme.js"></script>
 <style>
-:root{color-scheme:light;--ink:#163042;--paper:#f8fafc;--amber:#f4bb45;--line:#b4c4ce}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Georgia,serif}header{background:var(--ink);color:var(--paper);padding:4rem max(5vw,1rem) 3rem;border-bottom:8px solid var(--amber)}header p{max-width:55rem}h1{font-size:clamp(2.6rem,6vw,5.5rem);line-height:1.05;max-width:15ch;margin:1rem 0}h2{font-size:2rem}a{color:inherit;text-decoration-thickness:2px;text-underline-offset:4px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b56c00;outline-offset:4px}.eyebrow,th,button,label,select{font-family:Verdana,sans-serif}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.8rem}main{max-width:90rem;margin:auto;padding:2rem max(4vw,1rem)}.status{padding:1rem;border-left:6px solid var(--amber);background:#fff5dd}.controls{display:flex;gap:2rem;flex-wrap:wrap;margin:2rem 0}.controls label{display:grid;gap:.4rem}input,select{font:inherit;padding:.6rem;border:1px solid var(--ink);background:white;max-width:100%}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-top:1px solid var(--line);padding:1rem .7rem}thead{background:#e7eef2}th{font-size:.9rem}tbody th{font-family:Georgia,serif;font-size:1.1rem}details{margin:2rem 0;padding:1rem;border:1px solid var(--line)}summary{cursor:pointer;font-weight:bold}code{overflow-wrap:anywhere}footer{margin:3rem 0}#count{font-style:italic}.skip{position:absolute;left:-10000px}.skip:focus{position:static}ul{padding-left:1.5rem}[hidden]{display:none!important}@media(max-width:600px){td,th{padding:.6rem}body{font-size:16px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:var(--font-size-lg)/var(--line-height-normal) var(--font-body);overflow-wrap:break-word}
+a{color:var(--color-link);text-underline-offset:3px}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset);border-radius:var(--radius-sm)}
+h1,h2{font-family:var(--font-display);font-weight:var(--font-weight-bold);letter-spacing:var(--letter-spacing-tight);line-height:var(--line-height-tight)}
+h1{font-size:clamp(var(--font-size-4xl),5vw,var(--font-size-6xl));max-width:15ch;margin:var(--space-3) 0 var(--space-4)}
+h2{font-size:var(--font-size-4xl);margin:var(--space-7) 0 var(--space-4)}
+header{padding:var(--space-5) max(4vw,var(--space-4)) var(--space-7);border-bottom:1px solid var(--color-border);background:var(--color-bg-subtle)}
+header>*,main{max-width:82rem;margin-inline:auto}
+main{padding:var(--space-6) max(4vw,var(--space-4))}
+main>p,main>ul,header p{max-width:75ch}header p{margin:0;color:var(--color-text-muted);font-size:var(--font-size-xl)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-7)}
+.bar img{height:36px;width:auto;margin:9px}
+.on-light{display:none}.on-dark{display:block}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .on-light{display:block}:root:not([data-theme="dark"]) .on-dark{display:none}}
+:root[data-theme="light"] .on-light{display:block}:root[data-theme="light"] .on-dark{display:none}
+button{min-height:var(--target-comfortable);padding:0 var(--space-4);border:1px solid var(--color-border-strong);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font:var(--font-weight-semibold) var(--font-size-base) var(--font-body);cursor:pointer}button:hover{background:var(--color-surface-2)}
+header .eyebrow{font:var(--font-weight-semibold) var(--font-size-sm)/var(--line-height-snug) var(--font-mono);letter-spacing:var(--letter-spacing-eyebrow);text-transform:uppercase;color:var(--color-accent)}
+main>.status{display:flex;gap:var(--space-3);max-width:none;margin-top:0;padding:var(--space-4);border:1px solid var(--color-status-unknown-border);border-radius:var(--radius-lg);background:var(--color-status-unknown-bg);color:var(--color-status-unknown-text)}
+.status::before{content:"!";flex:none;font:var(--font-weight-semibold) 1em/var(--line-height-normal) var(--font-mono)}
+main>.status.fresh{border-color:var(--color-status-pass-border);background:var(--color-status-pass-bg);color:var(--color-status-pass-text)}.status.fresh::before{content:"\2713"}
+.controls{display:flex;gap:var(--space-4);flex-wrap:wrap;margin:var(--space-5) 0 var(--space-4)}
+.controls label{display:grid;gap:var(--space-1);min-width:0;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold)}
+input,select{font:var(--font-size-lg) var(--font-body);min-height:var(--target-comfortable);padding:0 var(--space-3);border:1px solid var(--color-border-strong);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);max-width:100%}
+input::placeholder{color:var(--color-text-dim);opacity:1}input{width:20rem}
+#count{color:var(--color-text-muted);font-size:var(--font-size-base);font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-lg)}
+table{width:100%;min-width:32rem;border-collapse:collapse;text-align:left;font-size:var(--font-size-base)}
+caption{padding:var(--space-3) var(--space-4);text-align:left;color:var(--color-text-muted)}
+td,th{border-top:1px solid var(--color-border);padding:var(--space-3) var(--space-4);vertical-align:top}
+thead th{background:var(--color-surface-2);font-size:var(--font-size-md);color:var(--color-text-muted)}
+tbody tr:hover{background:var(--color-surface-2)}tbody th{font-size:var(--font-size-lg);font-weight:var(--font-weight-medium)}
+tbody td:first-child{font:var(--font-size-sm)/2 var(--font-mono);color:var(--color-text-muted)}
+details{margin:var(--space-6) 0;padding:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-lg)}
+summary{cursor:pointer;font-weight:var(--font-weight-semibold)}
+code{font:.9em var(--font-mono);overflow-wrap:anywhere}
+ul{padding-left:1.4em}li{margin-bottom:var(--space-1)}li::marker{color:var(--color-accent)}
+footer{margin-top:var(--space-7);padding-top:var(--space-5);border-top:1px solid var(--color-border);color:var(--color-text-muted);font-size:var(--font-size-base)}
+.skip{position:absolute;left:-10000px}.skip:focus{position:static;display:inline-block;padding:var(--space-3)}
+[hidden]{display:none!important}
+@media(max-width:600px){td,th{padding:var(--space-2) var(--space-3)}.controls label,input,select{width:100%}h2{font-size:var(--font-size-3xl)}}
 </style>
 <a class="skip" href="#directory">Skip to directory</a>
-<header><p class="eyebrow">Pick Your AI / Organization atlas</p><h1>Know where to begin.</h1><p>Find teams, repositories and Projects in one maintained directory. Display groups, GitHub hierarchy, access and accepted responsibility are different relationships.</p></header>
+<header><div class="bar"><div><img class="on-dark" src="lockup-horizontal-on-dark.svg" alt="Pick Your AI"><img class="on-light" src="lockup-horizontal-on-light.svg" alt="Pick Your AI"></div><button type="button" id="theme" hidden>Use light theme</button></div><p class="eyebrow">Pick Your AI / Organization atlas</p><h1>Know where to begin.</h1><p>Find teams, repositories and Projects in one maintained directory. Display groups, GitHub hierarchy, access and accepted responsibility are different relationships.</p></header>
 <main>
 <p class="status" id="freshness" data-observed="2026-12-10T23:07:58Z" data-threshold="10800">Last successful observation: <time>2026-12-10T23:07:58Z</time>. Publication pending readback. Freshness threshold: 10800 seconds (proposed operating setting). JavaScript is needed for a live age warning; check this timestamp manually otherwise.</p>
 <p>Use the <a href="https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/ESCALATION.md">canonical escalation policy</a>: repository team → repository maintainer → repository lead maintainer → applicable parent teams → CompleteDotTech. Resolving a role never contacts anyone. Missing display grouping is separate from operational responsibility; repository role dispositions are shown below.</p><p>Approved identities missing or withheld: teams: 0, repositories: 0, projects: 0 · Review Leads: pending_acceptance</p>
 <h2 id="directory">Explore the directory</h2>
 <div class="controls"><label>Search names or areas<input type="search" id="search" placeholder="Search this directory"></label><label>Entity type<select id="kind"><option value="">All entities</option><option value="teams">Teams</option><option value="repositories">Repositories</option><option value="projects">Projects</option></select></label><label>Mapping<select id="mapping"><option value="">All mappings</option><option value="unmapped">Unmapped only</option></select></label></div>
 <p id="count" role="status" aria-live="polite">All approved public entities shown.</p>
-<div class="table-wrap"><table><caption>Approved public entities. Personal rosters and restricted entities are excluded.</caption><thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Area / status</th></tr></thead><tbody><tr data-kind="teams" data-mapped="true"><td>team</td><th scope="row"><a href="https://github.com/orgs/Pick-Your-AI/teams/research">Research</a></th><td>Research · Discord: #research</td></tr>
+<div class="table-wrap" role="region" aria-label="Organization directory" tabindex="0"><table><caption>Approved public entities. Personal rosters and restricted entities are excluded.</caption><thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Area / status</th></tr></thead><tbody><tr data-kind="teams" data-mapped="true"><td>team</td><th scope="row"><a href="https://github.com/orgs/Pick-Your-AI/teams/research">Research</a></th><td>Research · Discord: #research</td></tr>
 <tr data-kind="teams" data-mapped="true"><td>team</td><th scope="row"><a href="https://github.com/orgs/Pick-Your-AI/teams/early-contributors">Early Contributors</a></th><td>Org-wide · Discord: #early-contributors</td></tr>
 <tr data-kind="teams" data-mapped="true"><td>team</td><th scope="row"><a href="https://github.com/orgs/Pick-Your-AI/teams/android">Android</a></th><td>Mobile Apps · Discord: #android</td></tr>
 <tr data-kind="teams" data-mapped="true"><td>team</td><th scope="row"><a href="https://github.com/orgs/Pick-Your-AI/teams/apple-ios">Apple/iOS</a></th><td>Mobile Apps · Discord: #apple-ios</td></tr>
