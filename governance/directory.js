@@ -25,6 +25,7 @@ function age() {
   const verdict = stale
     ? `Snapshot may be out of date: it is older than the ${hours} freshness threshold (a proposed setting), so teams, repositories or channels may have changed since. This is not an error; check GitHub before relying on a specific entry.`
     : `Within the ${hours} freshness threshold (a proposed setting).`;
+  status.classList.toggle('fresh', !stale);
   status.textContent = `${verdict} Last observed: ${status.dataset.observed}. See refresh run status and pending publication reviews below. Publication time requires deployment readback.`;
 }
 filter(); age(); setInterval(age, 60000);
