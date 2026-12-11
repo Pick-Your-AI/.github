@@ -1,5 +1,7 @@
 # Escalation and current responsibility
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/community/escalation)
+
 Start with the repository team, then the repository maintainer, repository lead maintainer, applicable parent teams, and finally CompleteDotTech. Keep the disposition of every level, including an unfilled or undefined role. Do not skip directly to the owner because an earlier team includes the owner as a placeholder.
 
 The parent stage uses each ancestor team's direct members. Members inherited from unrelated sibling teams are not automatically additional escalation recipients. The repository-team stage still includes relevant descendants of that repository team.

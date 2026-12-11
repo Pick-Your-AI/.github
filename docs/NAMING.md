@@ -1,5 +1,7 @@
 # Organization naming register
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/community/naming-register)
+
 Approved naming alignment: 2026-10-29. This register defines names and links; GitHub remains authoritative for current membership, grants and issue ownership. Historical receipts and frozen snapshots retain their original names.
 
 ## Conventions

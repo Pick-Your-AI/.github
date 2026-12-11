@@ -1,5 +1,7 @@
 # Security policy — Pick Your AI organization files
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/community/security-policy)
+
 This repository maintains shared contribution guidance, governance files, and automation. A vulnerability here can affect multiple Pick-Your-AI repositories. Each affected repository's own security policy and evidence requirements still apply.
 
 ## Private reporting
