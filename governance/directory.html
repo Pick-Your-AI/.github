@@ -5,6 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Pick Your AI — Current organization</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dm-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="fonts.css">
 <script src="theme.js"></script>
@@ -27,8 +29,8 @@ main>p,main>ul,header p{max-width:75ch}header p{margin:0;color:var(--color-text-
 :root[data-theme="light"] .on-light{display:block}:root[data-theme="light"] .on-dark{display:none}
 button{min-height:var(--target-comfortable);padding:0 var(--space-4);border:1px solid var(--color-border-strong);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font:var(--font-weight-semibold) var(--font-size-base) var(--font-body);cursor:pointer}button:hover{background:var(--color-surface-2)}
 header .eyebrow{font:var(--font-weight-semibold) var(--font-size-sm)/var(--line-height-snug) var(--font-mono);letter-spacing:var(--letter-spacing-eyebrow);text-transform:uppercase;color:var(--color-accent)}
-main>.status{display:flex;gap:var(--space-3);max-width:none;margin-top:0;padding:var(--space-4);border:1px solid var(--color-status-unknown-border);border-radius:var(--radius-lg);background:var(--color-status-unknown-bg);color:var(--color-status-unknown-text)}
-.status::before{content:"!";flex:none;font:var(--font-weight-semibold) 1em/var(--line-height-normal) var(--font-mono)}
+main>.status{max-width:none;margin-top:0;padding:var(--space-4);border:1px solid var(--color-status-unknown-border);border-radius:var(--radius-lg);background:var(--color-status-unknown-bg);color:var(--color-status-unknown-text)}
+.status::before{content:"!";margin-inline-end:var(--space-3);font:var(--font-weight-semibold) 1em/var(--line-height-normal) var(--font-mono)}
 main>.status.fresh{border-color:var(--color-status-pass-border);background:var(--color-status-pass-bg);color:var(--color-status-pass-text)}.status.fresh::before{content:"\2713"}
 .controls{display:flex;gap:var(--space-4);flex-wrap:wrap;margin:var(--space-5) 0 var(--space-4)}
 .controls label{display:grid;gap:var(--space-1);min-width:0;font-size:var(--font-size-base);font-weight:var(--font-weight-semibold)}
