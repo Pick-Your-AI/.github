@@ -61,8 +61,24 @@ The following intervals remain proposals, not defaults or expiry rules. The even
 
 Record the last successful verification and the failed attempt separately. Preserve historical artifacts and rights restrictions. Flag current-state claims for review when their accepted domain threshold or a material event warrants it. Do not automatically delete old research, fabricate replacement measurements, convert unknown compatibility to pass, or relabel a vendor claim as independently reproduced.
 
-For a retraction, rights concern, conflicting measurement or unavailable critical source, record the affected claim and consumers promptly, retain the historical citation, and follow [escalation](ESCALATION.md). Preserve uncertainty at every level. Do not silently route straight to the organization owner or publish restricted evidence.
+For a retraction, rights concern, conflicting measurement or unavailable critical source, record the affected claim and consumers promptly, retain the historical citation, and follow [escalation](ESCALATION.md). For a confirmed retraction, record the escalation disposition with the finding. Preserve uncertainty at every level. Do not silently route straight to the organization owner or publish restricted evidence.
 
-Schema checks establish shape and references, not source truth, freshness, rights, scientific validity or runtime acceptance. Repeating research does not prove its correctness. The [#14](https://github.com/Pick-Your-AI/.github/issues/14) scope decision covers all changes in the six research-family repositories, but the enforcement change is **not applied** by this proposal. Current required reviews and checks still apply.
+Schema checks establish shape and references, not source truth, freshness, rights, scientific validity or runtime acceptance. Repeating research does not prove its correctness.
+
+## Synthetic acceptance walkthrough
+
+Rehearse the procedure offline in two synthetic local issue fixtures. Keep source checks and escalation in `fixture:issue/papers`. Keep the citation, recommendation and simulated handoff in `fixture:issue/research`. The Papers source at `fixture:paper/v1` reports claim `C1` for a specific configuration. The Research brief at `fixture:brief/r1` cites `C1` in its history and proposes using it in a current recommendation. The scenario permits retention of citation and status metadata.
+
+| Fixture event (UTC) | Expected record and decision |
+| --- | --- |
+| 2026-01-10T12:00:00Z. The primary source is available. The paper dates its observation to 2026-01-08. | Record the exact source and claim, original observation date, and successful source check. Attribute `C1` to the paper under its stated conditions. Preserve the brief's citation as part of its revision history. |
+| 2026-01-20T12:00:00Z. The proposed recommendation prompts a new check. The source cannot be retrieved. | Record the retrieval failure and its time alongside the January 10 successful check and the January 8 observation. Keep the permitted version-pinned citation. Record current use as unresolved and withhold the recommendation pending eligible evidence. |
+| 2026-01-21T12:00:00Z. A publisher notice at `fixture:notice/r1` confirms retraction of the cited paper revision and covers `C1`. | Record the notice, check time, affected revision and claim in the Papers fixture. Simulate the [escalation route](ESCALATION.md) and record its disposition there, including the stage reached and its outcome. Withdraw `C1` as support for the current recommendation. Retain the permitted citation, original timestamps and correction trail, and flag the historical citation with the retraction. Record the affected brief and the simulated handoff requesting reconsideration in the Research fixture. |
+
+Walk through the events in order using the two local issue fixtures for every record. The walkthrough passes when the fixtures preserve the original dates and source pin, distinguish the failed attempt from the verified retraction, record the escalation disposition for the confirmed retraction, and trace the withdrawal of current support to the affected consumer. If the notice's scope cannot be established, keep current use unresolved and record the simulated escalation of the scope question in the Papers fixture.
+
+## Review and activation boundaries
+
+Apply the repositories' current independent review requirements and checks. The [#14](https://github.com/Pick-Your-AI/.github/issues/14) scope decision covers all changes in the six research-family repositories. [Changes to review enforcement](DECISIONS.md#permission-and-review-proposal-boundary) require separate approval.
 
 Issue #15 asks for a procedure definition and permits event-based triggers. Delivery and review of this definition are distinct from adopting new domain thresholds or operating a recurring job. A future activation PR must specify credential scope, responsible role acceptance, output destination, triggers/fallback, failure handling and rollback, and include real verification receipts before calling it operational.
