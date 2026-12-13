@@ -4,6 +4,7 @@ import copy
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -125,6 +126,24 @@ class OrganizationTests(unittest.TestCase):
         self.assertIn("row.dataset.mapped === 'false'", script)
         self.assertIn("status.dataset.threshold", script)
         self.assertNotIn("text.includes('unmapped')", script)
+
+    def test_directory_bundle_contains_every_local_file_it_loads(self):
+        p, m, model = fixture()
+        public = org.public_model(model, p, m)
+        with tempfile.TemporaryDirectory() as tmp:
+            sources = org.render(public, tmp)
+            names = {path.name for path in Path(tmp).iterdir()}
+            self.assertTrue(all(path.is_file() for path in Path(tmp).iterdir()))
+            page = Path(tmp, 'index.html').read_text(encoding='utf-8')
+            styles = Path(tmp, 'fonts.css').read_text(encoding='utf-8')
+            brand = Path(org.__file__).with_name('brand')
+            for name in org.BRAND_FILES:
+                self.assertEqual(Path(tmp, name).read_bytes(), (brand / name).read_bytes())
+        self.assertEqual({path.name for path in brand.iterdir()}, set(org.BRAND_FILES))
+        exports = {f'{name}.{suffix}' for name in sources for suffix in ('svg', 'png')}
+        loaded = set(re.findall(r'(?:src|href)="([^"#:]+)"', page)) | set(re.findall(r'url\("([^"]+)"\)', styles))
+        self.assertIn('tokens.css', loaded)
+        self.assertEqual(loaded - names - exports, set())
 
     def test_chart_list_links_each_area_decision(self):
         p, m, model = fixture()

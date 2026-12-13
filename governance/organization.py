@@ -377,7 +377,16 @@ def label(value):
     return ''.join(c if ord(c) >= 32 and c not in forbidden else f' U+{ord(c):04X} ' for c in value)[:1200]
 
 
-DISCORD_STYLE = '  classDef discord fill:#5865f2,stroke:#4752c4,color:#ffffff'
+# Everything the directory page loads. The bundle must stay flat (refresh rejects
+# subdirectories) and is rebuilt whole, so brand files are copied on every render.
+BRAND_FILES = ('tokens.css', 'fonts.css', 'space-grotesk-var.woff2', 'dm-sans-var.woff2',
+               'ibm-plex-mono-400.woff2', 'ibm-plex-mono-600.woff2', 'OFL-SpaceGrotesk.txt',
+               'OFL-DMSans.txt', 'OFL-IBMPlexMono.txt', 'favicon.svg',
+               'lockup-horizontal-on-dark.svg', 'lockup-horizontal-on-light.svg')
+# Chart colours are the kit's light theme: a solid page colour keeps them readable
+# on light and dark pages. The rest are in mermaid-config.json.
+CHART_BACKGROUND = '#f4f8f7'
+DISCORD_STYLE = '  classDef discord fill:#13775e,stroke:#0f5f45,color:#ffffff'
 
 
 def charts(public):
@@ -509,7 +518,11 @@ def render(public, output):
     for field in ('source_revision', 'policy_revision', 'mapping_revision'):
         page = page.replace('<!--' + field.upper() + '-->', html.escape(public['observation'][field]))
     router.atomic_write(output / 'index.html', page)
-    router.atomic_write(output / 'directory.js', Path(__file__).with_name('directory.js').read_text(encoding='utf-8'))
+    for name in ('directory.js', 'theme.js'):
+        router.atomic_write(output / name, Path(__file__).with_name(name).read_text(encoding='utf-8'))
+    for name in BRAND_FILES:
+        # Bytes, not text: the kit's checksums and the fonts must survive the copy.
+        (output / name).write_bytes((Path(__file__).with_name('brand') / name).read_bytes())
     router.atomic_write(output / 'README.md', '# Current organization\n\n[Searchable directory](index.html) · [Model](organization.json) · [Overview](overview.svg)\n\nObservation: ' + public['observation']['completed_at'] + '\n\n' + ('Areas are the Discord server categories; team nodes link to their Discord channels. ' if public.get('discord') else '') + 'This is a generated approved-public projection, not a membership roster. Unmapped entities have unresolved responsibility. See [operation](../../ORGANIZATION.md).\n')
     return sources
 
@@ -773,7 +786,7 @@ def mermaid_exporter(staged, sources):
     for name in sources:
         for suffix in ('svg', 'png'):
             subprocess.run([command, '-i', str(staged / (name + '.mmd')), '-o', str(staged / (name + '.' + suffix)),
-                            '-c', str(Path(__file__).with_name('mermaid-config.json')), '-b', 'white'], check=True, capture_output=True, timeout=180, env=renderer_env)
+                            '-c', str(Path(__file__).with_name('mermaid-config.json')), '-b', CHART_BACKGROUND], check=True, capture_output=True, timeout=180, env=renderer_env)
 
 
 def main():
