@@ -50,6 +50,7 @@ class FakeAPI:
         self.fail = False
         self.issues = []
         self.intake_private = True
+        self.lag = 0
 
     def get(self, endpoint):
         if self.fail:
@@ -59,7 +60,12 @@ class FakeAPI:
         if endpoint == 'repos/Example/intake':
             return {'private': self.intake_private}
         if endpoint.startswith('repos/Example/intake/issues?state=all&labels=repository-lifecycle'):
-            return copy.deepcopy(self.issues) if endpoint.endswith('page=1') else []
+            # Simulates the listing lagging behind the newest `self.lag` issues.
+            visible = self.issues[:len(self.issues) - self.lag] if self.lag else self.issues
+            return copy.deepcopy(visible) if endpoint.endswith('page=1') else []
+        if endpoint.startswith('repos/Example/intake/issues/'):
+            number = int(endpoint.rsplit('/', 1)[1])
+            return copy.deepcopy(next(i for i in self.issues if i['number'] == number))
         raise AssertionError(endpoint)
 
     def pages(self, endpoint):
@@ -89,7 +95,7 @@ class FakeAPI:
             return issue
         number = int(endpoint.rsplit('/', 1)[1])
         issue = next(i for i in self.issues if i['number'] == number)
-        issue.update({k: v for k, v in fields.items() if k in ('body', 'state')})
+        issue.update({k: v for k, v in fields.items() if k in ('body', 'state', 'title')})
         return issue
 
 
@@ -323,6 +329,28 @@ class ReviewFixTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 self.run_once(INVENTORIES, store=False)
         self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_listing_lag_never_duplicates_items(self):
+        drift = copy.deepcopy(INVENTORIES)
+        drift['brand_adopters']['names'] = []
+        self.api.repos.append({'id': 3, 'name': 'new-thing', 'visibility': 'private', 'archived': False, 'fork': False})
+        self.run_once(drift)
+        self.assertEqual(len(self.api.issues), 2)
+        self.api.lag = 2  # the listing shows none of the items just created
+        self.run_once(drift)
+        self.assertEqual(len(self.api.issues), 2)
+
+    def test_existing_duplicates_are_closed_in_favour_of_the_oldest(self):
+        drift = copy.deepcopy(INVENTORIES)
+        drift['brand_adopters']['names'] = []
+        self.run_once(drift)
+        original = copy.deepcopy(self.api.issues[0])
+        self.api.writer('POST', 'repos/Example/intake/issues',
+                        {'title': original['title'], 'body': original['body'], 'labels': ['repository-lifecycle']})
+        self.run_once(drift)
+        states = [(i['number'], i['state']) for i in self.api.issues]
+        self.assertEqual(states, [(1, 'open'), (2, 'closed')])
+        self.assertIn('duplicate of #1', self.api.issues[1]['title'])
 
     def test_intake_writer_uses_its_own_token(self):
         seen = {}

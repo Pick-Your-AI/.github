@@ -463,17 +463,49 @@ class IssueStore:
             raise LifecycleError('Intake destination must be a private repository')
         self.api, self.repository, self.writer = api, repository, writer
         self.issues = {}
+        self.duplicates_closed = 0
+        self._prepared = False
+
+    def _parse(self, issue):
+        if not isinstance(issue, dict) or issue.get('pull_request'):
+            return None
+        if INTAKE_LABEL not in {l['name'] for l in issue.get('labels', [])}:
+            return None
+        match = MARKER.search(issue.get('body') or '')
+        if not match:
+            return None
+        return int(match.group(1)), {'number': issue['number'], 'fingerprint': match.group(2), 'state': issue['state']}
+
+    def prepare(self, known=None):
+        """Find every existing item. The label listing can lag just-created issues,
+        so numbers already recorded in the private ledger are read directly; any
+        duplicate that still exists is closed in favour of the oldest item."""
+        found = {}
         for issue in self._all_issues():
-            if issue.get('pull_request') or INTAKE_LABEL not in {l['name'] for l in issue.get('labels', [])}:
+            parsed = self._parse(issue)
+            if parsed:
+                found.setdefault(parsed[0], {})[parsed[1]['number']] = parsed[1]
+        for rid, number in (known or {}).items():
+            rid, number = int(rid), int(number)
+            if number in found.get(rid, {}):
                 continue
-            match = MARKER.search(issue.get('body') or '')
-            if not match:
-                continue
-            rid = int(match.group(1))
-            if rid in self.issues:
-                # Duplicate items from an earlier failure: keep the oldest, report.
-                raise LifecycleError(f'Two intake items exist for repository ID {rid}; close one by hand')
-            self.issues[rid] = {'number': issue['number'], 'fingerprint': match.group(2), 'state': issue['state']}
+            parsed = self._parse(self.api.get(f'repos/{self.repository}/issues/{number}'))
+            if parsed and parsed[0] == rid:
+                found.setdefault(rid, {})[number] = parsed[1]
+        for rid, items in found.items():
+            keep = min(items)
+            self.issues[rid] = items[keep]
+            for number, item in sorted(items.items()):
+                if number == keep or item['state'] == 'closed':
+                    continue
+                self.writer('PATCH', f'repos/{self.repository}/issues/{number}',
+                            {'state': 'closed', 'state_reason': 'not_planned',
+                             'title': f'Repository lifecycle: ID {rid} (duplicate of #{keep})'})
+                self.duplicates_closed += 1
+        self._prepared = True
+
+    def numbers(self):
+        return {str(rid): item['number'] for rid, item in self.issues.items()}
 
     def _all_issues(self):
         # The issues endpoint defaults to open issues; a closed item must be found
@@ -491,6 +523,8 @@ class IssueStore:
                 raise LifecycleError('Intake listing too long')
 
     def upsert(self, item, at):
+        if not self._prepared:
+            self.prepare()
         current = self.issues.get(item['id'])
         state = 'open' if item['open'] else 'closed'
         title = f'Repository lifecycle: ID {item["id"]}'
@@ -617,7 +651,12 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
             if old is None or {k: v for k, v in old.items() if k != 'observed_at'} != {k: v for k, v in projection.items() if k != 'observed_at'}:
                 writes.append((out, router.dump(projection), False))
         stores = [ledger] + ([issue_store] if issue_store is not None else [])
+        if issue_store is not None:
+            issue_store.prepare(ledger.data.get('issues', {}))
         actions = apply_intake(stores, report, report['observed_at'])
+        if issue_store is not None:
+            # Record issue numbers so the next run never depends on listing lag.
+            ledger.data['issues'] = {**ledger.data.get('issues', {}), **issue_store.numbers()}
         if delivery is not None:
             ledger.data['deliveries'][delivery[0]]['state'] = 'reconciled'
         ledger.data['last_full_scan'] = report['observed_at']

@@ -4,7 +4,8 @@ name: Repository lifecycle reconciliation
 # Inactive until owners set REPOSITORY_LIFECYCLE_APPROVED=true. It reuses the
 # dedicated read-only collector App (ORG_DIRECTORY_APP_ID/_KEY) in the
 # main-only organization-collector environment, and writes nothing to GitHub
-# unless an owner also configures a private intake destination and writer.
+# except one private intake issue per repository ID, through the issues-only
+# intake App (REPOSITORY_LIFECYCLE_INTAKE_APP_ID/_KEY) on the configured repository.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -59,20 +60,38 @@ jobs:
           else
             echo '::warning::REPOSITORY_REGISTER_PRIVATE is not configured; non-public repositories are reported as unclassified.'
           fi
+      - name: Private intake target
+        id: intake
+        env:
+          INTAKE_REPOSITORY: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY }}
+          INTAKE_APP_ID: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_APP_ID }}
+        run: |
+          if [[ "$INTAKE_REPOSITORY" =~ ^Pick-Your-AI/[A-Za-z0-9_.-]+$ ]] && [ -n "$INTAKE_APP_ID" ]; then
+            echo "name=${INTAKE_REPOSITORY#Pick-Your-AI/}" >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY + REPOSITORY_LIFECYCLE_INTAKE_APP_ID): per-repository findings are not persisted after this run; only counts are reported.'
+          fi
+      # Issues-only token for the private intake repository; never the read token.
+      - name: Short-lived intake writer token
+        id: intake-token
+        if: steps.intake.outputs.name != ''
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        with:
+          app-id: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_APP_ID }}
+          private-key: ${{ secrets.REPOSITORY_LIFECYCLE_INTAKE_APP_KEY }}
+          owner: Pick-Your-AI
+          repositories: ${{ steps.intake.outputs.name }}
+          permission-issues: write
       - name: Reconcile all live repository IDs
         id: reconcile
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
-          # Optional private intake: the only durable store for per-repository
-          # findings. The writer token must be limited to issues in that repository.
-          INTAKE_REPOSITORY: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY }}
-          PYA_INTAKE_TOKEN: ${{ secrets.REPOSITORY_LIFECYCLE_INTAKE_TOKEN }}
+          PYA_INTAKE_TOKEN: ${{ steps.intake-token.outputs.token }}
+          INTAKE_NAME: ${{ steps.intake.outputs.name }}
         run: |
           INTAKE_ARG=""
-          if [ -n "$INTAKE_REPOSITORY" ] && [ -n "$PYA_INTAKE_TOKEN" ]; then
-            INTAKE_ARG="--intake-repository=$INTAKE_REPOSITORY"
-          else
-            echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY + REPOSITORY_LIFECYCLE_INTAKE_TOKEN): per-repository findings are not persisted after this run; only counts are reported.'
+          if [ -n "$INTAKE_NAME" ] && [ -n "$PYA_INTAKE_TOKEN" ]; then
+            INTAKE_ARG="--intake-repository=Pick-Your-AI/$INTAKE_NAME"
           fi
           python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG $INTAKE_ARG \
             --public-output "$RUNNER_TEMP/lifecycle/coverage.json" > "$RUNNER_TEMP/lifecycle/result.json"
@@ -98,4 +117,9 @@ jobs:
         if: always() && steps.read-token.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
+        run: gh api --method DELETE installation/token
+      - name: Revoke short-lived intake token
+        if: always() && steps.intake-token.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.intake-token.outputs.token }}
         run: gh api --method DELETE installation/token
