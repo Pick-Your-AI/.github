@@ -101,10 +101,10 @@ New contributors still start in Discord. They request the GitHub organization th
 
 ## Interim fallbacks
 
-A role can name an approved `interim_fallback`. The resolver consults it only when the accepted stage selects nobody, either because it is vacant or because the only candidate is the owner placeholder. It keeps the vacancy visible as `primary_disposition`, and its people are not treated as having accepted the vacant role. This PR accepts one fallback rule:
+A role can name an approved `interim_fallback`. The resolver consults it only when the accepted stage selects nobody, either because it is vacant or because the only candidate is the owner placeholder. It keeps the vacancy visible as `primary_disposition`, and its people are not treated as having accepted the vacant role. These fallbacks are accepted:
 
 - **Every maintainer stage that selects the repository team's GitHub team maintainers** falls back to that repository's own lead team. Main Website and Contributor Leaderboard have no direct team maintainer today, so their questions go to Lead Maintainers - Main Website and Lead Maintainers - Contributor Leaderboard, which are already the next stage. The fallback adds nobody to any route; it only stops a vacancy from reading as a dead end.
-- **Papers and Datasets** have empty specialty lead teams, so their lead stage reports vacant. Research Maintainers still covers their maintainer stage. Interim Research lead coverage is proposed separately, because it needs Lead Maintainers - Research to accept it.
+- **Papers and Datasets** have empty specialty lead teams. Their lead stage falls back to Lead Maintainers - Research, the shared Research lead that already holds Maintain on both repositories. Research Maintainers still covers their maintainer stage. Lead Maintainers - Research accepted this coverage by approving the PR that added it.
 
 The empty `Maintainers - *` teams and the empty specialty lead teams are filled only through the Discord team request and lead vote, or a later owner decision under [#18](https://github.com/Pick-Your-AI/.github/issues/18). Do not fill them by direct invitation. When one gains a member, remove its fallback in a reviewed PR.
 
