@@ -17,7 +17,7 @@ Repository access is normally granted through teams. The separately authorized `
 
 ## Resolve responsibility before escalation
 
-Use the [escalation guide](docs/governance/ESCALATION.md) and [governed mapping](governance/escalation-policy.json), with a fresh read of GitHub identities, rather than a copied contact list. The order is repository team → repository maintainer → repository lead maintainer → applicable parent teams → CompleteDotTech. Keep a disposition for unfilled, undefined or inaccessible roles; skip duplicate people and owner placeholders until the final level.
+Use the [escalation guide](docs/governance/ESCALATION.md) and [governed mapping](governance/escalation-policy.json), with a fresh read of GitHub identities, rather than a copied contact list. The order is repository team → repository maintainer → repository lead maintainer → applicable parent teams → CompleteDotTech. Keep a disposition for unfilled, undefined or inaccessible roles; skip duplicate people and owner placeholders until the final level. An unfilled stage may have an [approved interim fallback](docs/governance/DECISIONS.md#interim-fallbacks); contact it and still record the vacancy.
 
 Team management, repository access and accepted operational responsibility are separate. The [research refresh proposal](docs/governance/RESEARCH_REFRESH.md) does not activate recurring work, and the [scope selected for #14](docs/governance/DECISIONS.md) does not change current review enforcement. Preserve each repository's evidence, legal, security, validation and runtime acceptance rules.
 

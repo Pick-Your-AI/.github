@@ -4,6 +4,10 @@ This describes policy INPUT only. Resolver OUTPUT is a separate structure: outpu
 
 Prepublication v1 amendment: a role may include optional `member_selector`, exactly `members` (default) or `team_managers`. The latter selects only directly observed team maintainers, never inherited or parent managers. It is prohibited on exception roles. Empty selections remain non-routable/vacant. This implements the owner's explicit routing decision; it is not an inference of operational authority. Consumers must use the amended validator before accepting this optional field. Specialty lead is the separate ordered next stage. No older parser has been deployed by this work.
 
+Interim fallback amendment (2026-12-14): an accepted role may include optional `interim_fallback`: {team_ids: nonempty positive integers, none repeating the role's own team_ids; optional member_selector `members` (default) or `team_managers`; decision_refs: nonempty}. It is prohibited on non-accepted roles. The resolver consults it only when the role's own selection is `vacant` or `placeholder_only`. The output keeps that result as `primary_disposition` and reports `interim_fallback` when the fallback names someone, or `already_included` when the fallback's people were reached earlier. Fallback recipients carry `operational_assignment: interim_fallback_not_inferred`. Fallback team IDs are collected and checked for availability like role teams. The public directory lists fallback team destinations, never people.
+
+Lookup: `resolve --repo` accepts the recorded `organization/name`, the repository's current name as observed in the snapshot (a rename keeps the ID and is reported as `repository_renamed` drift), or the numeric repository ID.
+
 Root fields:
 - schema_version: integer literal 1.
 - organization: {login: GitHub organization login string, id: positive integer}.
