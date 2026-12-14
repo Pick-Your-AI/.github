@@ -1,6 +1,6 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T21:14:27Z",
+  "observed_at": "2026-12-14T21:33:49Z",
   "register_revision": "14529803d5bb30ba4fcbedd7a053697644bdafa33478a6e66be722044ef4c6d4",
   "repositories": [
     {
@@ -215,9 +215,7 @@
       }
     },
     {
-      "drift": [
-        "brand_release_missing"
-      ],
+      "drift": [],
       "escalation": "policy",
       "id": 1439241566,
       "name": "Knowledge-Base",
@@ -362,7 +360,7 @@
     "oldest_pending_decision_days": 0,
     "pending": 21,
     "unclassified": 0,
-    "with_errors": 5,
+    "with_errors": 1,
     "withheld": 10
   }
 }

@@ -671,10 +671,15 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
         # Counts only: callers may log this in a public workflow run.
         return {'status': 'complete', 'summary': report['summary'], 'intake': counts, 'actions': actions}
     except Exception:
-        if delivery is not None and delivery[0] in ledger.data['deliveries']:
-            ledger.data['deliveries'][delivery[0]]['state'] = 'failed'
+        if delivery is not None:
+            # Record the failed delivery against the last committed ledger, never
+            # the failed run's in-memory intake state or scan time.
             try:
-                ledger.save()
+                committed = LedgerStore(ledger.path)
+                entry = committed.data['deliveries'].get(delivery[0]) or ledger.data['deliveries'].get(delivery[0])
+                if entry is not None:
+                    committed.data['deliveries'][delivery[0]] = {**entry, 'state': 'failed'}
+                    committed.save()
             except Exception:
                 pass
         router.atomic_write(status_path, router.dump({'status': 'failed', 'attempted_at': router.now(),
@@ -756,16 +761,7 @@ def main(argv=None):
         api = router.GitHub()
         store = None
         if args.intake_repository:
-            import subprocess
-            intake_token = os.environ.get('PYA_INTAKE_TOKEN')
-            if not intake_token:
-                raise LifecycleError('Intake token missing')
-            intake_env = {**os.environ, 'GH_TOKEN': intake_token}
-
-            def intake_runner(*args, **kwargs):
-                return subprocess.run(*args, **kwargs, env=intake_env)
-
-            store = IssueStore(router.GitHub(runner=intake_runner), args.intake_repository, gh_writer)
+            store = IssueStore(intake_reader(), args.intake_repository, gh_writer)
         delivery = None
         if args.command == 'event':
             delivery = (args.delivery, args.event, verified_payload(args.payload, args.signature))
@@ -776,12 +772,33 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True))
         return 0
     except Exception as error:
-        if isinstance(error, router.APIError):
-            message = error.category + (f' (HTTP {error.status})' if error.status else '')
-        else:
-            message = str(error) if isinstance(error, router.RoutingError) else type(error).__name__
-        print(json.dumps({'status': 'failed', 'detail': message}), file=sys.stderr)
+        print(json.dumps({'status': 'failed', 'detail': safe_detail(error)}), file=sys.stderr)
         return 1
+
+
+def safe_detail(error):
+    """Public-log-safe failure text: API errors carry their endpoint, which can name
+    a private repository, so only the category and HTTP status are kept."""
+    if isinstance(error, router.APIError):
+        return error.category + (f' (HTTP {error.status})' if error.status else '')
+    return str(error) if isinstance(error, router.RoutingError) else type(error).__name__
+
+
+def intake_reader(runner=None):
+    """API client for the private intake repository, authenticated only with the
+    intake token: the collector token has no Issues access. Refuses to fall back."""
+    import subprocess
+    intake_token = os.environ.get('PYA_INTAKE_TOKEN')
+    if not intake_token:
+        raise LifecycleError('Intake token missing')
+    intake_env = {**os.environ, 'GH_TOKEN': intake_token}
+    intake_env.pop('PYA_INTAKE_TOKEN', None)
+    run_with = runner or subprocess.run
+
+    def intake_runner(*args, **kwargs):
+        return run_with(*args, **kwargs, env=intake_env)
+
+    return router.GitHub(runner=intake_runner)
 
 
 if __name__ == '__main__':

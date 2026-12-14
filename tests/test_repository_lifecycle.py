@@ -352,6 +352,70 @@ class ReviewFixTests(unittest.TestCase):
         self.assertEqual(states, [(1, 'open'), (2, 'closed')])
         self.assertIn('duplicate of #1', self.api.issues[1]['title'])
 
+    def test_success_status_rolls_back_with_outputs(self):
+        self.run_once(INVENTORIES, store=False)
+        status = self.state / 'lifecycle-status.json'
+        before = {p: p.read_bytes() for p in (self.state / 'lifecycle-report.json', self.state / 'lifecycle-ledger.json', status)}
+        self.api.repos[1]['name'] = 'renamed-ops'
+        real = router.atomic_write
+        def failing(path, content, private=False):
+            if Path(path) == status and b'complete' in content.encode() if isinstance(content, str) else False:
+                raise OSError('synthetic status failure')
+            return real(path, content, private=private)
+        from unittest.mock import patch
+        with patch.object(lc.router, 'atomic_write', side_effect=failing):
+            with self.assertRaises(OSError):
+                self.run_once(INVENTORIES, store=False)
+        for path in (self.state / 'lifecycle-report.json', self.state / 'lifecycle-ledger.json'):
+            self.assertEqual(path.read_bytes(), before[path])
+        failed = router.read_json(status)
+        self.assertEqual(failed['status'], 'failed')
+        self.assertEqual(failed['last_success_at'], router.read_json(self.state / 'lifecycle-report.json')['observed_at'])
+
+    def test_failed_event_does_not_advance_the_ledger(self):
+        self.run_once(INVENTORIES, store=False)
+        ledger_before = router.read_json(self.state / 'lifecycle-ledger.json')
+        self.api.repos.append({'id': 3, 'name': 'new-thing', 'visibility': 'private', 'archived': False, 'fork': False})
+        real = router.atomic_write
+        def failing(path, content, private=False):
+            if Path(path) == self.out:
+                raise OSError('synthetic projection failure')
+            return real(path, content, private=private)
+        from unittest.mock import patch
+        with patch.object(lc.router, 'atomic_write', side_effect=failing):
+            with self.assertRaises(OSError):
+                lc.run(api=self.api, state=self.state, public_register=self.public, private_register=self.private,
+                       policy=POLICY, mapping=MAPPING, public_output=self.out, inventories=copy.deepcopy(INVENTORIES),
+                       delivery=('d-9', 'repository', event('created', 3, 'new-thing')))
+        after = router.read_json(self.state / 'lifecycle-ledger.json')
+        self.assertEqual(after['last_full_scan'], ledger_before['last_full_scan'])
+        self.assertEqual(after['items'], ledger_before['items'])
+        self.assertEqual(after['deliveries']['d-9']['state'], 'failed')
+
+    def test_api_errors_are_redacted_for_public_logs(self):
+        error = router.APIError('repos/Example/secret-ops/issues', 'access_denied', 403)
+        self.assertEqual(lc.safe_detail(error), 'access_denied (HTTP 403)')
+        self.assertNotIn('secret-ops', lc.safe_detail(error))
+
+    def test_intake_reader_uses_the_intake_token(self):
+        seen = {}
+        def runner(args, **kwargs):
+            seen.update(kwargs['env'])
+            class R:
+                returncode, stdout, stderr = 0, '{"private": true}', ''
+            return R()
+        from unittest.mock import patch
+        with patch.dict('os.environ', {'GH_TOKEN': 'synthetic-read', 'PYA_INTAKE_TOKEN': 'synthetic-write'}):
+            lc.intake_reader(runner=runner).get('repos/Example/intake')
+        self.assertEqual(seen['GH_TOKEN'], 'synthetic-write')
+        self.assertNotIn('PYA_INTAKE_TOKEN', seen)
+
+    def test_intake_reader_refuses_to_fall_back(self):
+        from unittest.mock import patch
+        with patch.dict('os.environ', {'GH_TOKEN': 'synthetic-read'}, clear=True):
+            with self.assertRaises(lc.LifecycleError):
+                lc.intake_reader()
+
     def test_intake_writer_uses_its_own_token(self):
         seen = {}
         def runner(args, **kwargs):
