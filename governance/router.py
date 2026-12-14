@@ -149,7 +149,7 @@ def safe_path(value, prefix=False):
 
 def validate_role(role, where, exception_allowed):
     required = ("level", "state", "team_ids", "decision_refs")
-    optional = ("member_selector",) if isinstance(role, dict) and "member_selector" in role else ()
+    optional = tuple(key for key in ("member_selector", "interim_fallback") if isinstance(role, dict) and key in role)
     object_keys(role, required + optional, where)
     enum(role["level"], LEVELS, where)
     enum(role["state"], STATES, where)
@@ -165,6 +165,26 @@ def validate_role(role, where, exception_allowed):
         enum(role["member_selector"], {"members", "team_managers"}, where + ".member_selector")
         if role["state"] == "exception":
             raise RoutingError(f"{where}: exception role cannot select team members")
+    if "interim_fallback" in role:
+        validate_interim_fallback(role, where)
+
+
+def validate_interim_fallback(role, where):
+    """An approved interim destination used only while the accepted stage selects nobody."""
+    fallback = role["interim_fallback"]
+    where = where + ".interim_fallback"
+    keys = ("team_ids", "decision_refs") + (("member_selector",) if isinstance(fallback, dict) and "member_selector" in fallback else ())
+    object_keys(fallback, keys, where)
+    if role["state"] != "accepted":
+        raise RoutingError(f"{where}: only an accepted stage can name an interim fallback")
+    ids(fallback["team_ids"], where)
+    if not fallback["team_ids"]:
+        raise RoutingError(f"{where}: concrete team IDs required")
+    if set(fallback["team_ids"]) & set(role["team_ids"]):
+        raise RoutingError(f"{where}: fallback cannot repeat the stage's own teams")
+    refs(fallback["decision_refs"], where, True)
+    if "member_selector" in fallback:
+        enum(fallback["member_selector"], {"members", "team_managers"}, where + ".member_selector")
 
 
 def validate_policy(policy):
@@ -428,9 +448,11 @@ def relevant_team_ids(policy):
         result.update(g["team_id"] for g in (repo["expected_grants"] or []))
         for role in repo["roles"]:
             result.update(role["team_ids"])
+            result.update(role.get("interim_fallback", {}).get("team_ids", []))
         for override in repo["path_overrides"]:
             for role in override["roles"]:
                 result.update(role["team_ids"])
+                result.update(role.get("interim_fallback", {}).get("team_ids", []))
     return result
 
 
@@ -996,6 +1018,9 @@ def drift(policy, snapshot):
             if expected != actual_grants:
                 add("grant_drift", missing=sorted(expected - actual_grants), unexpected=sorted(actual_grants - expected))
         for role in repo["roles"]:
+            for team_id in role.get("interim_fallback", {}).get("team_ids", []):
+                if teams.get(team_id, {}).get("status") != "available":
+                    add("team_not_listed_or_inaccessible", team_id=team_id, level=role["level"], interim_fallback=True)
             for team_id in role["team_ids"]:
                 if teams.get(team_id, {}).get("status") != "available":
                     add("team_not_listed_or_inaccessible", team_id=team_id, level=role["level"])
@@ -1021,13 +1046,28 @@ def drift(policy, snapshot):
     return findings
 
 
+def find_repository(policy, snapshot, repository):
+    """Match the governed record by stable ID, recorded name, or the snapshot's current name.
+
+    A rename keeps the repository ID, so a policy written before the rename still
+    resolves by the new name (and reports `repository_renamed` drift)."""
+    repository = str(repository)
+    if repository.isdigit():
+        matches = [r for r in policy["repositories"] if r["id"] == int(repository)]
+    else:
+        matches = [r for r in policy["repositories"] if r["full_name"].casefold() == repository.casefold()]
+        if not matches:
+            observed = {r["id"] for r in snapshot["repositories"] if r["full_name"].casefold() == repository.casefold()}
+            matches = [r for r in policy["repositories"] if r["id"] in observed]
+    if not matches:
+        raise RoutingError("Repository has no governed mapping")
+    return matches[0]
+
+
 def resolve(policy, snapshot, repository, path=None, max_age_seconds=None, live=False, at=None):
     validate_policy(policy)
     state = freshness(policy, snapshot, max_age_seconds, live, at)
-    matches = [r for r in policy["repositories"] if r["full_name"].casefold() == repository.casefold()]
-    if not matches:
-        raise RoutingError("Repository has no governed mapping")
-    repo = matches[0]
+    repo = find_repository(policy, snapshot, repository)
     if path is not None:
         safe_path(path)
     roles = copy.deepcopy(repo["roles"])
@@ -1040,7 +1080,7 @@ def resolve(policy, snapshot, repository, path=None, max_age_seconds=None, live=
     actual_repo = next(r for r in snapshot["repositories"] if r["id"] == repo["id"])
     owner_id = policy["owner_fallback"]["id"]
     seen, levels = set(), []
-    def level_output(level, role_state, team_ids, forced=None, member_selector="members"):
+    def level_output(level, role_state, team_ids, forced=None, member_selector="members", fallback=None):
         result = {"level": level, "policy_state": role_state, "member_selector": member_selector,
                   "disposition": forced or role_state, "teams": [], "recipients": [], "excluded": []}
         unavailable = False
@@ -1056,32 +1096,59 @@ def resolve(policy, snapshot, repository, path=None, max_age_seconds=None, live=
                                     "observed_repository_grants": [g for g in actual_repo["team_grants"] if g["team_id"] == team_id]})
             if role_state != "accepted" or forced or state["status"] != "current":
                 continue
-            people = {}
-            if member_selector == "team_managers":
-                candidates = team["managers"]
-            elif member_selector == "direct_members":
-                # Parent escalation must not include inherited sibling teams.
-                candidates = team["direct_members"]
-            else:
-                candidates = team["direct_members"] + team["inherited_members"]
-            for person in candidates:
-                people.setdefault(person["id"], person)
-            for person in sorted(people.values(), key=lambda p: p["id"]):
-                reason = "owner_placeholder" if person["id"] == owner_id else "already_included" if person["id"] in seen else None
-                if reason:
-                    result["excluded"].append({"id": person["id"], "reason": reason})
-                else:
-                    seen.add(person["id"])
-                    result["recipients"].append({"id": person["id"], "login": person["login"], "membership_origin": person["origin"], "observed_team_role": person["role"], "operational_assignment": "not_inferred"})
+            select(team, member_selector, result, "not_inferred")
         if state["status"] != "current":
             result["disposition"] = state["status"]
         elif forced:
             pass
         elif role_state == "accepted":
-            result["disposition"] = "team_unavailable" if unavailable else "resolved" if result["recipients"] else "already_included" if any(x["reason"] == "already_included" for x in result["excluded"]) else "placeholder_only" if result["excluded"] else "vacant"
+            result["disposition"] = disposition_of(result, unavailable)
+            if fallback and result["disposition"] in {"vacant", "placeholder_only"}:
+                apply_fallback(result, fallback)
         return result
+    def select(team, member_selector, result, assignment):
+        people = {}
+        if member_selector == "team_managers":
+            candidates = team["managers"]
+        elif member_selector == "direct_members":
+            # Parent escalation must not include inherited sibling teams.
+            candidates = team["direct_members"]
+        else:
+            candidates = team["direct_members"] + team["inherited_members"]
+        for person in candidates:
+            people.setdefault(person["id"], person)
+        for person in sorted(people.values(), key=lambda p: p["id"]):
+            reason = "owner_placeholder" if person["id"] == owner_id else "already_included" if person["id"] in seen else None
+            if reason:
+                result["excluded"].append({"id": person["id"], "reason": reason})
+            else:
+                seen.add(person["id"])
+                result["recipients"].append({"id": person["id"], "login": person["login"], "membership_origin": person["origin"], "observed_team_role": person["role"], "operational_assignment": assignment})
+    def disposition_of(result, unavailable):
+        return "team_unavailable" if unavailable else "resolved" if result["recipients"] else "already_included" if any(x["reason"] == "already_included" for x in result["excluded"]) else "placeholder_only" if result["excluded"] else "vacant"
+    def apply_fallback(result, fallback):
+        # The vacancy stays visible: the primary disposition is kept beside the interim route.
+        selector = fallback.get("member_selector", "members")
+        interim = {"member_selector": selector, "decision_refs": fallback["decision_refs"], "teams": [], "recipients": [], "excluded": []}
+        unavailable = False
+        for team_id in fallback["team_ids"]:
+            team = teams.get(team_id, {})
+            if team.get("status") != "available":
+                interim["teams"].append({"id": team_id, "disposition": "not_listed_or_inaccessible"})
+                unavailable = True
+                continue
+            interim["teams"].append({"id": team_id, "name": team["name"], "slug": team["slug"], "url": f"https://github.com/orgs/{policy['organization']['login']}/teams/{team['slug']}"})
+            select(team, selector, interim, "interim_fallback_not_inferred")
+        interim["disposition"] = disposition_of(interim, unavailable)
+        result["primary_disposition"] = result["disposition"]
+        result["interim_fallback"] = interim
+        if interim["recipients"]:
+            result["disposition"] = "interim_fallback"
+            result["recipients"] = interim["recipients"]
+        elif interim["disposition"] == "already_included":
+            result["disposition"] = "already_included"
     for role in roles:
-        item = level_output(role["level"], role["state"], role["team_ids"], member_selector=role.get("member_selector", "members"))
+        item = level_output(role["level"], role["state"], role["team_ids"], member_selector=role.get("member_selector", "members"), fallback=role.get("interim_fallback"))
         item["decision_refs"] = role["decision_refs"]
         levels.append(item)
     if repo["parent_chain"]["mode"] == "none":
@@ -1116,7 +1183,10 @@ def directory(policy, snapshot, max_age_seconds=None, live=False, at=None):
         records.append({"repository": repo["full_name"], "repository_state": route["repository_state"], "url": f"https://github.com/{repo['full_name']}", "exceptions": route["exceptions"],
                         "levels": [{"level": item["level"], "policy_state": item.get("policy_state", "accepted"), "member_selector": item.get("member_selector"),
                                     "disposition": "private_team_withheld" if any(teams.get(t.get("id"), {}).get("privacy") == "secret" for t in item["teams"]) else item["disposition"],
-                                    "teams": [{"name": t["name"], "url": t["url"]} for t in item["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"]} for item in route["levels"]]})
+                                    "teams": [{"name": t["name"], "url": t["url"]} for t in item["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"],
+                                    **({"primary_disposition": item["primary_disposition"],
+                                        "interim_fallback_teams": [{"name": t["name"], "url": t["url"]} for t in item["interim_fallback"]["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"]}
+                                       if "interim_fallback" in item else {})} for item in route["levels"]]})
     # No roster/permissions/login or private-repo details cross this boundary.
     coordination = []
     for role in policy["coordination_roles"]:
@@ -1146,7 +1216,12 @@ def markdown_directory(value):
         lines.extend([f"## [{escape(repo['repository'])}]({repo['url']})", "", f"Repository state: **{repo['repository_state']}**.", "", "| Stage | Policy state | Disposition | Team destinations |", "| --- | --- | --- | --- |"])
         for level in repo["levels"]:
             links = ", ".join(f"[{escape(t['name'])}]({t['url']})" for t in level["teams"])
-            lines.append(f"| {level['level']} | {level['policy_state']} | {level['disposition']} | {links or '—'} |")
+            disposition = level["disposition"]
+            if "primary_disposition" in level:
+                interim = ", ".join(f"[{escape(t['name'])}]({t['url']})" for t in level["interim_fallback_teams"])
+                disposition = f"{disposition} (primary: {level['primary_disposition']})"
+                links = f"{links or '—'}; interim fallback: {interim or '—'}"
+            lines.append(f"| {level['level']} | {level['policy_state']} | {disposition} | {links or '—'} |")
         if repo["exceptions"]:
             lines.extend(["", "Exceptions: " + ", ".join(repo["exceptions"])])
         lines.append("")

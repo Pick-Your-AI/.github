@@ -85,7 +85,15 @@
           "team_ids": [
             20166812
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20423992
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -141,7 +149,15 @@
           "team_ids": [
             20166920
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20424010
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -307,7 +323,15 @@
           "team_ids": [
             20421513
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20421514
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -418,7 +442,15 @@
           "team_ids": [
             20422276
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20422282
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -473,7 +505,15 @@
           "team_ids": [
             20167030
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20422096
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -529,7 +569,15 @@
           "team_ids": [
             20184157
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20398066
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -750,7 +798,15 @@
           "team_ids": [
             20166984
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20423968
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -807,7 +863,15 @@
           "team_ids": [
             21006908
           ],
-          "member_selector": "team_managers"
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              21006925
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
         },
         {
           "level": "repository_lead_maintainer",
@@ -862,6 +926,888 @@
         ]
       },
       "id": 1483008024
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982418
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982418
+          ],
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20982419
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982419
+          ]
+        }
+      ],
+      "anchor_team_id": 20982418,
+      "full_name": "Pick-Your-AI/pick-your-ai-voice-builder",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 20140728,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20169020,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20172997,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20182720,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424197,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982418,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 20982419,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21045119,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20169020,
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1481584837
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982449
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982449
+          ],
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20982450
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982450
+          ]
+        }
+      ],
+      "anchor_team_id": 20982449,
+      "full_name": "Pick-Your-AI/pick-your-ai-schema",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 20136531,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20182720,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20191279,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20198473,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424197,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982449,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 20982450,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21045117,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20136531,
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1481586300
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982459
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982459
+          ],
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20982461
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982461
+          ]
+        }
+      ],
+      "anchor_team_id": 20982459,
+      "full_name": "Pick-Your-AI/pick-your-ai-hardware",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 20136531,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20182720,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20191279,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20198473,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20422305,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424197,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982459,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 20982461,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21045106,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20422305,
+          20136531,
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1481587224
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982473
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982473
+          ],
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              20982474
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20982474
+          ]
+        }
+      ],
+      "anchor_team_id": 20982473,
+      "full_name": "Pick-Your-AI/pick-your-ai-data-quality",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 20136531,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20182720,
+          "permission": "triage",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20191279,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20198473,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424197,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982473,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 20982474,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21045100,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20136531,
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1481588537
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21019811
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21019811
+          ],
+          "member_selector": "team_managers",
+          "interim_fallback": {
+            "team_ids": [
+              21019812
+            ],
+            "decision_refs": [
+              "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#interim-fallbacks"
+            ]
+          }
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21019812
+          ]
+        }
+      ],
+      "anchor_team_id": 21019811,
+      "full_name": "Pick-Your-AI/universal-asset-discovery",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 21019811,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21019812,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 21045118,
+          "permission": "maintain",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20136531,
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1484294195
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20182720
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            20182720
+          ],
+          "member_selector": "team_managers"
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/issues/16"
+          ],
+          "state": "proposed",
+          "team_ids": [
+            20424197
+          ]
+        }
+      ],
+      "anchor_team_id": 20182720,
+      "full_name": "Pick-Your-AI/Knowledge-Base",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 20182720,
+          "permission": "push",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        },
+        {
+          "team_id": 20191279,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20284775,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20398066,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20421514,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20421770,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20421771,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20421773,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20421774,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20422096,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20423968,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20423992,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424010,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20424197,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982419,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982450,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982461,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20982474,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 20999779,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 21006925,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 21019812,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 21025695,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        },
+        {
+          "team_id": 21025696,
+          "permission": "push",
+          "basis": "observed_baseline",
+          "decision_refs": []
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1439241566
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21025696
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21025696
+          ],
+          "member_selector": "team_managers"
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21025696
+          ]
+        }
+      ],
+      "anchor_team_id": 21025696,
+      "full_name": "Pick-Your-AI/pick-your-ai-volunteers",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 21025696,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1439294441
+    },
+    {
+      "management_state": "unresolved",
+      "management_decision_refs": [],
+      "roles": [
+        {
+          "level": "repository_team",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006925
+          ]
+        },
+        {
+          "level": "repository_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#routing-role-decision"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006925
+          ],
+          "member_selector": "team_managers"
+        },
+        {
+          "level": "repository_lead_maintainer",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ],
+          "state": "accepted",
+          "team_ids": [
+            21006925
+          ]
+        }
+      ],
+      "anchor_team_id": 21006925,
+      "full_name": "Pick-Your-AI/pick-your-ai-brand-kit",
+      "exceptions": [],
+      "public": true,
+      "managed_by_team_ids": [],
+      "expected_grants": [
+        {
+          "team_id": 21006925,
+          "permission": "maintain",
+          "basis": "accepted_baseline",
+          "decision_refs": [
+            "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+          ]
+        }
+      ],
+      "path_overrides": [],
+      "parent_chain": {
+        "expected_team_ids": [
+          20182720
+        ],
+        "mode": "live_ancestors",
+        "decision_refs": [
+          "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        ]
+      },
+      "id": 1489264279
     }
   ],
   "organization": {

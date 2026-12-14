@@ -309,6 +309,95 @@ class ResolverTests(unittest.TestCase):
         with self.assertRaises(router.RoutingError):
             self.resolve(path="../outside")
 
+    def fallback_config(self):
+        config = policy()
+        config["repositories"][0]["roles"][1]["member_selector"] = "team_managers"
+        config["repositories"][0]["roles"][1]["interim_fallback"] = {"team_ids": [40], "decision_refs": [REF]}
+        return config
+
+    def test_interim_fallback_validation(self):
+        router.validate_policy(self.fallback_config())
+        for change in (
+            lambda r: r.update(state="proposed", decision_refs=[]),
+            lambda r: r["interim_fallback"].update(team_ids=[20]),
+            lambda r: r["interim_fallback"].update(team_ids=[]),
+            lambda r: r["interim_fallback"].update(decision_refs=[]),
+            lambda r: r["interim_fallback"].update(member_selector="direct_members"),
+            lambda r: r["interim_fallback"].update(extra=True),
+        ):
+            config = self.fallback_config()
+            change(config["repositories"][0]["roles"][1])
+            with self.assertRaises(router.RoutingError):
+                router.validate_policy(config)
+        self.assertIn(40, router.relevant_team_ids(self.fallback_config()))
+
+    def test_interim_fallback_keeps_vacancy_visible_and_dedupes_later_stages(self):
+        config = self.fallback_config()
+        config["repositories"][0]["roles"][2]["team_ids"] = [40]
+        data = snapshot(config)
+        result = self.resolve(config, data)
+        stage = result["levels"][1]
+        self.assertEqual((stage["disposition"], stage["primary_disposition"]), ("interim_fallback", "vacant"))
+        self.assertEqual([p["id"] for p in stage["recipients"]], [7])
+        self.assertEqual(stage["recipients"][0]["operational_assignment"], "interim_fallback_not_inferred")
+        self.assertEqual(result["levels"][2]["disposition"], "already_included")
+        # A fallback whose people were reached earlier is reported as already included.
+        next(t for t in data["teams"] if t["id"] == 10)["direct_members"].append(person(7))
+        seal(data, config)
+        stage = self.resolve(config, data)["levels"][1]
+        self.assertEqual((stage["disposition"], stage["primary_disposition"], stage["recipients"]), ("already_included", "vacant", []))
+        next(t for t in data["teams"] if t["id"] == 10)["direct_members"].pop()
+        seal(data, config)
+        # A populated primary stage never consults the fallback.
+        team = next(t for t in data["teams"] if t["id"] == 20)
+        team["direct_members"][1]["role"] = "MAINTAINER"
+        team["managers"] = [copy.deepcopy(team["direct_members"][1])]
+        seal(data, config)
+        stage = self.resolve(config, data)["levels"][1]
+        self.assertEqual(stage["disposition"], "resolved")
+        self.assertNotIn("interim_fallback", stage)
+        # Stale data names nobody, through either route.
+        team["direct_members"][1]["role"] = "MEMBER"
+        team["managers"] = []
+        seal(data, config)
+        stale = router.resolve(config, data, "ExampleOrg/example", max_age_seconds=1, at=AT)["levels"][1]
+        self.assertEqual(stale["recipients"], [])
+        # An empty fallback reports its own vacancy rather than inventing a recipient.
+        next(t for t in data["teams"] if t["id"] == 40)["direct_members"] = []
+        seal(data, config)
+        stage = self.resolve(config, data)["levels"][1]
+        self.assertEqual((stage["disposition"], stage["interim_fallback"]["disposition"]), ("vacant", "vacant"))
+
+    def test_interim_fallback_team_missing_is_drift(self):
+        config = self.fallback_config()
+        data = snapshot(config)
+        next(t for t in data["teams"] if t["id"] == 40)["status"] = "not_listed_or_inaccessible"
+        seal(data, config)
+        codes = [(f["code"], f.get("interim_fallback")) for f in router.drift(config, data)]
+        self.assertIn(("team_not_listed_or_inaccessible", True), codes)
+
+    def test_directory_lists_interim_fallback_teams_without_people(self):
+        config = self.fallback_config()
+        result = router.directory(config, snapshot(config), 3600, at=AT)
+        stage = result["repositories"][0]["levels"][1]
+        self.assertEqual(stage["primary_disposition"], "vacant")
+        self.assertEqual(stage["interim_fallback_teams"], [{"name": "Team 40", "url": "https://github.com/orgs/ExampleOrg/teams/team-40"}])
+        text = router.markdown_directory(result)
+        self.assertIn("interim_fallback (primary: vacant)", text)
+        self.assertNotIn("person-7", router.dump(result) + text)
+
+    def test_resolve_by_stable_id_and_after_rename(self):
+        config = policy()
+        data = snapshot(config)
+        self.assertEqual(router.resolve(config, data, "101", max_age_seconds=3600, at=AT)["repository_id"], 101)
+        data["repositories"][0]["full_name"] = "ExampleOrg/renamed"
+        seal(data, config)
+        result = router.resolve(config, data, "ExampleOrg/renamed", max_age_seconds=3600, at=AT)
+        self.assertEqual(result["repository_id"], 101)
+        self.assertIn("repository_renamed", [f["code"] for f in result["configuration_drift"]])
+        with self.assertRaisesRegex(router.RoutingError, "no governed mapping"):
+            router.resolve(config, data, "999", max_age_seconds=3600, at=AT)
+
     def test_unknown_repo_and_owner_drift(self):
         with self.assertRaisesRegex(router.RoutingError, "no governed mapping"):
             router.resolve(policy(), snapshot(), "ExampleOrg/unknown", max_age_seconds=3600, at=AT)

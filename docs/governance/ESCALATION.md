@@ -89,6 +89,12 @@ python governance/router.py directory --policy governance/escalation-policy.json
 python governance/router.py check --policy governance/escalation-policy.json --snapshot /private/path/routing-snapshot.json --status /private/path/routing-status.json --max-age-seconds 86400
 ```
 
+`--repo` also accepts the numeric repository ID, or the current name of a repository renamed since its record was written. The record is matched by stable ID, so a rename never orphans a route.
+
+If a stage reports `interim_fallback` or `already_included` with a `primary_disposition`, the stage itself is unfilled. Contact its [approved interim fallback](DECISIONS.md#interim-fallbacks), record the vacancy, and don't treat the fallback's people as having accepted the role. Unfilled teams are filled through the Discord team request and lead vote, never by direct invitation.
+
+Private repositories are routed from an access-controlled private policy in the same format, kept in the organization's private workspace. Pass it as `--policy` with a separate private snapshot. Never copy its records into this public policy or directory.
+
 Use `--path` for a repository-relative path when resolving. An accepted path override can narrow maintainer/lead routing; none is configured initially. A CODEOWNERS entry does not itself authorize an escalation mapping.
 
 ## What the three kinds of authority mean
