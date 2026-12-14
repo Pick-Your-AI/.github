@@ -661,9 +661,9 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
             ledger.data['deliveries'][delivery[0]]['state'] = 'reconciled'
         ledger.data['last_full_scan'] = report['observed_at']
         writes.append((ledger.path, router.dump(ledger.data), True))
+        writes.append((status_path, router.dump({'status': 'complete', 'last_success_at': report['observed_at'],
+                                                'summary': report['summary']}), True))
         _commit(writes)
-        router.atomic_write(status_path, router.dump({'status': 'complete', 'last_success_at': report['observed_at'],
-                                                      'summary': report['summary']}), private=True)
         counts = {}
         for results in actions.values():
             for result in results.values():
