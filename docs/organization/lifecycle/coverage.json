@@ -1,6 +1,6 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T21:33:49Z",
+  "observed_at": "2026-12-14T23:00:12Z",
   "register_revision": "14529803d5bb30ba4fcbedd7a053697644bdafa33478a6e66be722044ef4c6d4",
   "repositories": [
     {
@@ -170,10 +170,12 @@
       }
     },
     {
-      "drift": [],
+      "drift": [
+        "renamed"
+      ],
       "escalation": "policy",
       "id": 1437739257,
-      "name": "pick-your-ai-market",
+      "name": "pick-your-ai-market-research",
       "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
@@ -215,10 +217,13 @@
       }
     },
     {
-      "drift": [],
+      "drift": [
+        "brand_release_missing",
+        "renamed"
+      ],
       "escalation": "policy",
       "id": 1439241566,
-      "name": "Knowledge-Base",
+      "name": "pick-your-ai-knowledge-base",
       "pending_decisions": 0,
       "public_directory": "approved",
       "status": "accepted",
@@ -295,10 +300,12 @@
       }
     },
     {
-      "drift": [],
+      "drift": [
+        "renamed"
+      ],
       "escalation": "pending",
       "id": 1481715418,
-      "name": "ai-usage-ledger-skill",
+      "name": "pick-your-ai-skills-usage-ledger",
       "pending_decisions": 2,
       "public_directory": "excluded",
       "status": "pending",
@@ -321,10 +328,13 @@
       }
     },
     {
-      "drift": [],
+      "drift": [
+        "brand_release_missing",
+        "renamed"
+      ],
       "escalation": "policy",
       "id": 1484294195,
-      "name": "universal-asset-discovery",
+      "name": "pick-your-ai-asset-discovery",
       "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
@@ -336,9 +346,7 @@
       }
     },
     {
-      "drift": [
-        "handback_owner_missing"
-      ],
+      "drift": [],
       "escalation": "policy",
       "id": 1489264279,
       "name": "pick-your-ai-brand-kit",
@@ -356,11 +364,11 @@
   "schema_version": 1,
   "summary": {
     "classified": 34,
-    "live_total": 34,
+    "live_total": 35,
     "oldest_pending_decision_days": 0,
     "pending": 21,
-    "unclassified": 0,
-    "with_errors": 1,
-    "withheld": 10
+    "unclassified": 1,
+    "with_errors": 11,
+    "withheld": 11
   }
 }
