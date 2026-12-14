@@ -1,7 +1,7 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T20:55:44Z",
-  "register_revision": "ac1e1179dbb8ba75d55eed85b271954f416973ba55ffcb909059d7d2615f0897",
+  "observed_at": "2026-12-14T21:12:59Z",
+  "register_revision": "14529803d5bb30ba4fcbedd7a053697644bdafa33478a6e66be722044ef4c6d4",
   "repositories": [
     {
       "drift": [],
@@ -24,11 +24,11 @@
       "escalation": "policy",
       "id": 1422014674,
       "name": ".github",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
@@ -39,9 +39,9 @@
       "escalation": "policy",
       "id": 1422238606,
       "name": "pick-your-ai-website",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
         "mode": "project",
         "projects": [
@@ -220,25 +220,25 @@
       "drift": [
         "brand_release_missing"
       ],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1439241566,
       "name": "Knowledge-Base",
-      "pending_decisions": 3,
-      "public_directory": "pending",
-      "status": "pending",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1439294441,
       "name": "pick-your-ai-volunteers",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
         "mode": "project",
         "projects": [
@@ -248,10 +248,10 @@
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1481584837,
       "name": "pick-your-ai-voice-builder",
-      "pending_decisions": 2,
+      "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
       "tracking": {
@@ -261,10 +261,10 @@
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1481586300,
       "name": "pick-your-ai-schema",
-      "pending_decisions": 2,
+      "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
       "tracking": {
@@ -274,10 +274,10 @@
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1481587224,
       "name": "pick-your-ai-hardware",
-      "pending_decisions": 2,
+      "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
       "tracking": {
@@ -287,10 +287,10 @@
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1481588537,
       "name": "pick-your-ai-data-quality",
-      "pending_decisions": 2,
+      "pending_decisions": 1,
       "public_directory": "approved",
       "status": "pending",
       "tracking": {
@@ -303,11 +303,11 @@
       "escalation": "pending",
       "id": 1481715418,
       "name": "ai-usage-ledger-skill",
-      "pending_decisions": 3,
-      "public_directory": "pending",
+      "pending_decisions": 2,
+      "public_directory": "excluded",
       "status": "pending",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
@@ -326,11 +326,11 @@
     },
     {
       "drift": [],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1484294195,
       "name": "universal-asset-discovery",
-      "pending_decisions": 2,
-      "public_directory": "pending",
+      "pending_decisions": 1,
+      "public_directory": "approved",
       "status": "pending",
       "tracking": {
         "mode": "project",
@@ -343,11 +343,11 @@
       "drift": [
         "handback_owner_missing"
       ],
-      "escalation": "pending",
+      "escalation": "policy",
       "id": 1489264279,
       "name": "pick-your-ai-brand-kit",
-      "pending_decisions": 2,
-      "public_directory": "pending",
+      "pending_decisions": 1,
+      "public_directory": "approved",
       "status": "pending",
       "tracking": {
         "mode": "project",
@@ -362,7 +362,7 @@
     "classified": 34,
     "live_total": 34,
     "oldest_pending_decision_days": 0,
-    "pending": 25,
+    "pending": 21,
     "unclassified": 0,
     "with_errors": 5,
     "withheld": 10

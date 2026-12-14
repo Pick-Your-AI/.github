@@ -465,8 +465,8 @@
       "visibility": "public",
       "purpose": "Collect proposed documentation structures and shared reference notes for the Pick Your AI project.",
       "upstream": null,
-      "status": "pending",
-      "escalation": "pending",
+      "status": "accepted",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "issue_only",
@@ -480,15 +480,10 @@
         "state": "handback",
         "path": "vocab/Knowledge-Base.yaml"
       },
-      "pending": [
-        {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/75"
+        "https://github.com/Pick-Your-AI/.github/issues/75",
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
       ],
       "reviewed_at": "2026-12-14"
     },
@@ -499,8 +494,8 @@
       "visibility": "public",
       "purpose": "Volunteer directory, public-safe intake, placement review and onboarding for Pick Your AI. Planned nonprofit; legal status unverified.",
       "upstream": null,
-      "status": "pending",
-      "escalation": "pending",
+      "status": "accepted",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "project",
@@ -516,15 +511,10 @@
         "state": "handback",
         "path": "vocab/pick-your-ai-volunteers.yaml"
       },
-      "pending": [
-        {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/pick-your-ai-volunteers/issues/30"
+        "https://github.com/Pick-Your-AI/pick-your-ai-volunteers/issues/30",
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
       ],
       "reviewed_at": "2026-12-14"
     },
@@ -536,7 +526,7 @@
       "purpose": "Voice builder for Pick Your AI: a local, voice-driven AI build picker that compares apps, APIs, hosted models, rented GPUs and local hardware.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "pending",
@@ -552,17 +542,14 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
           "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -573,7 +560,7 @@
       "purpose": "Database schema for the Pick Your AI catalog: Postgres design, migrations and ID decisions, built on the shared contract in pick-your-ai-research.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "pending",
@@ -589,17 +576,14 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
           "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -610,7 +594,7 @@
       "purpose": "Hardware catalog for Pick Your AI: GPUs, accelerators, PC parts and complete systems, with specs, prices and measurements, built on the shared contract in pick-your-ai-research.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "pending",
@@ -626,17 +610,14 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
           "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -647,7 +628,7 @@
       "purpose": "Data quality for the Pick Your AI catalog: record verification, machine-readable compatibility rules, coverage of every component type, and measurements linked to catalog items.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "pending",
@@ -663,17 +644,14 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
           "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -758,7 +736,7 @@
       "purpose": "Cross-platform hardware, software, and compute asset discovery using BOINC, Folding@home, Fleet, osquery and native collectors.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "project",
@@ -776,18 +754,14 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Confirm contributor access to private Project #17 and its team link.",
           "recipient": "Organization owners (.github#17)",
           "opened": "2026-12-14"
         }
       ],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/75"
+        "https://github.com/Pick-Your-AI/.github/issues/75",
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
       ],
       "reviewed_at": "2026-12-14"
     },
@@ -799,7 +773,7 @@
       "purpose": "Pick Your AI brand kit: logo, colours, type, voice, and the shared design tokens and CI checks every repo uses.",
       "upstream": null,
       "status": "pending",
-      "escalation": "pending",
+      "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
         "mode": "project",
@@ -817,11 +791,6 @@
       },
       "pending": [
         {
-          "decision": "Register the escalation route by repository and team ID, or record an exception.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Verify Project #18 access and the release updater credential (BRAND_KIT_APP_ID).",
           "recipient": "Organization owners (.github#17)",
           "opened": "2026-12-14"
@@ -829,7 +798,8 @@
       ],
       "decision_refs": [
         "https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/issues/18",
-        "https://github.com/Pick-Your-AI/.github/issues/75"
+        "https://github.com/Pick-Your-AI/.github/issues/75",
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
       ],
       "reviewed_at": "2026-12-14"
     }
