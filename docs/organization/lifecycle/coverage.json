@@ -1,7 +1,7 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T23:02:31Z",
-  "register_revision": "755569a024c0a18831cd034dae209f9f5c6dd5d9f90debe381781e14b32be791",
+  "observed_at": "2026-12-14T23:07:43Z",
+  "register_revision": "476ec52292dfa6822467a91c53c14a12c104382c364b4c7deaf673db11b806e9",
   "repositories": [
     {
       "drift": [],
@@ -262,11 +262,11 @@
       "escalation": "policy",
       "id": 1481586300,
       "name": "pick-your-ai-schema",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
@@ -373,7 +373,7 @@
     "classified": 35,
     "live_total": 35,
     "oldest_pending_decision_days": 0,
-    "pending": 22,
+    "pending": 21,
     "unclassified": 0,
     "with_errors": 2,
     "withheld": 10

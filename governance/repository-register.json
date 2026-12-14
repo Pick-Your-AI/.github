@@ -563,11 +563,11 @@
       "visibility": "public",
       "purpose": "Database schema for the Pick Your AI catalog: Postgres design, migrations and ID decisions, built on the shared contract in pick-your-ai-research.",
       "upstream": null,
-      "status": "pending",
+      "status": "accepted",
       "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -578,15 +578,10 @@
         "state": "handback",
         "path": "vocab/pick-your-ai-schema.yaml"
       },
-      "pending": [
-        {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Repository lead (.github#75)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+        "https://github.com/Pick-Your-AI/pick-your-ai-schema/issues/19"
       ],
       "reviewed_at": "2026-12-14"
     },
