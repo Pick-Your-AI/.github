@@ -116,6 +116,64 @@ class ActionsPolicyTests(unittest.TestCase):
         self.assertFalse(scope._ref_allowed('other/action@v1', self.selected(['pullfrog/*'])))
 
 
+class ReviewFollowUpTests(unittest.TestCase):
+    def test_runs_flag_even_after_workflow_removed(self):
+        r = repo(400, 'SYNTHETIC_GONE', 'private', workflows={}, runs=1)
+        self.assertEqual(codes(scope.evaluate(observation([r], enrolled=[]), {})),
+                         [('private_runs_without_exception', 'SYNTHETIC_GONE')])
+
+    def test_allowlist_semantics(self):
+        sel = lambda p, sha=False: {'enabled': True, 'allowed_actions': 'selected', 'sha_pinning_required': sha,
+                                    'github_owned_allowed': False, 'patterns_allowed': p}
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@v0', sel(['pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog@v0', sel(['pullfrog/*', '!pullfrog/pullfrog@*'])))
+        self.assertFalse(scope._ref_allowed('a/b/c@v1', sel(['a/*@v1'])))
+        self.assertTrue(scope._ref_allowed('a/b/c@v1', sel(['a/**@v1'])))
+        self.assertTrue(scope._ref_allowed('o/r/.github/workflows/x.yml@v1', sel(['o/r/.github/workflows/x.yml@v1'], sha=True)))
+
+    def test_api_error_never_prints_private_endpoint(self):
+        class API:
+            def get(self, endpoint):
+                raise router.APIError('repos/Org/SYNTHETIC_PRIVATE/actions/permissions', 'access_denied', 403)
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp, 'e.json')
+            exc.write_text(json.dumps({'schema_version': 1, 'private_exceptions': []}))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(scope.main(['check', '--exceptions', str(exc)], api=API()), 2)
+            self.assertNotIn('SYNTHETIC', err.getvalue())
+            self.assertIn('access_denied (HTTP 403)', err.getvalue())
+
+    def test_report_cannot_overwrite_inputs_and_is_private(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp, 'e.json')
+            original = json.dumps({'schema_version': 1, 'private_exceptions': []})
+            exc.write_text(original)
+            self.assertEqual(scope.main(['check', '--exceptions', str(exc), '--private-report', str(exc)], api=object()), 2)
+            self.assertEqual(exc.read_text(), original)
+
+    def test_report_refused_in_missing_directory_inside_worktree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp, 'e.json')
+            exc.write_text(json.dumps({'schema_version': 1, 'private_exceptions': []}))
+            inside = Path(__file__).resolve().parents[1] / 'no-such-dir' / 'r.json'
+            cwd = os.getcwd()
+            try:
+                os.chdir(tmp)
+                self.assertEqual(scope.main(['check', '--exceptions', str(exc), '--private-report', str(inside)], api=object()), 2)
+            finally:
+                os.chdir(cwd)
+            self.assertFalse(inside.parent.exists())
+
+    def test_impossible_runs_since_date_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp, 'e.json')
+            exc.write_text(json.dumps({'schema_version': 1, 'private_exceptions': []}))
+            for bad in ('2026-02-30', '2026-13-45T00:00:00Z'):
+                self.assertEqual(scope.main(['check', '--exceptions', str(exc), '--runs-since', bad], api=object()), 2)
+
+
 class OutputTests(unittest.TestCase):
     def test_summary_never_names_private_repositories(self):
         repos = [repo(1, 'site'), repo(200, 'SYNTHETIC_PRIVATE_OK', 'private', workflows={}),
@@ -165,18 +223,18 @@ class CollectTests(unittest.TestCase):
                 if endpoint.startswith('orgs/Org/installations'):
                     return {'total_count': 0, 'installations': []}
                 if endpoint.endswith('workflows?per_page=100'):
-                    return {'workflows': [{'path': WF, 'state': 'active'}]}
+                    return {'workflows': [{'id': 11, 'path': WF, 'state': 'active'}]}
                 if '/contents/' in endpoint:
                     return {'content': 'dXNlczogcHVsbGZyb2cvcHVsbGZyb2dAdjAK'}
                 if endpoint.endswith('actions/permissions'):
                     return ALLOW_ALL
-                return {'workflow_runs': []}
+                return {'total_count': 0}
 
             def pages(self, endpoint):
                 return [{'id': 1, 'name': 'site', 'full_name': 'Org/site', 'visibility': 'public', 'archived': False}]
 
         scope.collect(API(), 'Org', '2026-12-14T20:37:05Z')
-        self.assertIn('repos/Org/site/actions/runs?per_page=100&created=%3E%3D2026-12-14T20%3A37%3A05Z', seen)
+        self.assertIn('repos/Org/site/actions/workflows/11/runs?per_page=1&created=%3E%3D2026-12-14T20%3A37%3A05Z', seen)
         with tempfile.TemporaryDirectory() as tmp:
             exc = Path(tmp, 'e.json')
             exc.write_text(json.dumps({'schema_version': 1, 'private_exceptions': []}))
@@ -191,11 +249,12 @@ class CollectTests(unittest.TestCase):
                         {'id': 1, 'app_slug': 'pullfrog', 'repository_selection': 'selected', 'suspended_at': None}]},
                     'user/installations/1/repositories?per_page=100&page=1': {'repositories': [{'name': 'site'}]},
                     'repos/Org/site/actions/workflows?per_page=100': {'workflows': [
-                        {'path': WF, 'state': 'active'}, {'path': '.github/workflows/pullfrog-gone.yml', 'state': 'active'},
-                        {'path': '.github/workflows/ci.yml', 'state': 'active'}]},
+                        {'id': 11, 'path': WF, 'state': 'active'}, {'id': 12, 'path': '.github/workflows/pullfrog-gone.yml', 'state': 'active'},
+                        {'id': 13, 'path': '.github/workflows/ci.yml', 'state': 'active'}]},
                     'repos/Org/site/contents/' + WF: {'content': 'dXNlczogcHVsbGZyb2cvcHVsbGZyb2dAdjAK'},
                     'repos/Org/site/actions/permissions': ALLOW_ALL,
-                    'repos/Org/site/actions/runs?per_page=100&created=%3E%3D2026-12-07': {'workflow_runs': [{'path': WF}]},
+                    'repos/Org/site/actions/workflows/11/runs?per_page=1&created=%3E%3D2026-12-07': {'total_count': 1},
+                    'repos/Org/site/actions/workflows/12/runs?per_page=1&created=%3E%3D2026-12-07': {'total_count': 0},
                 }
                 if endpoint not in table:
                     raise router.APIError(endpoint, 'not_found_or_inaccessible', 404)

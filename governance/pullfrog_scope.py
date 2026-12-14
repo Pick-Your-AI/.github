@@ -7,8 +7,10 @@ exception, which is kept privately and passed in with --exceptions. A new
 private repository is never enrolled by default.
 
 Transport is the shared ``router.GitHub`` wrapper (gh owns authentication; GET
-only), so a collector snapshot's repository records can be fed to
-``evaluate`` unchanged. Public output never names a private repository; names
+only). ``evaluate`` takes the observation written by ``check
+--private-report``; its repository records use the collector's ``id``,
+``name``, ``visibility`` and ``archived`` fields, plus the Pullfrog fields
+``collect`` adds. Public output never names a private repository; names
 go only to --private-report, which must be outside the Git worktree.
 
 Exit status: 0 = matches, 1 = drift, 2 = cannot collect or invalid input,
@@ -22,7 +24,6 @@ import argparse
 import base64
 import datetime as dt
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -104,8 +105,10 @@ def collect(api, org_login, run_since=None, enrolled_readout=None):
                   'visibility': row['visibility'], 'archived': row['archived']}
         if not row['archived']:
             workflows = api.get(f'repos/{row["full_name"]}/actions/workflows?per_page=100')
-            paths = sorted(w['path'] for w in workflows.get('workflows', [])
-                           if WORKFLOW.match(w.get('path', '')) and w.get('state') == 'active')
+            if workflows.get('total_count', 0) > 100:
+                raise router.APIError('workflows', 'pagination_limit')
+            pullfrog = [w for w in workflows.get('workflows', []) if WORKFLOW.match(w.get('path', ''))]
+            paths = sorted(w['path'] for w in pullfrog if w.get('state') == 'active')
             record['workflows'] = {}
             for path in paths:
                 try:
@@ -114,7 +117,6 @@ def collect(api, org_login, run_since=None, enrolled_readout=None):
                     # Registered earlier but no longer on the default branch.
                     if error.category != 'not_found_or_inaccessible':
                         raise
-            paths = sorted(record['workflows'])
             permissions = api.get(f'repos/{row["full_name"]}/actions/permissions')
             record['actions'] = {'enabled': permissions.get('enabled'),
                                  'allowed_actions': permissions.get('allowed_actions'),
@@ -124,10 +126,13 @@ def collect(api, org_login, run_since=None, enrolled_readout=None):
                 record['actions']['github_owned_allowed'] = bool(selected.get('github_owned_allowed'))
                 record['actions']['patterns_allowed'] = sorted(selected.get('patterns_allowed', []))
             record['pullfrog_runs_since'] = None
-            if run_since and paths:
+            if run_since:
+                # Every Pullfrog workflow GitHub has registered, whether or not it
+                # is still active or on the default branch; total_count is exact.
                 since = run_since.replace(':', '%3A')
-                runs = api.get(f'repos/{row["full_name"]}/actions/runs?per_page=100&created=%3E%3D{since}')
-                record['pullfrog_runs_since'] = sum(1 for r in runs.get('workflow_runs', []) if WORKFLOW.match(r.get('path', '')))
+                record['pullfrog_runs_since'] = sum(
+                    api.get(f'repos/{row["full_name"]}/actions/workflows/{w["id"]}/runs?per_page=1&created=%3E%3D{since}').get('total_count', 0)
+                    for w in pullfrog)
         repositories.append(record)
     return {'schema_version': 1, 'observed_at': router.now(), 'organization': org['login'],
             'installation': None if installation is None else {
@@ -143,7 +148,8 @@ def _ref_allowed(ref, actions):
         return True
     owner = ref.split('/', 1)[0].lower()
     version = ref.rsplit('@', 1)[1] if '@' in ref else ''
-    if actions.get('sha_pinning_required') and not FULL_SHA.match(version):
+    reusable = '/.github/workflows/' in ref
+    if actions.get('sha_pinning_required') and not reusable and not FULL_SHA.match(version):
         return False
     allowed = actions.get('allowed_actions')
     if allowed == 'all':
@@ -152,11 +158,18 @@ def _ref_allowed(ref, actions):
         return False
     if owner in ('actions', 'github') and actions.get('github_owned_allowed'):
         return True
-    for pattern in actions.get('patterns_allowed', []):
-        regex = '^' + re.escape(pattern).replace(r'\*', '.*') + '$'
-        if re.match(regex, ref, re.IGNORECASE):
-            return True
-    return False
+    patterns = actions.get('patterns_allowed', [])
+    if any(_pattern_matches(p[1:], ref) for p in patterns if p.startswith('!')):
+        return False
+    return any(_pattern_matches(p, ref) for p in patterns if not p.startswith('!'))
+
+
+def _pattern_matches(pattern, ref):
+    """GitHub allowlist entry: without ``@`` it covers every ref; ``*`` stays within a path segment, ``**`` does not."""
+    if '@' not in pattern:
+        pattern += '@*'
+    regex = re.escape(pattern).replace(r'\*\*', '\0').replace(r'\*', '[^/]*').replace('\0', '.*')
+    return re.fullmatch(regex, ref, re.IGNORECASE) is not None
 
 
 def evaluate(observation, exceptions):
@@ -207,10 +220,11 @@ def evaluate(observation, exceptions):
                     if any(not _ref_allowed(ref, repo['actions']) for ref in refs):
                         add(FAIL, 'workflow_action_not_allowed', repo)
                         break
-        elif workflows:
-            # Dormant without App access, but a fresh setup commit is how
-            # Pullfrog's console marks newly reachable repositories.
-            add(WARN, 'private_workflow_without_exception', repo)
+        else:
+            if workflows:
+                # Dormant without App access, but a fresh setup commit is how
+                # Pullfrog's console marks newly reachable repositories.
+                add(WARN, 'private_workflow_without_exception', repo)
             if repo.get('pullfrog_runs_since'):
                 add(FAIL, 'private_runs_without_exception', repo)
     order = {FAIL: 0, WARN: 1}
@@ -252,13 +266,20 @@ def exit_status(observation, findings):
 
 
 def _outside_worktree(path):
+    """False if the target lies in this checkout or in any Git worktree above it."""
     target = Path(path).resolve()
+    own = Path(__file__).resolve().parents[1]
+    if target == own or own in target.parents:
+        return False
+    anchor = target.parent
+    while not anchor.exists():
+        anchor = anchor.parent
     try:
         top = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True,
-                             cwd=target.parent if target.parent.exists() else Path.cwd(), check=False).stdout.strip()
+                             cwd=anchor, check=False).stdout.strip()
     except OSError:
         top = ''
-    return not top or not str(target).startswith(str(Path(top).resolve()) + os.sep)
+    return not top or Path(top).resolve() not in [target, *target.parents]
 
 
 def main(argv=None, api=None):
@@ -282,23 +303,33 @@ def main(argv=None, api=None):
         else:
             if args.private_report and not _outside_worktree(args.private_report):
                 raise router.RoutingError('--private-report must be outside the Git worktree')
+            if args.private_report:
+                router.distinct_paths([args.private_report, args.exceptions] + ([args.enrolled_readout] if args.enrolled_readout else []))
             since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.run_days)).date().isoformat()
             if args.runs_since:
-                if not re.fullmatch(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?', args.runs_since):
-                    raise router.RoutingError('--runs-since must be YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ')
+                try:
+                    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?', args.runs_since):
+                        raise ValueError
+                    dt.datetime.strptime(args.runs_since, '%Y-%m-%dT%H:%M:%SZ' if 'T' in args.runs_since else '%Y-%m-%d')
+                except ValueError:
+                    raise router.RoutingError('--runs-since must be a real YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ') from None
                 since = args.runs_since
             readout = read_enrolled_readout(args.enrolled_readout) if args.enrolled_readout else None
             observation = collect(api or router.GitHub(), args.organization, since, readout)
+    except router.APIError as error:
+        # The endpoint can name a private repository; print only the category.
+        print(f'Cannot check Pullfrog scope: {error.category}' + (f' (HTTP {error.status})' if error.status else ''), file=sys.stderr)
+        return 2
     except router.RoutingError as error:
         print(f'Cannot check Pullfrog scope: {error}', file=sys.stderr)
+        return 2
+    except (KeyError, TypeError, ValueError):
+        print('Cannot check Pullfrog scope: unexpected API response shape', file=sys.stderr)
         return 2
     findings = evaluate(observation, exceptions)
     print(summary(observation, exceptions, findings))
     if getattr(args, 'private_report', None):
-        path = Path(args.private_report)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({'observation': observation, 'findings': findings}, indent=2) + '\n', encoding='utf-8')
-        path.chmod(0o600)
+        router.atomic_write(args.private_report, json.dumps({'observation': observation, 'findings': findings}, indent=2) + '\n', private=True)
     return exit_status(observation, findings)
 
 
