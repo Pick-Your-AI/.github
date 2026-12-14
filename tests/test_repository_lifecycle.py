@@ -250,6 +250,14 @@ class LifecycleTests(unittest.TestCase):
         report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, inventories)
         self.assertNotIn('brand_release_missing', {f['code'] for f in report['repositories'][1]['findings']})
 
+    def test_release_list_with_a_former_name_is_flagged(self):
+        self.api.repos[0]['name'] = 'alpha-renamed'
+        self.public['repositories'][0].update({'name': 'alpha-renamed', 'aliases': ['alpha']})
+        report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, INVENTORIES)
+        codes = {f['code'] for f in report['repositories'][0]['findings']}
+        self.assertIn('brand_release_stale_name', codes)
+        self.assertNotIn('renamed', codes)
+
     def test_register_rules(self):
         public, private = registers()
         with self.assertRaises(lc.LifecycleError):

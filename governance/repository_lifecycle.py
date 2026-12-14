@@ -323,6 +323,10 @@ def reconcile(observation, public_register, private_register, policy, mapping, i
                 findings.append(_finding('brand_release_missing', 'error', 'Vendors kit files but is not on the brand kit release list.', owner))
             elif record['brand']['release'] in ('not_vendor', 'source') and listed:
                 findings.append(_finding('brand_release_unrecorded', 'warning', 'On the release list but not recorded as an adopter.', owner))
+            stale = [a for a in record['aliases'] if a in adopters['names']]
+            if stale and repo['name'] not in adopters['names'] and rid not in adopters['ids']:
+                findings.append(_finding('brand_release_stale_name', 'error',
+                                         'The release list uses a former name; the release job resolves names, so update it to the current name.', owner))
             if live_public is False and repo['name'] in adopters['names'] and rid not in adopters['ids']:
                 findings.append(_finding('brand_release_private_name', 'warning',
                                          'Release list names a private repository; list it by ID unless its name is approved for public use.', owner))

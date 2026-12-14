@@ -355,8 +355,10 @@
     },
     {
       "id": 1437739257,
-      "name": "pick-your-ai-market",
-      "aliases": [],
+      "name": "pick-your-ai-market-research",
+      "aliases": [
+        "pick-your-ai-market"
+      ],
       "visibility": "public",
       "purpose": "Competitive intelligence, market validation, customer research, and product differentiation for Pick Your AI, the PCPartPicker for AI.",
       "upstream": null,
@@ -460,8 +462,10 @@
     },
     {
       "id": 1439241566,
-      "name": "Knowledge-Base",
-      "aliases": [],
+      "name": "pick-your-ai-knowledge-base",
+      "aliases": [
+        "Knowledge-Base"
+      ],
       "visibility": "public",
       "purpose": "Collect proposed documentation structures and shared reference notes for the Pick Your AI project.",
       "upstream": null,
@@ -656,11 +660,13 @@
     },
     {
       "id": 1481715418,
-      "name": "ai-usage-ledger-skill",
-      "aliases": [],
+      "name": "pick-your-ai-skills-usage-ledger",
+      "aliases": [
+        "ai-usage-ledger-skill"
+      ],
       "visibility": "public",
       "purpose": "Compile, de-duplicate, price and attribute local AI coding-agent usage into a ledger with a branded dashboard (CompleteTech LLC skill).",
-      "upstream": null,
+      "upstream": "CompleteTech-Skills/ai-usage-ledger-skill",
       "status": "pending",
       "escalation": "pending",
       "public_directory": "excluded",
@@ -730,8 +736,10 @@
     },
     {
       "id": 1484294195,
-      "name": "universal-asset-discovery",
-      "aliases": [],
+      "name": "pick-your-ai-asset-discovery",
+      "aliases": [
+        "universal-asset-discovery"
+      ],
       "visibility": "public",
       "purpose": "Cross-platform hardware, software, and compute asset discovery using BOINC, Folding@home, Fleet, osquery and native collectors.",
       "upstream": null,
@@ -801,6 +809,63 @@
         "https://github.com/Pick-Your-AI/.github/issues/75",
         "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
       ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1496942318,
+      "name": "pick-your-ai-skills-github-showcase",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Generate CompleteTech LLC GitHub banners, cards, icons and READMEs, with repository checks and metadata plans.",
+      "upstream": "CompleteTech-Skills/github-showcase-skill",
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "pending",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "pending",
+        "path": null
+      },
+      "pending": [
+        {
+          "decision": "Record upstream maintenance (CompleteTech-Skills) and local review, brand and contribution exceptions, as for the usage-ledger fork.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Decide public directory inclusion.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Add a brand-check caller or record an exemption.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Decide whether this repository hands back vocabulary.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
       "reviewed_at": "2026-12-14"
     }
   ]
