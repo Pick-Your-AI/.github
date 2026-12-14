@@ -93,6 +93,7 @@ jobs:
           if [ -n "$INTAKE_NAME" ] && [ -n "$PYA_INTAKE_TOKEN" ]; then
             INTAKE_ARG="--intake-repository=Pick-Your-AI/$INTAKE_NAME"
           fi
+          cp docs/organization/lifecycle/coverage.json "$RUNNER_TEMP/lifecycle/coverage.json"
           python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG $INTAKE_ARG \
             --public-output "$RUNNER_TEMP/lifecycle/coverage.json" > "$RUNNER_TEMP/lifecycle/result.json"
           python - "$RUNNER_TEMP/lifecycle/result.json" <<'PY'
