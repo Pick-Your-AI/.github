@@ -154,6 +154,34 @@ class OutputTests(unittest.TestCase):
 
 
 class CollectTests(unittest.TestCase):
+    def test_runs_since_time_is_encoded_and_validated(self):
+        seen = []
+
+        class API:
+            def get(self, endpoint):
+                seen.append(endpoint)
+                if endpoint == 'orgs/Org':
+                    return {'login': 'Org', 'id': 9}
+                if endpoint.startswith('orgs/Org/installations'):
+                    return {'total_count': 0, 'installations': []}
+                if endpoint.endswith('workflows?per_page=100'):
+                    return {'workflows': [{'path': WF, 'state': 'active'}]}
+                if '/contents/' in endpoint:
+                    return {'content': 'dXNlczogcHVsbGZyb2cvcHVsbGZyb2dAdjAK'}
+                if endpoint.endswith('actions/permissions'):
+                    return ALLOW_ALL
+                return {'workflow_runs': []}
+
+            def pages(self, endpoint):
+                return [{'id': 1, 'name': 'site', 'full_name': 'Org/site', 'visibility': 'public', 'archived': False}]
+
+        scope.collect(API(), 'Org', '2026-12-14T20:37:05Z')
+        self.assertIn('repos/Org/site/actions/runs?per_page=100&created=%3E%3D2026-12-14T20%3A37%3A05Z', seen)
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp, 'e.json')
+            exc.write_text(json.dumps({'schema_version': 1, 'private_exceptions': []}))
+            self.assertEqual(scope.main(['check', '--exceptions', str(exc), '--runs-since', 'yesterday'], api=API()), 2)
+
     def test_collect_reads_selected_list_and_off_branch_workflow(self):
         class FakeAPI:
             def get(self, endpoint):

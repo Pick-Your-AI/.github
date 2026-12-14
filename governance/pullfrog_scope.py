@@ -125,7 +125,8 @@ def collect(api, org_login, run_since=None, enrolled_readout=None):
                 record['actions']['patterns_allowed'] = sorted(selected.get('patterns_allowed', []))
             record['pullfrog_runs_since'] = None
             if run_since and paths:
-                runs = api.get(f'repos/{row["full_name"]}/actions/runs?per_page=100&created=%3E%3D{run_since}')
+                since = run_since.replace(':', '%3A')
+                runs = api.get(f'repos/{row["full_name"]}/actions/runs?per_page=100&created=%3E%3D{since}')
                 record['pullfrog_runs_since'] = sum(1 for r in runs.get('workflow_runs', []) if WORKFLOW.match(r.get('path', '')))
         repositories.append(record)
     return {'schema_version': 1, 'observed_at': router.now(), 'organization': org['login'],
@@ -268,6 +269,7 @@ def main(argv=None, api=None):
     check.add_argument('--exceptions', required=True, help='Private owner exception record (JSON, outside Git)')
     check.add_argument('--enrolled-readout', help='JSON list of repository names read from the App settings page')
     check.add_argument('--run-days', type=int, default=7, help='Lookback for Pullfrog runs in unexcepted private repositories')
+    check.add_argument('--runs-since', help='Count runs from this UTC date or time (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ), e.g. a correction time; overrides --run-days')
     check.add_argument('--private-report', help='Write named findings here; must be outside the Git worktree')
     evaluate_cmd = sub.add_parser('evaluate', help='Compare a saved observation (offline)')
     evaluate_cmd.add_argument('--observation', required=True)
@@ -281,6 +283,10 @@ def main(argv=None, api=None):
             if args.private_report and not _outside_worktree(args.private_report):
                 raise router.RoutingError('--private-report must be outside the Git worktree')
             since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.run_days)).date().isoformat()
+            if args.runs_since:
+                if not re.fullmatch(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?', args.runs_since):
+                    raise router.RoutingError('--runs-since must be YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ')
+                since = args.runs_since
             readout = read_enrolled_readout(args.enrolled_readout) if args.enrolled_readout else None
             observation = collect(api or router.GitHub(), args.organization, since, readout)
     except router.RoutingError as error:
