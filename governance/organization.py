@@ -333,6 +333,11 @@ def public_model(model, policy, mapping, discord=None):
             if any(t['url'] not in allowed_urls for t in level['teams']):
                 level['disposition'] = 'unapproved_destination_withheld'
             level['teams'] = [t for t in level['teams'] if t['url'] in allowed_urls]
+            if 'interim_fallback_teams' in level:
+                # Fallback destinations cross the same publication boundary as stage teams.
+                if any(t['url'] not in allowed_urls for t in level['interim_fallback_teams']):
+                    level['interim_fallback_disposition'] = 'unapproved_destination_withheld'
+                level['interim_fallback_teams'] = [t for t in level['interim_fallback_teams'] if t['url'] in allowed_urls]
     routing['coordination_roles'] = [r for r in routing['coordination_roles'] if r['team_url'] in allowed_urls]
     mapped = {kind: {x for a in areas for x in a[kind]} for kind in allowed}
     extra = {}
