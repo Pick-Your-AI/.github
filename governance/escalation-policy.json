@@ -599,7 +599,7 @@
         }
       ],
       "anchor_team_id": 20184157,
-      "full_name": "Pick-Your-AI/pick-your-ai-market",
+      "full_name": "Pick-Your-AI/pick-your-ai-market-research",
       "exceptions": [],
       "public": true,
       "managed_by_team_ids": [],
@@ -1464,7 +1464,7 @@
         }
       ],
       "anchor_team_id": 21019811,
-      "full_name": "Pick-Your-AI/universal-asset-discovery",
+      "full_name": "Pick-Your-AI/pick-your-ai-asset-discovery",
       "exceptions": [],
       "public": true,
       "managed_by_team_ids": [],
@@ -1543,7 +1543,7 @@
         }
       ],
       "anchor_team_id": 20182720,
-      "full_name": "Pick-Your-AI/Knowledge-Base",
+      "full_name": "Pick-Your-AI/pick-your-ai-knowledge-base",
       "exceptions": [],
       "public": true,
       "managed_by_team_ids": [],
