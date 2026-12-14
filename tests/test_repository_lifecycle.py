@@ -1,0 +1,301 @@
+"""Synthetic repository lifecycle fixtures; no real repositories, people or decisions."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from governance import repository_lifecycle as lc
+from governance import router
+
+ORG = {'id': 900, 'login': 'Example'}
+REF = 'https://github.com/Example/.github/issues/1'
+POLICY = {'organization': ORG, 'repositories': [{'id': 1}]}
+MAPPING = {'approved_public': {'repositories': [1]}}
+INVENTORIES = {'brand_adopters': {'names': ['alpha'], 'ids': []},
+               'vocabulary': {'codeowners_paths': ['vocab/alpha.yaml'], 'tracker_rows': ['alpha']}}
+
+
+def record(rid, name, visibility='public', **changes):
+    value = {'id': rid, 'name': name, 'aliases': [], 'visibility': visibility, 'purpose': 'Synthetic',
+             'upstream': None, 'status': 'accepted', 'escalation': 'pending',
+             'public_directory': 'excluded', 'tracking': {'mode': 'issue_only', 'projects': []},
+             'brand': {'check': 'caller', 'release': 'not_vendor'},
+             'vocabulary': {'state': 'exempt', 'path': None},
+             'pending': [{'decision': 'Route', 'recipient': 'Owners', 'opened': '2026-01-01'}],
+             'decision_refs': [REF], 'reviewed_at': '2026-01-01'}
+    value.update(changes)
+    return value
+
+
+def registers():
+    public = {'schema_version': 1, 'organization_id': 900, 'owner': 'Owners', 'decision_refs': [REF],
+              'repositories': [record(1, 'alpha', escalation='policy', public_directory='approved', pending=[],
+                                      tracking={'mode': 'project', 'projects': [5]},
+                                      brand={'check': 'caller', 'release': 'adopter'},
+                                      vocabulary={'state': 'handback', 'path': 'vocab/alpha.yaml'})]}
+    private = {'schema_version': 1, 'organization_id': 900, 'owner': 'Owners', 'decision_refs': [REF],
+               'repositories': [record(2, 'secret-ops', 'private')]}
+    return public, private
+
+
+class FakeAPI:
+    """Serves a mutable synthetic organization through the collector interface."""
+
+    def __init__(self):
+        self.repos = [{'id': 1, 'name': 'alpha', 'visibility': 'public', 'archived': False, 'fork': False},
+                      {'id': 2, 'name': 'secret-ops', 'visibility': 'private', 'archived': False, 'fork': False}]
+        self.projects = [{'id': 'P5', 'number': 5, 'title': 'Board', 'public': True, 'closed': False, 'links': [1]}]
+        self.coverage = []
+        self.fail = False
+        self.issues = []
+        self.intake_private = True
+
+    def get(self, endpoint):
+        if self.fail:
+            raise router.APIError(endpoint, 'api_failure', 502)
+        if endpoint == 'orgs/Example':
+            return {'id': 900, 'login': 'Example'}
+        if endpoint == 'repos/Example/intake':
+            return {'private': self.intake_private}
+        raise AssertionError(endpoint)
+
+    def pages(self, endpoint):
+        if self.fail:
+            raise router.APIError(endpoint, 'api_failure', 502)
+        if endpoint == 'orgs/Example/repos':
+            return copy.deepcopy(self.repos)
+        if endpoint == 'repos/Example/intake/issues':
+            return copy.deepcopy(self.issues)
+        raise AssertionError(endpoint)
+
+    def _call(self, args, resource):
+        query = next(a for a in args if a.startswith('query='))
+        empty = {'hasNextPage': False, 'endCursor': None}
+        if 'InventoryProjects(' in query:
+            nodes = [{k: p[k] for k in ('id', 'number', 'title', 'public', 'closed')} for p in self.projects]
+            return {'data': {'organization': {'projectsV2': {'nodes': nodes, 'pageInfo': empty}}}}
+        pid = next(a for a in args if a.startswith('id='))[3:]
+        links = next(p['links'] for p in self.projects if p['id'] == pid)
+        return {'data': {'node': {'repositories': {'nodes': [{'databaseId': i} for i in links], 'pageInfo': empty}}}}
+
+    def writer(self, method, endpoint, fields):
+        if method == 'POST':
+            issue = {'id': len(self.issues) + 1000, 'number': len(self.issues) + 1, 'state': 'open',
+                     'labels': [{'name': lab} for lab in fields['labels']], 'body': fields['body'], 'title': fields['title']}
+            self.issues.append(issue)
+            return issue
+        number = int(endpoint.rsplit('/', 1)[1])
+        issue = next(i for i in self.issues if i['number'] == number)
+        issue.update({k: v for k, v in fields.items() if k in ('body', 'state')})
+        return issue
+
+
+def event(action, rid=1, name='alpha'):
+    return {'action': action, 'organization': {'id': 900}, 'repository': {'id': rid, 'name': name}}
+
+
+class LifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.state = Path(self.tmp.name) / 'state'
+        self.public_out = Path(self.tmp.name) / 'public' / 'coverage.json'
+        self.api = FakeAPI()
+        self.public, self.private = registers()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_once(self, delivery=None, issue_store=True, private=True):
+        store = lc.IssueStore(self.api, 'Example/intake', self.api.writer) if issue_store else None
+        return lc.run(api=self.api, state=self.state, public_register=self.public,
+                      private_register=self.private if private else None, policy=POLICY, mapping=MAPPING,
+                      issue_store=store, public_output=self.public_out, delivery=delivery,
+                      inventories=copy.deepcopy(INVENTORIES))
+
+    def report(self):
+        return router.read_json(self.state / 'lifecycle-report.json')
+
+    def codes(self, rid):
+        entry = next(e for e in self.report()['repositories'] if e['id'] == rid)
+        return {f['code'] for f in entry['findings']}
+
+    def test_clean_baseline_opens_nothing(self):
+        result = self.run_once()
+        self.assertEqual(result['summary']['unclassified'], 0)
+        self.assertEqual(self.api.issues, [])
+        self.assertEqual(self.codes(1), set())
+
+    def test_create_event_opens_one_private_item(self):
+        self.api.repos.append({'id': 3, 'name': 'new-thing', 'visibility': 'private', 'archived': False, 'fork': False})
+        result = self.run_once(delivery=('d-1', 'repository', event('created', 3, 'new-thing')))
+        self.assertEqual(result['intake'].get('created'), 2)  # ledger + issue store
+        self.assertIn('unregistered', self.codes(3))
+        self.assertEqual(len(self.api.issues), 1)
+        self.assertIn('id=3 ', self.api.issues[0]['body'])
+        self.assertNotIn('new-thing', self.api.issues[0]['title'])
+
+    def test_duplicate_delivery_is_suppressed_and_poll_converges(self):
+        self.api.repos.append({'id': 3, 'name': 'new-thing', 'visibility': 'private', 'archived': False, 'fork': False})
+        delivery = ('d-1', 'repository', event('created', 3, 'new-thing'))
+        self.run_once(delivery=delivery)
+        self.assertEqual(self.run_once(delivery=delivery), {'status': 'duplicate_delivery'})
+        poll = self.run_once()
+        self.assertEqual(poll['intake'], {'unchanged': 2, 'none': 4})
+        self.assertEqual(len(self.api.issues), 1)
+
+    def test_reused_delivery_id_with_other_content_fails_closed(self):
+        self.run_once(delivery=('d-1', 'repository', event('created', 1)))
+        with self.assertRaises(lc.LifecycleError):
+            self.run_once(delivery=('d-1', 'repository', event('deleted', 1)))
+
+    def test_missed_event_is_caught_by_next_full_scan(self):
+        self.run_once()
+        # Repository created while no event arrived.
+        self.api.repos.append({'id': 4, 'name': 'quiet', 'visibility': 'public', 'archived': False, 'fork': False})
+        result = self.run_once()
+        self.assertIn('unregistered', self.codes(4))
+        self.assertEqual(len(self.api.issues), 1)
+        self.assertEqual(result['summary']['unclassified'], 1)
+        # A late event for the same change converges on the same item.
+        self.run_once(delivery=('late', 'repository', event('created', 4, 'quiet')))
+        self.assertEqual(len(self.api.issues), 1)
+
+    def test_rename_keeps_one_item_and_resolves_with_alias(self):
+        self.api.repos[1]['name'] = 'renamed-ops'
+        self.run_once(delivery=('r-1', 'repository', event('renamed', 2, 'renamed-ops')))
+        self.assertIn('renamed', self.codes(2))
+        self.assertEqual(len(self.api.issues), 1)
+        number = self.api.issues[0]['number']
+        # Owner records the new name with the old as an alias; the same item resolves.
+        self.private['repositories'][0].update({'name': 'renamed-ops', 'aliases': ['secret-ops']})
+        self.run_once()
+        self.assertNotIn('renamed', self.codes(2))
+        self.assertEqual(len(self.api.issues), 1)
+        self.assertEqual(self.api.issues[0]['number'], number)
+        # Pending decision remains, but no actionable drift: item closes.
+        self.assertEqual(self.api.issues[0]['state'], 'closed')
+
+    def test_renamed_handback_path_needs_alias(self):
+        public, _ = registers()
+        public['repositories'][0]['vocabulary']['path'] = 'vocab/old-alpha.yaml'
+        with self.assertRaises(lc.LifecycleError):
+            lc.validate_register(public)
+        public['repositories'][0]['aliases'] = ['old-alpha']
+        lc.validate_register(public)
+
+    def test_public_to_private_withdraws_from_projection(self):
+        self.run_once()
+        self.assertEqual([r['name'] for r in router.read_json(self.public_out)['repositories']], ['alpha'])
+        self.api.repos[0]['visibility'] = 'private'
+        self.run_once(delivery=('p-1', 'repository', event('privatized')))
+        self.assertIn('public_to_private', self.codes(1))
+        projection = router.read_json(self.public_out)
+        self.assertEqual(projection['repositories'], [])
+        self.assertEqual(projection['summary']['withheld'], 2)
+        self.assertNotIn('alpha', json.dumps(projection))
+        self.assertNotIn('secret-ops', json.dumps(projection))
+        # The private intake item names it; the destination is private.
+        self.assertIn('public_to_private', self.api.issues[0]['body'])
+
+    def test_projection_never_names_private_repositories(self):
+        self.api.repos.append({'id': 3, 'name': 'unlisted-private', 'visibility': 'private', 'archived': False, 'fork': False})
+        self.run_once()
+        text = self.public_out.read_text()
+        self.assertNotIn('secret-ops', text)
+        self.assertNotIn('unlisted-private', text)
+
+    def test_failed_scan_keeps_last_good_report_and_projection(self):
+        self.run_once()
+        report, projection = (self.state / 'lifecycle-report.json').read_bytes(), self.public_out.read_bytes()
+        self.api.fail = True
+        with self.assertRaises(router.RoutingError):
+            self.run_once(issue_store=False)
+        self.assertEqual((self.state / 'lifecycle-report.json').read_bytes(), report)
+        self.assertEqual(self.public_out.read_bytes(), projection)
+        status = router.read_json(self.state / 'lifecycle-status.json')
+        self.assertEqual(status['status'], 'failed')
+        self.assertIsNotNone(status['last_success_at'])
+
+    def test_deleted_repository_reported_only_from_complete_scan(self):
+        self.api.repos.pop(1)
+        self.run_once()
+        self.assertEqual(self.codes(2), {'not_observed'})
+
+    def test_missing_private_register_leaves_private_ids_unclassified(self):
+        result = self.run_once(private=False, issue_store=False)
+        self.assertIn('private_register_unavailable', self.codes(2))
+        self.assertEqual(result['summary']['unclassified'], 1)
+
+    def test_process_drift_is_reported(self):
+        self.api.projects[0]['links'] = []
+        inventories = {'brand_adopters': {'names': [], 'ids': []},
+                       'vocabulary': {'codeowners_paths': [], 'tracker_rows': []}}
+        report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, inventories)
+        codes = {f['code'] for f in report['repositories'][0]['findings']}
+        self.assertTrue({'project_unlinked', 'brand_release_missing', 'handback_owner_missing', 'handback_row_missing'} <= codes)
+
+    def test_private_adopter_by_id_satisfies_release_scope(self):
+        self.private['repositories'][0]['brand'] = {'check': 'caller', 'release': 'adopter'}
+        inventories = copy.deepcopy(INVENTORIES)
+        inventories['brand_adopters']['ids'] = [2]
+        report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, inventories)
+        self.assertNotIn('brand_release_missing', {f['code'] for f in report['repositories'][1]['findings']})
+
+    def test_register_rules(self):
+        public, private = registers()
+        with self.assertRaises(lc.LifecycleError):
+            lc.validate_register(private, 'public')
+        bad = copy.deepcopy(public)
+        bad['repositories'].append(copy.deepcopy(bad['repositories'][0]))
+        with self.assertRaises(lc.LifecycleError):
+            lc.validate_register(bad)
+        undecided = copy.deepcopy(public)
+        undecided['repositories'][0].update({'tracking': {'mode': 'pending', 'projects': []}, 'pending': []})
+        with self.assertRaises(lc.LifecycleError):
+            lc.validate_register(undecided)
+        both = copy.deepcopy(private)
+        both['repositories'][0]['id'] = 1
+        with self.assertRaises(lc.LifecycleError):
+            lc.combined(public, both)
+
+    def test_issue_store_refuses_public_destination(self):
+        self.api.intake_private = False
+        with self.assertRaises(lc.LifecycleError):
+            lc.IssueStore(self.api, 'Example/intake', self.api.writer)
+
+    def test_unsupported_events_fail_closed(self):
+        ledger = lc.LedgerStore(Path(self.tmp.name) / 'l.json')
+        for name, payload in (('push', event('created')), ('repository', event('starred')),
+                              ('repository', {**event('created'), 'organization': {'id': 1}})):
+            with self.assertRaises(lc.LifecycleError):
+                lc.record_delivery(ledger, 'x', name, payload, 900)
+
+
+class SignatureTests(unittest.TestCase):
+    def test_event_payload_requires_valid_signature(self):
+        import hashlib
+        import hmac
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'body.json'
+            body = json.dumps(event('created')).encode()
+            path.write_bytes(body)
+            good = 'sha256=' + hmac.new(b'synthetic', body, hashlib.sha256).hexdigest()
+            self.assertEqual(lc.verified_payload(path, good, 'synthetic')['action'], 'created')
+            for signature, secret in ((good, 'other'), ('sha256=' + '0' * 64, 'synthetic'), (good, '')):
+                with self.assertRaises(lc.LifecycleError):
+                    lc.verified_payload(path, signature, secret)
+
+
+class RegisterFileTests(unittest.TestCase):
+    def test_committed_register_is_valid_and_public_only(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = router.read_json(root / 'governance/escalation-policy.json')
+        register = lc.validate_register(router.read_json(root / 'governance/repository-register.json'), 'public',
+                                        policy['organization']['id'])
+        self.assertTrue(all(r['visibility'] == 'public' for r in register['repositories']))
+        self.assertEqual(lc.main(['validate']), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

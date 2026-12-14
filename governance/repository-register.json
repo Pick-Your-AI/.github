@@ -1,0 +1,855 @@
+{
+  "schema_version": 1,
+  "organization_id": 343423069,
+  "owner": "Organization owners (.github#17)",
+  "decision_refs": [
+    "https://github.com/Pick-Your-AI/.github/issues/17"
+  ],
+  "repositories": [
+    {
+      "id": 1421934086,
+      "name": "pick-your-ai-research",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Research and shared data contracts for Pick Your AI: component catalogs, compatibility rules, pricing, and evidence for AI stacks.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          1,
+          2
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-research.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1422014674,
+      "name": ".github",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Organization profile, contribution guidance, and shared community health files for Pick Your AI, a PCPartPicker-inspired AI stack builder.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/.github.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1422238606,
+      "name": "pick-your-ai-website",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Pick Your AI: a PCPartPicker-inspired builder for complete AI stacks. Explore components, compatibility, and costs in a preview using synthetic data.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          3
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-website.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Confirm whether the website should stay linked to Android Project #4 (only Android items are on it).",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1422874501,
+      "name": "pick-your-ai-leaderboard",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Public contributor recognition for Pick Your AI: leaderboard delivery plan, metric definitions, evidence and governance.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          6
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-leaderboard.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1422897313,
+      "name": "pick-your-ai-android",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Android planning client for Pick Your AI; delivery tracked in Project 4.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          4
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-android.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1422897390,
+      "name": "pick-your-ai-apple",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Apple/iOS planning client for Pick Your AI; delivery tracked in Project 5.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          5
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-apple.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1424960984,
+      "name": "pick-your-ai-sustainability",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Funding, grants, donated infrastructure, open-source support, nonprofit readiness, and sustainable operations for Pick Your AI.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          7
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-sustainability.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Confirm whether Project #16 should duplicate Sustainability tracking on #7.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1430403712,
+      "name": "pick-your-ai-applications",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Source-linked research and delivery backlog for a comprehensive directory of end-user and enterprise AI applications, products, and services.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          10
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-applications.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1430404173,
+      "name": "pick-your-ai-papers",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Source-linked AI literature, methods, authors, labs, scholarly evidence and reproducibility planning for Pick Your AI.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          9
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-papers.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1430404474,
+      "name": "pick-your-ai-catalog-pipeline",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Shared AI research catalog ingestion and publishing: implementation backlog, evidence, source governance and synthetic bootstrap.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          8
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-catalog-pipeline.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1431120964,
+      "name": "pick-your-ai-datasets",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Research and planning for an evidence-backed directory of AI datasets and benchmarks: identity, versions, rights, provenance and evaluation integrity.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          11
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-datasets.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1437739257,
+      "name": "pick-your-ai-market",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Competitive intelligence, market validation, customer research, and product differentiation for Pick Your AI, the PCPartPicker for AI.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          2
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-market.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Update leaderboard program navigation to point Market at its own repository and shared #2.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1439072266,
+      "name": "pick-your-ai-cloud-agents",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Track early research on cloud agent platforms, SDKs, runtimes and architecture across AWS, OpenAI, Anthropic and others.",
+      "upstream": null,
+      "status": "accepted",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          12
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-cloud-agents.yaml"
+      },
+      "pending": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1439194215,
+      "name": "pick-your-ai-education",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Learning paths, tutorials, resources, workshops and contributor onboarding for Pick Your AI.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          13
+        ]
+      },
+      "brand": {
+        "check": "pending",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-education.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Confirm the intended Education backlog on #13 and add a brand-check caller or an exemption.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/pull/22"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1439241566,
+      "name": "Knowledge-Base",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Collect proposed documentation structures and shared reference notes for the Pick Your AI project.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/Knowledge-Base.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Decide public directory inclusion.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1439294441,
+      "name": "pick-your-ai-volunteers",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Volunteer directory, public-safe intake, placement review and onboarding for Pick Your AI. Planned nonprofit; legal status unverified.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          14
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-volunteers.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/pick-your-ai-volunteers/issues/30"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1481584837,
+      "name": "pick-your-ai-voice-builder",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Voice builder for Pick Your AI: a local, voice-driven AI build picker that compares apps, APIs, hosted models, rented GPUs and local hardware.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-voice-builder.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1481586300,
+      "name": "pick-your-ai-schema",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Database schema for the Pick Your AI catalog: Postgres design, migrations and ID decisions, built on the shared contract in pick-your-ai-research.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-schema.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1481587224,
+      "name": "pick-your-ai-hardware",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Hardware catalog for Pick Your AI: GPUs, accelerators, PC parts and complete systems, with specs, prices and measurements, built on the shared contract in pick-your-ai-research.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-hardware.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1481588537,
+      "name": "pick-your-ai-data-quality",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Data quality for the Pick Your AI catalog: record verification, machine-readable compatibility rules, coverage of every component type, and measurements linked to catalog items.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "approved",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-data-quality.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1481715418,
+      "name": "ai-usage-ledger-skill",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Compile, de-duplicate, price and attribute local AI coding-agent usage into a ledger with a branded dashboard (CompleteTech LLC skill).",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      },
+      "brand": {
+        "check": "pending",
+        "release": "not_vendor"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/ai-usage-ledger-skill.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Record upstream maintenance (CompleteTech-Skills) and local review, brand and contribution exceptions.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1483008024,
+      "name": "pick-your-ai-marketing",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Marketing for Pick Your AI: brand kit, social media, public relations, content, campaigns, community and events.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "policy",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "issue_only",
+        "projects": []
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-marketing.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Decide public directory inclusion (publication approval pending).",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/pull/43",
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#marketing-team-routing"
+      ],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1484294195,
+      "name": "universal-asset-discovery",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Cross-platform hardware, software, and compute asset discovery using BOINC, Folding@home, Fleet, osquery and native collectors.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          17
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "adopter"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/universal-asset-discovery.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Confirm contributor access to private Project #17 and its team link.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [],
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": 1489264279,
+      "name": "pick-your-ai-brand-kit",
+      "aliases": [],
+      "visibility": "public",
+      "purpose": "Pick Your AI brand kit: logo, colours, type, voice, and the shared design tokens and CI checks every repo uses.",
+      "upstream": null,
+      "status": "pending",
+      "escalation": "pending",
+      "public_directory": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          18
+        ]
+      },
+      "brand": {
+        "check": "caller",
+        "release": "source"
+      },
+      "vocabulary": {
+        "state": "handback",
+        "path": "vocab/pick-your-ai-brand-kit.yaml"
+      },
+      "pending": [
+        {
+          "decision": "Register the escalation route by repository and team ID, or record an exception.",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        },
+        {
+          "decision": "Verify Project #18 access and the release updater credential (BRAND_KIT_APP_ID).",
+          "recipient": "Organization owners (.github#17)",
+          "opened": "2026-12-14"
+        }
+      ],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/issues/18"
+      ],
+      "reviewed_at": "2026-12-14"
+    }
+  ]
+}

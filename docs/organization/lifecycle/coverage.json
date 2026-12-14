@@ -1,0 +1,371 @@
+{
+  "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
+  "observed_at": "2026-12-14T20:33:04Z",
+  "register_revision": "ac1e1179dbb8ba75d55eed85b271954f416973ba55ffcb909059d7d2615f0897",
+  "repositories": [
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1421934086,
+      "name": "pick-your-ai-research",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1422014674,
+      "name": ".github",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [
+        "project_link_unrecorded"
+      ],
+      "escalation": "policy",
+      "id": 1422238606,
+      "name": "pick-your-ai-website",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          3
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1422874501,
+      "name": "pick-your-ai-leaderboard",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          6
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1422897313,
+      "name": "pick-your-ai-android",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          4
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1422897390,
+      "name": "pick-your-ai-apple",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          5
+        ]
+      }
+    },
+    {
+      "drift": [
+        "project_link_unrecorded"
+      ],
+      "escalation": "policy",
+      "id": 1424960984,
+      "name": "pick-your-ai-sustainability",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          7
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1430403712,
+      "name": "pick-your-ai-applications",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          10
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1430404173,
+      "name": "pick-your-ai-papers",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          9
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1430404474,
+      "name": "pick-your-ai-catalog-pipeline",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          8
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1431120964,
+      "name": "pick-your-ai-datasets",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          11
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1437739257,
+      "name": "pick-your-ai-market",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          2
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1439072266,
+      "name": "pick-your-ai-cloud-agents",
+      "pending_decisions": 0,
+      "public_directory": "approved",
+      "status": "accepted",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          12
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1439194215,
+      "name": "pick-your-ai-education",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          13
+        ]
+      }
+    },
+    {
+      "drift": [
+        "brand_release_missing"
+      ],
+      "escalation": "pending",
+      "id": 1439241566,
+      "name": "Knowledge-Base",
+      "pending_decisions": 3,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1439294441,
+      "name": "pick-your-ai-volunteers",
+      "pending_decisions": 1,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          14
+        ]
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1481584837,
+      "name": "pick-your-ai-voice-builder",
+      "pending_decisions": 2,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1481586300,
+      "name": "pick-your-ai-schema",
+      "pending_decisions": 2,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1481587224,
+      "name": "pick-your-ai-hardware",
+      "pending_decisions": 2,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1481588537,
+      "name": "pick-your-ai-data-quality",
+      "pending_decisions": 2,
+      "public_directory": "approved",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1481715418,
+      "name": "ai-usage-ledger-skill",
+      "pending_decisions": 3,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "policy",
+      "id": 1483008024,
+      "name": "pick-your-ai-marketing",
+      "pending_decisions": 1,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "issue_only",
+        "projects": []
+      }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1484294195,
+      "name": "universal-asset-discovery",
+      "pending_decisions": 2,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          17
+        ]
+      }
+    },
+    {
+      "drift": [
+        "handback_owner_missing",
+        "handback_row_missing"
+      ],
+      "escalation": "pending",
+      "id": 1489264279,
+      "name": "pick-your-ai-brand-kit",
+      "pending_decisions": 2,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "project",
+        "projects": [
+          18
+        ]
+      }
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "classified": 34,
+    "live_total": 34,
+    "oldest_pending_decision_days": 0,
+    "pending": 25,
+    "unclassified": 0,
+    "with_errors": 5,
+    "withheld": 10
+  }
+}

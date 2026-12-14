@@ -1,0 +1,91 @@
+name: Repository lifecycle reconciliation
+# Independent periodic reconciliation of every live repository ID against the
+# lifecycle register (governance/repository-register.json + private register).
+# Inactive until owners set REPOSITORY_LIFECYCLE_APPROVED=true. It reuses the
+# dedicated read-only collector App (ORG_DIRECTORY_APP_ID/_KEY) in the
+# main-only organization-collector environment, and writes nothing to GitHub
+# unless an owner also configures a private intake destination and writer.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main' && vars.REPOSITORY_LIFECYCLE_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    environment: organization-collector
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Require dedicated read-only collection credential
+        env:
+          APP_ID: ${{ vars.ORG_DIRECTORY_APP_ID }}
+          APP_KEY: ${{ secrets.ORG_DIRECTORY_APP_KEY }}
+        run: |
+          test -n "$APP_ID" && test -n "$APP_KEY" || {
+            echo '::error::Missing dedicated read-only organization App configuration (ORG_DIRECTORY_APP_ID / ORG_DIRECTORY_APP_KEY).'
+            exit 1
+          }
+      - name: Short-lived organization read token
+        id: read-token
+        env:
+          APP_ID: ${{ vars.ORG_DIRECTORY_APP_ID }}
+          APP_KEY: ${{ secrets.ORG_DIRECTORY_APP_KEY }}
+        run: node automation/collector_token.mjs
+      - name: Private register from the protected environment
+        env:
+          PRIVATE_REGISTER: ${{ secrets.REPOSITORY_REGISTER_PRIVATE }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/lifecycle"
+          if [ -n "$PRIVATE_REGISTER" ]; then
+            printf '%s' "$PRIVATE_REGISTER" > "$RUNNER_TEMP/lifecycle/private-register.json"
+            echo "PRIVATE_ARG=--private-register=$RUNNER_TEMP/lifecycle/private-register.json" >> "$GITHUB_ENV"
+          else
+            echo '::warning::REPOSITORY_REGISTER_PRIVATE is not configured; non-public repositories are reported as unclassified.'
+          fi
+      - name: Reconcile all live repository IDs
+        id: reconcile
+        env:
+          GH_TOKEN: ${{ steps.read-token.outputs.token }}
+        run: |
+          python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG \
+            --public-output "$RUNNER_TEMP/lifecycle/coverage.json" > "$RUNNER_TEMP/lifecycle/result.json"
+          python - "$RUNNER_TEMP/lifecycle/result.json" <<'PY'
+          import json, os, sys
+          r = json.load(open(sys.argv[1]))
+          s = r['summary']
+          out = open(os.environ['GITHUB_STEP_SUMMARY'], 'a')
+          print('## Repository lifecycle reconciliation\n', file=out)
+          print(f"Live repository IDs: {s['live_total']} · classified {s['classified']} · unclassified {s['unclassified']} · "
+                f"pending records {s['pending']} · with drift errors {s['with_errors']} · not observed {s['not_observed']} · "
+                f"oldest pending decision {s['oldest_pending_decision_days']} days.\n", file=out)
+          print('Counts only: names and findings stay in the private report and intake.', file=out)
+          if s['unclassified'] or s['with_errors'] or s['not_observed']:
+              print(f"::warning::Repository lifecycle drift: {s['unclassified']} unclassified, {s['with_errors']} with errors, {s['not_observed']} not observed.")
+          PY
+          if cmp -s "$RUNNER_TEMP/lifecycle/coverage.json" docs/organization/lifecycle/coverage.json; then
+            echo 'Public projection unchanged.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Public projection differs from the committed copy; regenerate it through the reviewed publication path.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Revoke short-lived collector token
+        if: always() && steps.read-token.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.read-token.outputs.token }}
+        run: gh api --method DELETE installation/token
