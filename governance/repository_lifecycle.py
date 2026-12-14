@@ -754,7 +754,18 @@ def main(argv=None):
                               'private_records': None if private is None else len(private['repositories'])}))
             return 0
         api = router.GitHub()
-        store = IssueStore(api, args.intake_repository, gh_writer) if args.intake_repository else None
+        store = None
+        if args.intake_repository:
+            import subprocess
+            intake_token = os.environ.get('PYA_INTAKE_TOKEN')
+            if not intake_token:
+                raise LifecycleError('Intake token missing')
+            intake_env = {**os.environ, 'GH_TOKEN': intake_token}
+
+            def intake_runner(*args, **kwargs):
+                return subprocess.run(*args, **kwargs, env=intake_env)
+
+            store = IssueStore(router.GitHub(runner=intake_runner), args.intake_repository, gh_writer)
         delivery = None
         if args.command == 'event':
             delivery = (args.delivery, args.event, verified_payload(args.payload, args.signature))
