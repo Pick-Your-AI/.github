@@ -1,7 +1,7 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T23:00:12Z",
-  "register_revision": "14529803d5bb30ba4fcbedd7a053697644bdafa33478a6e66be722044ef4c6d4",
+  "observed_at": "2026-12-14T23:02:31Z",
+  "register_revision": "755569a024c0a18831cd034dae209f9f5c6dd5d9f90debe381781e14b32be791",
   "repositories": [
     {
       "drift": [],
@@ -170,9 +170,7 @@
       }
     },
     {
-      "drift": [
-        "renamed"
-      ],
+      "drift": [],
       "escalation": "policy",
       "id": 1437739257,
       "name": "pick-your-ai-market-research",
@@ -218,8 +216,7 @@
     },
     {
       "drift": [
-        "brand_release_missing",
-        "renamed"
+        "brand_release_stale_name"
       ],
       "escalation": "policy",
       "id": 1439241566,
@@ -300,9 +297,7 @@
       }
     },
     {
-      "drift": [
-        "renamed"
-      ],
+      "drift": [],
       "escalation": "pending",
       "id": 1481715418,
       "name": "pick-your-ai-skills-usage-ledger",
@@ -329,8 +324,7 @@
     },
     {
       "drift": [
-        "brand_release_missing",
-        "renamed"
+        "brand_release_stale_name"
       ],
       "escalation": "policy",
       "id": 1484294195,
@@ -359,16 +353,29 @@
           18
         ]
       }
+    },
+    {
+      "drift": [],
+      "escalation": "pending",
+      "id": 1496942318,
+      "name": "pick-your-ai-skills-github-showcase",
+      "pending_decisions": 6,
+      "public_directory": "pending",
+      "status": "pending",
+      "tracking": {
+        "mode": "pending",
+        "projects": []
+      }
     }
   ],
   "schema_version": 1,
   "summary": {
-    "classified": 34,
+    "classified": 35,
     "live_total": 35,
     "oldest_pending_decision_days": 0,
-    "pending": 21,
-    "unclassified": 1,
-    "with_errors": 11,
-    "withheld": 11
+    "pending": 22,
+    "unclassified": 0,
+    "with_errors": 2,
+    "withheld": 10
   }
 }
