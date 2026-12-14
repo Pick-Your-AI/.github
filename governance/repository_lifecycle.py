@@ -776,7 +776,10 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True))
         return 0
     except Exception as error:
-        message = str(error) if isinstance(error, router.RoutingError) else type(error).__name__
+        if isinstance(error, router.APIError):
+            message = error.category + (f' (HTTP {error.status})' if error.status else '')
+        else:
+            message = str(error) if isinstance(error, router.RoutingError) else type(error).__name__
         print(json.dumps({'status': 'failed', 'detail': message}), file=sys.stderr)
         return 1
 
