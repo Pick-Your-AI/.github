@@ -45,11 +45,11 @@
       "visibility": "public",
       "purpose": "Organization profile, contribution guidance, and shared community health files for Pick Your AI, a PCPartPicker-inspired AI stack builder.",
       "upstream": null,
-      "status": "pending",
+      "status": "accepted",
       "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -60,15 +60,10 @@
         "state": "handback",
         "path": "vocab/.github.yaml"
       },
-      "pending": [
-        {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/issues/17"
+        "https://github.com/Pick-Your-AI/.github/issues/17",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ],
       "reviewed_at": "2026-12-14"
     },
@@ -79,7 +74,7 @@
       "visibility": "public",
       "purpose": "Pick Your AI: a PCPartPicker-inspired builder for complete AI stacks. Explore components, compatibility, and costs in a preview using synthetic data.",
       "upstream": null,
-      "status": "pending",
+      "status": "accepted",
       "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
@@ -96,16 +91,11 @@
         "state": "handback",
         "path": "vocab/pick-your-ai-website.yaml"
       },
-      "pending": [
-        {
-          "decision": "Confirm whether the website should stay linked to Android Project #4 (only Android items are on it).",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
-        "https://github.com/Pick-Your-AI/.github/pull/22"
+        "https://github.com/Pick-Your-AI/.github/pull/22",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ],
       "reviewed_at": "2026-12-14"
     },
@@ -229,7 +219,7 @@
       "pending": [
         {
           "decision": "Confirm whether Project #16 should duplicate Sustainability tracking on #7.",
-          "recipient": "Organization owners (.github#17)",
+          "recipient": "Project #16 creator (.github#75)",
           "opened": "2026-12-14"
         }
       ],
@@ -477,9 +467,9 @@
       "upstream": null,
       "status": "pending",
       "escalation": "pending",
-      "public_directory": "pending",
+      "public_directory": "approved",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -495,19 +485,11 @@
           "decision": "Register the escalation route by repository and team ID, or record an exception.",
           "recipient": "Organization owners (.github#17)",
           "opened": "2026-12-14"
-        },
-        {
-          "decision": "Decide public directory inclusion.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/75"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -576,7 +558,7 @@
         },
         {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
+          "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
@@ -613,7 +595,7 @@
         },
         {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
+          "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
@@ -650,7 +632,7 @@
         },
         {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
+          "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
@@ -687,7 +669,7 @@
         },
         {
           "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
+          "recipient": "Repository lead (.github#75)",
           "opened": "2026-12-14"
         }
       ],
@@ -703,9 +685,9 @@
       "upstream": null,
       "status": "pending",
       "escalation": "pending",
-      "public_directory": "pending",
+      "public_directory": "excluded",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -723,17 +705,14 @@
           "opened": "2026-12-14"
         },
         {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Organization owners (.github#17)",
-          "opened": "2026-12-14"
-        },
-        {
           "decision": "Record upstream maintenance (CompleteTech-Skills) and local review, brand and contribution exceptions.",
           "recipient": "Organization owners (.github#17)",
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/75"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -780,7 +759,7 @@
       "upstream": null,
       "status": "pending",
       "escalation": "pending",
-      "public_directory": "pending",
+      "public_directory": "approved",
       "tracking": {
         "mode": "project",
         "projects": [
@@ -807,7 +786,9 @@
           "opened": "2026-12-14"
         }
       ],
-      "decision_refs": [],
+      "decision_refs": [
+        "https://github.com/Pick-Your-AI/.github/issues/75"
+      ],
       "reviewed_at": "2026-12-14"
     },
     {
@@ -819,7 +800,7 @@
       "upstream": null,
       "status": "pending",
       "escalation": "pending",
-      "public_directory": "pending",
+      "public_directory": "approved",
       "tracking": {
         "mode": "project",
         "projects": [
@@ -847,7 +828,8 @@
         }
       ],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/issues/18"
+        "https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/issues/18",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ],
       "reviewed_at": "2026-12-14"
     }
