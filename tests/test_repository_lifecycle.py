@@ -58,6 +58,8 @@ class FakeAPI:
             return {'id': 900, 'login': 'Example'}
         if endpoint == 'repos/Example/intake':
             return {'private': self.intake_private}
+        if endpoint.startswith('repos/Example/intake/issues?state=all&labels=repository-lifecycle'):
+            return copy.deepcopy(self.issues) if endpoint.endswith('page=1') else []
         raise AssertionError(endpoint)
 
     def pages(self, endpoint):
@@ -270,6 +272,70 @@ class LifecycleTests(unittest.TestCase):
                               ('repository', {**event('created'), 'organization': {'id': 1}})):
             with self.assertRaises(lc.LifecycleError):
                 lc.record_delivery(ledger, 'x', name, payload, 900)
+
+
+class ReviewFixTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = Path(self.tmp.name) / 'state'
+        self.out = Path(self.tmp.name) / 'coverage.json'
+        self.api = FakeAPI()
+        self.public, self.private = registers()
+
+    def run_once(self, inventories, store=True):
+        return lc.run(api=self.api, state=self.state, public_register=self.public, private_register=self.private,
+                      policy=POLICY, mapping=MAPPING, public_output=self.out, inventories=copy.deepcopy(inventories),
+                      issue_store=lc.IssueStore(self.api, 'Example/intake', self.api.writer) if store else None)
+
+    def test_recurring_drift_reopens_the_closed_item(self):
+        drift = copy.deepcopy(INVENTORIES)
+        drift['brand_adopters']['names'] = []
+        self.run_once(drift)
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+        self.run_once(INVENTORIES)
+        self.assertEqual([i['state'] for i in self.api.issues], ['closed'])
+        self.run_once(drift)
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+
+    def test_unavailable_inventory_keeps_open_findings(self):
+        drift = copy.deepcopy(INVENTORIES)
+        drift['brand_adopters']['names'] = []
+        self.run_once(drift)
+        report = (self.state / 'lifecycle-report.json').read_bytes()
+        with self.assertRaises(lc.LifecycleError):
+            self.run_once({'brand_adopters': None, 'vocabulary': INVENTORIES['vocabulary']})
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+        self.assertEqual((self.state / 'lifecycle-report.json').read_bytes(), report)
+
+    def test_projection_write_failure_restores_report_and_ledger(self):
+        self.run_once(INVENTORIES, store=False)
+        before = {p: p.read_bytes() for p in (self.state / 'lifecycle-report.json', self.state / 'lifecycle-ledger.json', self.out)}
+        self.api.repos[1]['name'] = 'renamed-ops'
+        real = router.atomic_write
+        def failing(path, content, private=False):
+            if Path(path) == self.out:
+                raise OSError('synthetic projection failure')
+            return real(path, content, private=private)
+        from unittest.mock import patch
+        self.public['repositories'][0]['purpose'] = 'Changed so the projection is rewritten'
+        with patch.object(lc.router, 'atomic_write', side_effect=failing):
+            with self.assertRaises(OSError):
+                self.run_once(INVENTORIES, store=False)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_intake_writer_uses_its_own_token(self):
+        seen = {}
+        def runner(args, **kwargs):
+            seen.update(kwargs['env'])
+            class R:
+                returncode, stdout = 0, '{"number": 1}'
+            return R()
+        from unittest.mock import patch
+        with patch.dict('os.environ', {'GH_TOKEN': 'synthetic-read', 'PYA_INTAKE_TOKEN': 'synthetic-write'}):
+            lc.gh_writer('POST', 'repos/Example/intake/issues', {'title': 't'}, runner=runner)
+        self.assertEqual(seen['GH_TOKEN'], 'synthetic-write')
+        self.assertNotIn('PYA_INTAKE_TOKEN', seen)
 
 
 class SignatureTests(unittest.TestCase):

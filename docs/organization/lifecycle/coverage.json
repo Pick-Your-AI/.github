@@ -1,6 +1,6 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T20:33:04Z",
+  "observed_at": "2026-12-14T20:55:44Z",
   "register_revision": "ac1e1179dbb8ba75d55eed85b271954f416973ba55ffcb909059d7d2615f0897",
   "repositories": [
     {
@@ -341,8 +341,7 @@
     },
     {
       "drift": [
-        "handback_owner_missing",
-        "handback_row_missing"
+        "handback_owner_missing"
       ],
       "escalation": "pending",
       "id": 1489264279,

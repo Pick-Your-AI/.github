@@ -63,8 +63,18 @@ jobs:
         id: reconcile
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
+          # Optional private intake: the only durable store for per-repository
+          # findings. The writer token must be limited to issues in that repository.
+          INTAKE_REPOSITORY: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY }}
+          PYA_INTAKE_TOKEN: ${{ secrets.REPOSITORY_LIFECYCLE_INTAKE_TOKEN }}
         run: |
-          python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG \
+          INTAKE_ARG=""
+          if [ -n "$INTAKE_REPOSITORY" ] && [ -n "$PYA_INTAKE_TOKEN" ]; then
+            INTAKE_ARG="--intake-repository=$INTAKE_REPOSITORY"
+          else
+            echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY + REPOSITORY_LIFECYCLE_INTAKE_TOKEN): per-repository findings are not persisted after this run; only counts are reported.'
+          fi
+          python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG $INTAKE_ARG \
             --public-output "$RUNNER_TEMP/lifecycle/coverage.json" > "$RUNNER_TEMP/lifecycle/result.json"
           python - "$RUNNER_TEMP/lifecycle/result.json" <<'PY'
           import json, os, sys

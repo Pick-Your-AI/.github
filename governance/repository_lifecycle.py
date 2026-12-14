@@ -463,7 +463,7 @@ class IssueStore:
             raise LifecycleError('Intake destination must be a private repository')
         self.api, self.repository, self.writer = api, repository, writer
         self.issues = {}
-        for issue in api.pages(f'repos/{repository}/issues'):
+        for issue in self._all_issues():
             if issue.get('pull_request') or INTAKE_LABEL not in {l['name'] for l in issue.get('labels', [])}:
                 continue
             match = MARKER.search(issue.get('body') or '')
@@ -474,6 +474,21 @@ class IssueStore:
                 # Duplicate items from an earlier failure: keep the oldest, report.
                 raise LifecycleError(f'Two intake items exist for repository ID {rid}; close one by hand')
             self.issues[rid] = {'number': issue['number'], 'fingerprint': match.group(2), 'state': issue['state']}
+
+    def _all_issues(self):
+        # The issues endpoint defaults to open issues; a closed item must be found
+        # again so recurring drift reopens it instead of opening a duplicate.
+        records, page = [], 1
+        while True:
+            batch = self.api.get(f'repos/{self.repository}/issues?state=all&labels={INTAKE_LABEL}&per_page=100&page={page}')
+            if not isinstance(batch, list):
+                raise LifecycleError('Invalid intake listing')
+            records.extend(batch)
+            if len(batch) < 100:
+                return records
+            page += 1
+            if page > 1000:
+                raise LifecycleError('Intake listing too long')
 
     def upsert(self, item, at):
         current = self.issues.get(item['id'])
@@ -507,8 +522,13 @@ def gh_writer(method, endpoint, fields, runner=None):
     import subprocess
     if method not in ('POST', 'PATCH') or not re.fullmatch(r'repos/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/issues(/\d+)?', endpoint):
         raise LifecycleError('Unsupported intake write')
+    env = dict(os.environ)
+    if env.get('PYA_INTAKE_TOKEN'):
+        # The issues-only intake writer, never the read-only collector token.
+        env['GH_TOKEN'] = env.pop('PYA_INTAKE_TOKEN')
     result = (runner or subprocess.run)(['gh', 'api', '--method', method, endpoint, '--input', '-'],
-                                        input=json.dumps(fields), capture_output=True, text=True, timeout=60, check=False)
+                                        input=json.dumps(fields), capture_output=True, text=True, timeout=60, check=False,
+                                        env=env)
     if result.returncode != 0:
         raise LifecycleError('Intake write failed')
     return json.loads(result.stdout)
@@ -582,21 +602,27 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
         observation = scan(api, policy['organization']['login'], public_register['organization_id'])
         if inventories is None:
             inventories = process_inventories(api)
+        missing = sorted(k for k in ('brand_adopters', 'vocabulary') if (inventories or {}).get(k) is None)
+        if missing:
+            # Skipping a check would close its open findings without evidence.
+            raise LifecycleError('Process inventory unavailable: ' + ', '.join(missing))
         report = reconcile(observation, public_register, private_register, policy, mapping, inventories)
-        stores = [ledger] + ([issue_store] if issue_store is not None else [])
-        actions = apply_intake(stores, report, report['observed_at'])
-        if delivery is not None:
-            ledger.data['deliveries'][delivery[0]]['state'] = 'reconciled'
-        ledger.data['last_full_scan'] = report['observed_at']
-        router.atomic_write(state / 'lifecycle-report.json', router.dump(report), private=True)
+        # Stage every output before any intake write or file replacement.
+        writes = [(state / 'lifecycle-report.json', router.dump(report), True)]
         if public_output is not None:
             projection = public_projection(report, public_register)
             out = Path(public_output)
             out.parent.mkdir(parents=True, exist_ok=True)
             old = router.read_json(out) if out.exists() else None
             if old is None or {k: v for k, v in old.items() if k != 'observed_at'} != {k: v for k, v in projection.items() if k != 'observed_at'}:
-                router.atomic_write(out, router.dump(projection))
-        ledger.save()
+                writes.append((out, router.dump(projection), False))
+        stores = [ledger] + ([issue_store] if issue_store is not None else [])
+        actions = apply_intake(stores, report, report['observed_at'])
+        if delivery is not None:
+            ledger.data['deliveries'][delivery[0]]['state'] = 'reconciled'
+        ledger.data['last_full_scan'] = report['observed_at']
+        writes.append((ledger.path, router.dump(ledger.data), True))
+        _commit(writes)
         router.atomic_write(status_path, router.dump({'status': 'complete', 'last_success_at': report['observed_at'],
                                                       'summary': report['summary']}), private=True)
         counts = {}
@@ -616,6 +642,26 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
                                                       'last_success_at': previous_success,
                                                       'detail': 'Reconciliation failed; last good report and projection retained.'}),
                             private=True)
+        raise
+
+
+def _commit(writes):
+    """Replace each file atomically; on any failure restore the originals."""
+    originals = {path: (path.read_bytes() if path.exists() else None) for path, _, _ in writes}
+    done = []
+    try:
+        for path, content, private in writes:
+            done.append(path)
+            router.atomic_write(path, content, private=private)
+    except Exception:
+        for path in reversed(done):
+            try:
+                if originals[path] is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(originals[path])
+            except OSError:
+                pass
         raise
 
 
