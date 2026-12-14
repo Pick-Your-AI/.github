@@ -1,6 +1,6 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T21:12:59Z",
+  "observed_at": "2026-12-14T21:14:27Z",
   "register_revision": "14529803d5bb30ba4fcbedd7a053697644bdafa33478a6e66be722044ef4c6d4",
   "repositories": [
     {
@@ -33,9 +33,7 @@
       }
     },
     {
-      "drift": [
-        "project_link_unrecorded"
-      ],
+      "drift": [],
       "escalation": "policy",
       "id": 1422238606,
       "name": "pick-your-ai-website",
