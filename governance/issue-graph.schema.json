@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Issue graph source configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "sources"],
+  "properties": {
+    "version": {"const": 1},
+    "sources": {"type": "array", "items": {"$ref": "#/definitions/source"}}
+  },
+  "definitions": {
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "kind", "location", "decision"],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[^/ ]+/[^/ ]+$"},
+        "kind": {"enum": ["checklist_section", "plan"]},
+        "location": {"type": "string", "minLength": 1},
+        "decision": {"type": "string", "minLength": 1},
+        "relations": {"type": "array", "items": {"$ref": "#/definitions/relation"}}
+      }
+    },
+    "relation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subject", "target", "type", "disposition", "provenance"],
+      "properties": {
+        "subject": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "type": {"enum": ["parent", "blocked_by"]},
+        "disposition": {"enum": ["required", "optional", "deferred", "superseded", "untracked"]},
+        "provenance": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
