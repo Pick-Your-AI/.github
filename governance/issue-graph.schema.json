@@ -3,32 +3,141 @@
   "title": "Issue graph source configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "sources"],
+  "required": [
+    "schema_version",
+    "sources"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "sources": {"type": "array", "items": {"$ref": "#/definitions/source"}}
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/source"
+      }
+    },
+    "schema_version": {
+      "const": 1
+    }
   },
   "definitions": {
     "source": {
-      "type": "object", "additionalProperties": false,
-      "required": ["repository", "kind", "location", "decision"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "kind",
+        "location",
+        "decision",
+        "repository_id",
+        "status"
+      ],
       "properties": {
-        "repository": {"type": "string", "pattern": "^[^/ ]+/[^/ ]+$"},
-        "kind": {"enum": ["checklist_section", "plan"]},
-        "location": {"type": "string", "minLength": 1},
-        "decision": {"type": "string", "minLength": 1},
-        "relations": {"type": "array", "items": {"$ref": "#/definitions/relation"}}
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/ ]+/[^/ ]+$"
+        },
+        "kind": {
+          "enum": [
+            "checklist_section",
+            "plan"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^https://github\\.com/\\S+$"
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "^https://github\\.com/\\S+$"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/relation"
+          }
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "accepted"
+          ]
+        }
       }
     },
     "relation": {
-      "type": "object", "additionalProperties": false,
-      "required": ["subject", "target", "type", "disposition", "provenance"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "target",
+        "type",
+        "disposition",
+        "provenance",
+        "decision"
+      ],
       "properties": {
-        "subject": {"type": "string", "minLength": 1},
-        "target": {"type": "string", "minLength": 1},
-        "type": {"enum": ["parent", "blocked_by"]},
-        "disposition": {"enum": ["required", "optional", "deferred", "superseded", "untracked"]},
-        "provenance": {"type": "string", "minLength": 1}
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "alias"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "alias": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "alias"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "alias": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "type": {
+          "enum": [
+            "parent",
+            "blocked_by"
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "required",
+            "optional",
+            "deferred",
+            "superseded",
+            "untracked"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "pattern": "^https://github\\.com/\\S+$"
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "^https://github\\.com/\\S+$"
+        }
       }
     }
   }

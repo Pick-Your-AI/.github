@@ -24,5 +24,14 @@ class SourceConfigTests(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors(invalid)))
 
 
+        for mutate in (lambda x: x.update(schema_version=2),
+                       lambda x: x.update(extra=True),
+                       lambda x: x['sources'][0]['relations'][0].update(extra=True),
+                       lambda x: x['sources'][0].update(decision='   ')):
+            invalid = copy.deepcopy(fixture)
+            mutate(invalid)
+            self.assertTrue(list(validator.iter_errors(invalid)))
+
+
 if __name__ == '__main__':
     unittest.main()
