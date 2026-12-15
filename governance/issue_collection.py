@@ -5,6 +5,8 @@ Results may contain private data and must not be published. A result with unknow
 entries is partial and must not be interpreted as absence.
 """
 from collections import deque
+from itertools import islice
+import copy
 
 try:
     from .router import APIError, GitHub
@@ -32,7 +34,11 @@ class Collection:
     def __init__(self, api=None, max_requests=500, max_nodes=500, max_pages=100):
         if any(type(n) is not int or n < 1 for n in (max_requests, max_nodes, max_pages)):
             raise ValueError("budgets must be positive integers")
-        self.api = api or GitHub()
+        transport = api or GitHub()
+        if type(transport) is not GitHub:
+            raise ValueError("api must be a router.GitHub instance")
+        self.api = copy.copy(transport)
+        self.api.retries = 0
         self.max_requests, self.max_nodes, self.max_pages = max_requests, max_nodes, max_pages
 
     def collect(self, roots):
@@ -41,7 +47,19 @@ class Collection:
         items, repos, edges, unknown = {}, {}, [], []
         queue, queued = deque(), set()
 
+        class Truncated(Exception):
+            pass
+
+        retained = 0
+
+        def admit():
+            nonlocal retained
+            if retained >= self.max_nodes:
+                raise Truncated()
+            retained += 1
+
         def fail(resource, reason):
+            admit()
             unknown.append({"resource": resource, "reason": reason})
 
         def call(query, variables, resource):
@@ -71,13 +89,19 @@ class Collection:
                 fail(source, "inaccessible_or_invalid_node")
                 return None
             alias = {"repository_id": rid, "repository": name, "number": number, "url": url, "source": source}
+            if ident not in items:
+                admit()
             item = items.setdefault(ident, {"id": ident, "observations": []})
             observation = {"state": state, **alias}
             if observation not in item["observations"]:
+                admit()
                 item["observations"].append(observation)
+            if rid not in repos:
+                admit()
             repository = repos.setdefault(rid, {"id": rid, "aliases": []})
             repo_alias = {"name": name, "source": source}
             if repo_alias not in repository["aliases"]:
+                admit()
                 repository["aliases"].append(repo_alias)
             return ident
 
@@ -89,104 +113,116 @@ class Collection:
                     queued.add(ident)
                     queue.append(ident)
 
-        for index, root in enumerate(roots):
-            try:
-                owner, name, number = root["owner"], root["repository"], root["number"]
-                if not all(isinstance(v, str) and v for v in (owner, name)) or type(number) is not int or number < 1:
-                    raise ValueError()
-            except (KeyError, TypeError, ValueError):
-                raise ValueError("root requires owner, repository and positive number") from None
-            resource = f"root:{index}"
-            data = call(LOOKUP, {"owner": owner, "name": name, "number": number}, resource)
-            if data is not None:
+        try:
+            for index, root in enumerate(islice(roots, self.max_nodes + 1)):
+                if index >= self.max_nodes:
+                    raise Truncated()
                 try:
-                    node = data["repository"]["issue"]
-                except (KeyError, TypeError):
-                    node = None
-                # A lookup at a changed location is not proof of a transfer.
+                    owner, name, number = root["owner"], root["repository"], root["number"]
+                    if not all(isinstance(v, str) and v for v in (owner, name)) or type(number) is not int or number < 1:
+                        raise ValueError()
+                except (KeyError, TypeError, ValueError):
+                    raise ValueError("root requires owner, repository and positive number") from None
+                resource = f"root:{index}"
+                data = call(LOOKUP, {"owner": owner, "name": name, "number": number}, resource)
+                if data is not None:
+                    try:
+                        node = data["repository"]["issue"]
+                    except (KeyError, TypeError):
+                        node = None
+                    # A lookup at a changed location is not proof of a transfer.
+                    try:
+                        actual = node["repository"]["nameWithOwner"]
+                        same_location = actual.casefold() == f"{owner}/{name}".casefold() and node["number"] == number
+                        expected = root.get("expected_id")
+                        equivalent = isinstance(expected, str) and expected and expected == node["id"]
+                        if expected is not None and (not isinstance(expected, str) or not expected):
+                            raise ValueError("expected_id must be a nonempty string")
+                        if expected is not None and not equivalent:
+                            fail(resource, "identity_mismatch")
+                            continue
+                        if not same_location and not equivalent:
+                            fail(resource, "unresolved_alias")
+                            continue
+                    except (KeyError, TypeError):
+                        fail(resource, "inaccessible_or_invalid_node")
+                        continue
+                    ident = observe(node, resource)
+                    if ident:
+                        alias = {"repository": f"{owner}/{name}", "number": number, "source": resource,
+                                 "evidence": "matching_node_id" if equivalent else "same_location"}
+                        aliases = items[ident].setdefault("requested_aliases", [])
+                        if alias not in aliases:
+                            admit()
+                            aliases.append(alias)
+                        enqueue(ident, resource)
+
+            edge_observations = 0
+            while queue:
+                ident = queue.popleft()
+                resource = f"issue:{ident}"
+                data = call(NODE, {"id": ident}, resource)
+                if data is None:
+                    continue
                 try:
-                    actual = node["repository"]["nameWithOwner"]
-                    same_location = actual.casefold() == f"{owner}/{name}".casefold() and node["number"] == number
-                    expected = root.get("expected_id")
-                    equivalent = isinstance(expected, str) and expected and expected == node["id"]
-                    if expected is not None and (not isinstance(expected, str) or not expected):
-                        raise ValueError("expected_id must be a nonempty string")
-                    if expected is not None and not equivalent:
-                        fail(resource, "identity_mismatch")
-                        continue
-                    if not same_location and not equivalent:
-                        fail(resource, "unresolved_alias")
-                        continue
-                except (KeyError, TypeError):
+                    node = data["node"]
+                    if node["id"] != ident:
+                        raise ValueError()
+                    parent = node["parent"]
+                except (KeyError, TypeError, ValueError):
                     fail(resource, "inaccessible_or_invalid_node")
                     continue
-                ident = observe(node, resource)
-                if ident:
-                    alias = {"repository": f"{owner}/{name}", "number": number, "source": resource,
-                             "evidence": "matching_node_id" if equivalent else "same_location"}
-                    aliases = items[ident].setdefault("requested_aliases", [])
-                    if alias not in aliases:
-                        aliases.append(alias)
-                    enqueue(ident, resource)
-
-        while queue:
-            ident = queue.popleft()
-            resource = f"issue:{ident}"
-            data = call(NODE, {"id": ident}, resource)
-            if data is None:
-                continue
-            try:
-                node = data["node"]
-                if node["id"] != ident:
-                    raise ValueError()
-                parent = node["parent"]
-            except (KeyError, TypeError, ValueError):
-                fail(resource, "inaccessible_or_invalid_node")
-                continue
-            if observe(node, resource) is None:
-                continue
-            if parent is not None:
-                pid = observe(parent, resource + ":parent")
-                if pid:
-                    edges.append({"from": ident, "to": pid, "type": "parent", "source": resource})
-                    enqueue(pid, resource + ":parent")
-            for relation, query in QUERIES.items():
-                cursor, seen, related_ids = None, set(), set()
-                for page in range(1, self.max_pages + 1):
-                    page_resource = f"{resource}:{relation}:page:{page}"
-                    variables = {"id": ident}
-                    if cursor is not None:
-                        variables["cursor"] = cursor
-                    data = call(query, variables, page_resource)
-                    if data is None:
-                        break
-                    try:
-                        node = data["node"]
-                        conn = node[relation]
-                        nodes, info = conn["nodes"], conn["pageInfo"]
-                        more, next_cursor = info["hasNextPage"], info["endCursor"]
-                        if node["id"] != ident or not isinstance(nodes, list) or type(more) is not bool:
-                            raise ValueError()
-                    except (KeyError, TypeError, ValueError):
-                        fail(page_resource, "invalid_page")
-                        break
-                    for related in nodes:
-                        target = observe(related, page_resource)
-                        if target:
-                            if target in related_ids:
-                                fail(page_resource, "duplicate_identity")
-                                continue
-                            related_ids.add(target)
-                            edges.append({"from": ident, "to": target, "type": relation, "source": page_resource})
-                            enqueue(target, page_resource)
-                    if not more:
-                        break
-                    if not isinstance(next_cursor, str) or not next_cursor or next_cursor in seen:
-                        fail(page_resource, "invalid_cursor")
-                        break
-                    seen.add(next_cursor)
-                    cursor = next_cursor
-                else:
-                    fail(f"{resource}:{relation}", "page_budget")
+                if observe(node, resource) is None:
+                    continue
+                if parent is not None:
+                    pid = observe(parent, resource + ":parent")
+                    if pid:
+                        admit()
+                        edges.append({"from": ident, "to": pid, "type": "parent", "source": resource})
+                        enqueue(pid, resource + ":parent")
+                for relation, query in QUERIES.items():
+                    cursor, seen, related_ids = None, set(), set()
+                    for page in range(1, self.max_pages + 1):
+                        page_resource = f"{resource}:{relation}:page:{page}"
+                        variables = {"id": ident}
+                        if cursor is not None:
+                            variables["cursor"] = cursor
+                        data = call(query, variables, page_resource)
+                        if data is None:
+                            break
+                        try:
+                            node = data["node"]
+                            conn = node[relation]
+                            nodes, info = conn["nodes"], conn["pageInfo"]
+                            more, next_cursor = info["hasNextPage"], info["endCursor"]
+                            if node["id"] != ident or not isinstance(nodes, list) or type(more) is not bool:
+                                raise ValueError()
+                        except (KeyError, TypeError, ValueError):
+                            fail(page_resource, "invalid_page")
+                            break
+                        for related in nodes:
+                            edge_observations += 1
+                            if edge_observations > self.max_nodes:
+                                raise Truncated()
+                            target = observe(related, page_resource)
+                            if target:
+                                if target in related_ids:
+                                    fail(page_resource, "duplicate_identity")
+                                    continue
+                                related_ids.add(target)
+                                admit()
+                                edges.append({"from": ident, "to": target, "type": relation, "source": page_resource})
+                                enqueue(target, page_resource)
+                        if not more:
+                            break
+                        if not isinstance(next_cursor, str) or not next_cursor or next_cursor in seen:
+                            fail(page_resource, "invalid_cursor")
+                            break
+                        seen.add(next_cursor)
+                        cursor = next_cursor
+                    else:
+                        fail(f"{resource}:{relation}", "page_budget")
+        except Truncated:
+            unknown.append({"resource": "collection", "reason": "retention_budget"})
         return {"complete": not unknown, "items": items, "repositories": repos,
                 "edges": edges, "unknown": unknown, "requests": self.requests}

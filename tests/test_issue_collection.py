@@ -73,6 +73,32 @@ class CollectionTests(unittest.TestCase):
         self.assertNotIn("org/new", json.dumps(result["unknown"]))
         self.assertNotIn("https://", json.dumps(result["unknown"]))
 
+    def test_retention_stops_high_fanout(self):
+        item = issue()
+        children = [issue("I" + str(i), number=i) for i in range(2, 40)]
+        result, runner = self.collect([lookup(item), node(item), page("subIssues", children)], max_nodes=12)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][-1]["reason"], "retention_budget")
+        self.assertLessEqual(len(result["items"]), 12)
+        self.assertEqual(len(runner.calls), 3)
+
+    def test_many_roots_stop(self):
+        runner = Runner([lookup(None)] * 10)
+        roots = [{"owner": "x", "repository": "y", "number": 1}] * 100
+        result = Collection(GitHub(runner=runner, retries=0), max_nodes=3).collect(roots)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][-1]["reason"], "retention_budget")
+        self.assertLessEqual(len(runner.calls), 3)
+
+    def test_transport_retries_are_disabled_without_changing_caller(self):
+        runner = Runner([429])
+        api = GitHub(runner=runner, retries=2, sleeper=lambda _: None)
+        result = Collection(api, max_requests=1).collect(self.root)
+        self.assertEqual(api.retries, 2)
+        self.assertEqual(len(runner.calls), 1)
+        self.assertEqual(result["requests"], 1)
+        self.assertFalse(result["complete"])
+
     def test_rate_limit_and_partial_are_unknown(self):
         item = issue()
         result, _ = self.collect([lookup(item), node(item), page("subIssues", more=True, cursor="c1"), 429, page("blockedBy")])
