@@ -1,0 +1,192 @@
+"""Bounded, read-only GitHub issue relationship collection.
+
+IDs are GitHub node IDs; a changed location alone does not prove identity.
+Results may contain private data and must not be published. A result with unknown
+entries is partial and must not be interpreted as absence.
+"""
+from collections import deque
+
+try:
+    from .router import APIError, GitHub
+except ImportError:  # Direct local invocation from governance/
+    from router import APIError, GitHub
+
+FIELDS = "id number state url repository { id nameWithOwner }"
+LOOKUP = """query CollectionLookup($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) { id nameWithOwner issue(number: $number) { %s } }
+}""" % FIELDS
+NODE = """query CollectionNode($id: ID!) {
+  node(id: $id) { ... on Issue { %s parent { %s } } }
+}""" % (FIELDS, FIELDS)
+QUERIES = {
+    relation: ("query CollectionPage($id: ID!, $cursor: String) { node(id: $id) { "
+               "... on Issue { id %s(first: 100, after: $cursor) { nodes { %s } "
+               "pageInfo { hasNextPage endCursor } } } } }" % (relation, FIELDS))
+    for relation in ("subIssues", "blockedBy")
+}
+
+
+class Collection:
+    """Collect roots and reachable parent, child and blocker edges within budgets."""
+
+    def __init__(self, api=None, max_requests=500, max_nodes=500, max_pages=100):
+        if any(type(n) is not int or n < 1 for n in (max_requests, max_nodes, max_pages)):
+            raise ValueError("budgets must be positive integers")
+        self.api = api or GitHub()
+        self.max_requests, self.max_nodes, self.max_pages = max_requests, max_nodes, max_pages
+
+    def collect(self, roots):
+        # Each invocation has independent budgets and state.
+        self.requests = 0
+        items, repos, edges, unknown = {}, {}, [], []
+        queue, queued = deque(), set()
+
+        def fail(resource, reason):
+            unknown.append({"resource": resource, "reason": reason})
+
+        def call(query, variables, resource):
+            if self.requests >= self.max_requests:
+                fail(resource, "request_budget")
+                return None
+            self.requests += 1
+            args = ["graphql", "--method", "POST", "-f", f"query={query}"]
+            for key, value in variables.items():
+                args.extend(["-F" if key == "number" else "-f", f"{key}={value}"])
+            try:
+                return self.api._call(args, resource)["data"]
+            except APIError as exc:
+                fail(resource, exc.category)
+            except (KeyError, TypeError):
+                fail(resource, "invalid_response")
+            return None
+
+        def observe(node, source):
+            try:
+                ident, number, state, url = node["id"], node["number"], node["state"], node["url"]
+                repo = node["repository"]
+                rid, name = repo["id"], repo["nameWithOwner"]
+                if not all(isinstance(v, str) and v for v in (ident, state, url, rid, name)) or type(number) is not int or number < 1:
+                    raise ValueError()
+            except (KeyError, TypeError, ValueError):
+                fail(source, "inaccessible_or_invalid_node")
+                return None
+            alias = {"repository_id": rid, "repository": name, "number": number, "url": url, "source": source}
+            item = items.setdefault(ident, {"id": ident, "observations": []})
+            observation = {"state": state, **alias}
+            if observation not in item["observations"]:
+                item["observations"].append(observation)
+            repository = repos.setdefault(rid, {"id": rid, "aliases": []})
+            repo_alias = {"name": name, "source": source}
+            if repo_alias not in repository["aliases"]:
+                repository["aliases"].append(repo_alias)
+            return ident
+
+        def enqueue(ident, source):
+            if ident not in queued:
+                if len(queued) >= self.max_nodes:
+                    fail(source, "node_budget")
+                else:
+                    queued.add(ident)
+                    queue.append(ident)
+
+        for index, root in enumerate(roots):
+            try:
+                owner, name, number = root["owner"], root["repository"], root["number"]
+                if not all(isinstance(v, str) and v for v in (owner, name)) or type(number) is not int or number < 1:
+                    raise ValueError()
+            except (KeyError, TypeError, ValueError):
+                raise ValueError("root requires owner, repository and positive number") from None
+            resource = f"root:{index}"
+            data = call(LOOKUP, {"owner": owner, "name": name, "number": number}, resource)
+            if data is not None:
+                try:
+                    node = data["repository"]["issue"]
+                except (KeyError, TypeError):
+                    node = None
+                # A lookup at a changed location is not proof of a transfer.
+                try:
+                    actual = node["repository"]["nameWithOwner"]
+                    same_location = actual.casefold() == f"{owner}/{name}".casefold() and node["number"] == number
+                    expected = root.get("expected_id")
+                    equivalent = isinstance(expected, str) and expected and expected == node["id"]
+                    if expected is not None and (not isinstance(expected, str) or not expected):
+                        raise ValueError("expected_id must be a nonempty string")
+                    if expected is not None and not equivalent:
+                        fail(resource, "identity_mismatch")
+                        continue
+                    if not same_location and not equivalent:
+                        fail(resource, "unresolved_alias")
+                        continue
+                except (KeyError, TypeError):
+                    fail(resource, "inaccessible_or_invalid_node")
+                    continue
+                ident = observe(node, resource)
+                if ident:
+                    alias = {"repository": f"{owner}/{name}", "number": number, "source": resource,
+                             "evidence": "matching_node_id" if equivalent else "same_location"}
+                    aliases = items[ident].setdefault("requested_aliases", [])
+                    if alias not in aliases:
+                        aliases.append(alias)
+                    enqueue(ident, resource)
+
+        while queue:
+            ident = queue.popleft()
+            resource = f"issue:{ident}"
+            data = call(NODE, {"id": ident}, resource)
+            if data is None:
+                continue
+            try:
+                node = data["node"]
+                if node["id"] != ident:
+                    raise ValueError()
+                parent = node["parent"]
+            except (KeyError, TypeError, ValueError):
+                fail(resource, "inaccessible_or_invalid_node")
+                continue
+            if observe(node, resource) is None:
+                continue
+            if parent is not None:
+                pid = observe(parent, resource + ":parent")
+                if pid:
+                    edges.append({"from": ident, "to": pid, "type": "parent", "source": resource})
+                    enqueue(pid, resource + ":parent")
+            for relation, query in QUERIES.items():
+                cursor, seen, related_ids = None, set(), set()
+                for page in range(1, self.max_pages + 1):
+                    page_resource = f"{resource}:{relation}:page:{page}"
+                    variables = {"id": ident}
+                    if cursor is not None:
+                        variables["cursor"] = cursor
+                    data = call(query, variables, page_resource)
+                    if data is None:
+                        break
+                    try:
+                        node = data["node"]
+                        conn = node[relation]
+                        nodes, info = conn["nodes"], conn["pageInfo"]
+                        more, next_cursor = info["hasNextPage"], info["endCursor"]
+                        if node["id"] != ident or not isinstance(nodes, list) or type(more) is not bool:
+                            raise ValueError()
+                    except (KeyError, TypeError, ValueError):
+                        fail(page_resource, "invalid_page")
+                        break
+                    for related in nodes:
+                        target = observe(related, page_resource)
+                        if target:
+                            if target in related_ids:
+                                fail(page_resource, "duplicate_identity")
+                                continue
+                            related_ids.add(target)
+                            edges.append({"from": ident, "to": target, "type": relation, "source": page_resource})
+                            enqueue(target, page_resource)
+                    if not more:
+                        break
+                    if not isinstance(next_cursor, str) or not next_cursor or next_cursor in seen:
+                        fail(page_resource, "invalid_cursor")
+                        break
+                    seen.add(next_cursor)
+                    cursor = next_cursor
+                else:
+                    fail(f"{resource}:{relation}", "page_budget")
+        return {"complete": not unknown, "items": items, "repositories": repos,
+                "edges": edges, "unknown": unknown, "requests": self.requests}

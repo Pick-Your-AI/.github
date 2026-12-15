@@ -1,0 +1,105 @@
+import json
+import subprocess
+import unittest
+
+from governance.issue_collection import Collection
+from governance.router import GitHub
+
+
+def issue(ident="I1", name="org/new", number=2):
+    return {"id": ident, "number": number, "state": "OPEN", "url": f"https://github.com/{name}/issues/{number}",
+            "repository": {"id": "R1", "nameWithOwner": name}}
+
+
+class Runner:
+    def __init__(self, responses):
+        self.responses = iter(responses)
+        self.calls = []
+
+    def __call__(self, args, **kwargs):
+        self.calls.append(args)
+        value = next(self.responses)
+        if isinstance(value, int):
+            return subprocess.CompletedProcess(args, 1, "", f"HTTP {value}")
+        return subprocess.CompletedProcess(args, 0, json.dumps(value), "")
+
+
+def lookup(node):
+    return {"data": {"repository": {"id": "R1", "nameWithOwner": "org/new", "issue": node}}}
+
+
+def node(value, parent=None):
+    return {"data": {"node": {**value, "parent": parent}}}
+
+
+def page(relation, nodes=(), more=False, cursor=None):
+    return {"data": {"node": {"id": "I1", relation: {"nodes": list(nodes), "pageInfo": {"hasNextPage": more, "endCursor": cursor}}}}}
+
+
+class CollectionTests(unittest.TestCase):
+    root = [{"owner": "org", "repository": "old", "number": 1, "expected_id": "I1"}]
+
+    def collect(self, responses, **kwargs):
+        runner = Runner(responses)
+        result = Collection(GitHub(runner=runner, retries=0), **kwargs).collect(self.root)
+        return result, runner
+
+    def test_lookup_transfer_and_complete_pages(self):
+        item = issue()
+        result, runner = self.collect([lookup(item), node(item), page("subIssues", more=True, cursor="c1"),
+                                       page("subIssues"), page("blockedBy")])
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["items"]["I1"]["requested_aliases"][0]["repository"], "org/old")
+        self.assertEqual(result["items"]["I1"]["observations"][0]["repository"], "org/new")
+        self.assertEqual(result["repositories"]["R1"]["id"], "R1")
+        self.assertTrue(any("cursor=c1" in arg for arg in runner.calls[3]))
+        self.assertTrue(all("--method" in call and "POST" in call and "graphql" in call for call in runner.calls))
+
+    def test_ambiguous_transfer_is_unknown_without_alias_or_names(self):
+        runner = Runner([lookup(issue())])
+        roots = [{"owner": "private", "repository": "old", "number": 1}]
+        result = Collection(GitHub(runner=runner, retries=0)).collect(roots)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"], [{"resource": "root:0", "reason": "unresolved_alias"}])
+        self.assertEqual(result["items"], {})
+        self.assertNotIn("private", json.dumps(result))
+        self.assertNotIn("https://", json.dumps(result))
+
+    def test_unavailable_relationship_does_not_expose_name(self):
+        item = issue()
+        result, _ = self.collect([lookup(item), node(item), 403, page("blockedBy")])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][0]["reason"], "access_denied")
+        self.assertNotIn("org/new", json.dumps(result["unknown"]))
+        self.assertNotIn("https://", json.dumps(result["unknown"]))
+
+    def test_rate_limit_and_partial_are_unknown(self):
+        item = issue()
+        result, _ = self.collect([lookup(item), node(item), page("subIssues", more=True, cursor="c1"), 429, page("blockedBy")])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][0]["reason"], "rate_limited")
+
+    def test_inaccessible_node_and_budget_are_unknown(self):
+        result, _ = self.collect([lookup(None)])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][0]["reason"], "inaccessible_or_invalid_node")
+        item = issue()
+        result, _ = self.collect([lookup(item)], max_requests=1)
+        self.assertEqual(result["unknown"][0]["reason"], "request_budget")
+
+    def test_cursor_and_page_budget_fail_closed(self):
+        item = issue()
+        result, _ = self.collect([lookup(item), node(item), page("subIssues", more=True, cursor="c"), page("blockedBy")], max_pages=1)
+        self.assertIn("page_budget", [x["reason"] for x in result["unknown"]])
+        result, _ = self.collect([lookup(item), node(item), page("subIssues", more=True), page("blockedBy")])
+        self.assertIn("invalid_cursor", [x["reason"] for x in result["unknown"]])
+
+    def test_null_related_node_is_unknown(self):
+        item = issue()
+        result, _ = self.collect([lookup(item), node(item), page("subIssues", [None]), page("blockedBy")])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["unknown"][0]["reason"], "inaccessible_or_invalid_node")
+
+
+if __name__ == "__main__":
+    unittest.main()
