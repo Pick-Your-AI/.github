@@ -88,6 +88,12 @@ class CollectionTests(unittest.TestCase):
             with self.subTest(budget=budget):
                 result, _ = self.collect([lookup(item)], max_nodes=budget, max_requests=1)
                 self.assertFalse(result["complete"])
+                expected = 0 if budget < 4 else 1
+                self.assertEqual(len(result["items"]), expected)
+                self.assertEqual(len(result["repositories"]), expected)
+                if budget == 4:
+                    self.assertEqual(len(result["items"]["I1"]["observations"]), 1)
+                    self.assertEqual(len(result["repositories"]["R1"]["aliases"]), 1)
                 self.assertTrue(all(v["observations"] for v in result["items"].values()))
                 self.assertTrue(all(v["aliases"] for v in result["repositories"].values()))
                 self.assertTrue(all(v.get("requested_aliases", [True]) for v in result["items"].values()))

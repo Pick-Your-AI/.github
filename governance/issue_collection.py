@@ -106,7 +106,7 @@ class Collection:
                 repository["aliases"].append(repo_alias)
             return ident
 
-        def enqueue(ident, source):
+        def enqueue(ident):
             if ident not in queued:
                 queued.add(ident)
                 queue.append(ident)
@@ -153,7 +153,7 @@ class Collection:
                         if alias not in aliases:
                             admit()
                             items[ident].setdefault("requested_aliases", []).append(alias)
-                        enqueue(ident, resource)
+                        enqueue(ident)
 
             edge_observations = 0
             while queue:
@@ -177,7 +177,7 @@ class Collection:
                     if pid:
                         admit()
                         edges.append({"from": ident, "to": pid, "type": "parent", "source": resource})
-                        enqueue(pid, resource + ":parent")
+                        enqueue(pid)
                 for relation, query in QUERIES.items():
                     cursor, seen, related_ids = None, set(), set()
                     for page in range(1, self.max_pages + 1):
@@ -210,7 +210,7 @@ class Collection:
                                 related_ids.add(target)
                                 admit()
                                 edges.append({"from": ident, "to": target, "type": relation, "source": page_resource})
-                                enqueue(target, page_resource)
+                                enqueue(target)
                         if not more:
                             break
                         if not isinstance(next_cursor, str) or not next_cursor or next_cursor in seen:
