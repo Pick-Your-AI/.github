@@ -22,7 +22,7 @@
         },
         {
           "subject": {
-            "id": "I_subject",
+            "id": "I_target0",
             "alias": "example/project#3"
           },
           "target": {
@@ -36,7 +36,8 @@
         }
       ],
       "repository_id": "R_synthetic",
-      "status": "accepted"
+      "status": "accepted",
+      "section": "Work"
     }
   ],
   "schema_version": 1

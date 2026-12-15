@@ -24,6 +24,17 @@ class SourceConfigTests(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors(invalid)))
 
 
+        missing_section = copy.deepcopy(fixture)
+        del missing_section['sources'][0]['section']
+        self.assertTrue(list(validator.iter_errors(missing_section)))
+        missing_section['sources'][0]['kind'] = 'plan'
+        self.assertEqual([], list(validator.iter_errors(missing_section)))
+        aliases = {}
+        for relation in fixture['sources'][0]['relations']:
+            for endpoint in ('subject', 'target'):
+                item = relation[endpoint]
+                self.assertEqual(item['id'], aliases.setdefault(item['alias'], item['id']))
+
         for mutate in (lambda x: x.update(schema_version=2),
                        lambda x: x.update(extra=True),
                        lambda x: x['sources'][0]['relations'][0].update(extra=True),

@@ -9,3 +9,5 @@ The proposed collector interface is `governance.issue_collection.Collection(api=
 Run `python3 -m unittest discover -s tests -p test_issue_graph_config.py -v` after installing `tests/requirements.txt`. This validates inert fixtures, not source truth or live acceptance.
 
 Declarations carry repository and issue node IDs with human-readable aliases. IDs must be independently established: an alias change alone does not prove a transfer or identity. An ambiguous or inaccessible alias remains unknown pending resolution. Each source is marked candidate or accepted with a decision URL; candidate sources must not be treated as accepted expectations. Each relation carries its own decision and provenance URLs, including exceptions. Schema validation checks shape, not whether IDs or decisions are authentic.
+
+A `checklist_section` source must name the exact heading in `section`; `location` identifies the issue containing it. A missing or ambiguous heading is unknown, not an empty checklist. The fixture tests run on Python 3.12; Python 3.14 compatibility of the pinned test library is unverified and remains a follow-up.

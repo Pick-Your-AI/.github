@@ -64,8 +64,31 @@
             "candidate",
             "accepted"
           ]
+        },
+        "section": {
+          "type": "string",
+          "pattern": "\\S"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "checklist_section"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "section"
+            ]
+          }
+        }
+      ]
     },
     "relation": {
       "type": "object",
