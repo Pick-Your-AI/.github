@@ -20,7 +20,8 @@ Usage (operator or the gated workflow; GH_TOKEN is the read-only collector):
       [--private-register FILE] [--intake-repository OWNER/REPO] \
       [--public-output docs/organization/lifecycle/coverage.json]
   python governance/repository_lifecycle.py event --state DIR --event repository \
-      --delivery ID --payload FILE [--private-register FILE] [...]
+      --delivery ID --payload FILE --signature X-HUB-SIGNATURE-256 \
+      [--private-register FILE] [...]
 """
 from __future__ import annotations
 
@@ -59,13 +60,20 @@ VOCABULARY = {'handback', 'private_route', 'exempt', 'pending'}
 REPOSITORY_ACTIONS = {'created', 'deleted', 'archived', 'unarchived', 'edited', 'renamed',
                       'transferred', 'publicized', 'privatized'}
 INTAKE_LABEL = 'repository-lifecycle'
+KNOWLEDGE_BASE = 'Pick-Your-AI/pick-your-ai-knowledge-base'
 MARKER = re.compile(r'<!-- repository-lifecycle id=(\d+) fingerprint=([0-9a-f]{64}) -->')
+LOCK = 'lifecycle.lock'
 NAME = re.compile(r'[A-Za-z0-9_.-]{1,100}')
 DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 class LifecycleError(router.RoutingError):
-    """Message is fixed text or IDs; never private names or API payloads."""
+    """Message is fixed text, public IDs or register positions; never private names,
+    private repository IDs or API payloads (workflow logs here are public)."""
+
+
+class DeliveryConflict(LifecycleError):
+    """A delivery ID arrived again with different content."""
 
 
 # ---------------------------------------------------------------- register
@@ -146,7 +154,7 @@ def validate_register(register, visibility='public', organization_id=None):
         where = f'register.repositories[{index}]'
         validate_record(record, where, visibility)
         if record['id'] in ids:
-            raise LifecycleError(f'{where}: duplicate repository ID {record["id"]}')
+            raise LifecycleError(f'{where}: duplicate repository ID')
         ids.add(record['id'])
         for name in (record['name'], *record['aliases']):
             if name.lower() in names:
@@ -162,7 +170,7 @@ def combined(public, private):
             raise LifecycleError('Registers belong to different organizations')
         for r in private['repositories']:
             if r['id'] in records:
-                raise LifecycleError(f'Repository ID {r["id"]} is in both registers')
+                raise LifecycleError('A repository ID is recorded in both registers')
             records[r['id']] = ('private', r)
     names = {}
     for _, (_, r) in records.items():
@@ -209,14 +217,17 @@ def process_inventories(api):
     result = {}
     try:
         adopters = json.loads(_file(api, 'Pick-Your-AI/pick-your-ai-brand-kit', 'adopters.json'))
-        result['brand_adopters'] = {'names': adopters.get('repositories', []),
-                                    'ids': adopters.get('private_repository_ids', [])}
+        names = adopters.get('repositories', [])
+        ids = adopters.get('private_repository_ids', [])
+        if not isinstance(names, list) or not isinstance(ids, list):
+            raise LifecycleError('Invalid adopters list')
+        result['brand_adopters'] = {'names': names, 'ids': ids}
     except Exception:
         result['brand_adopters'] = None
     try:
-        codeowners = _file(api, 'Pick-Your-AI/Knowledge-Base', '.github/CODEOWNERS')
-        tracker = json.loads(_file(api, 'Pick-Your-AI/Knowledge-Base', 'dictionary/epics.json'))['tracker']
-        body = api.get(f'repos/Pick-Your-AI/Knowledge-Base/issues/{int(tracker)}')['body'] or ''
+        codeowners = _file(api, KNOWLEDGE_BASE, '.github/CODEOWNERS')
+        tracker = json.loads(_file(api, KNOWLEDGE_BASE, 'dictionary/epics.json'))['tracker']
+        body = api.get(f'repos/{KNOWLEDGE_BASE}/issues/{int(tracker)}')['body'] or ''
         result['vocabulary'] = vocabulary_inventory(codeowners, body)
     except Exception:
         result['vocabulary'] = None
@@ -446,8 +457,9 @@ class LedgerStore:
             return 'created'
         if current['fingerprint'] == item['fingerprint'] and current['state'] == state:
             return 'unchanged'
+        reopened = state == 'open' and current.get('state') == 'resolved'
         current.update({'fingerprint': item['fingerprint'], 'state': state, 'updated_at': at})
-        return 'reopened' if state == 'open' and current.get('state') == 'resolved' else ('resolved' if state == 'resolved' else 'updated')
+        return 'reopened' if reopened else ('resolved' if state == 'resolved' else 'updated')
 
     def save(self):
         router.atomic_write(self.path, router.dump(self.data), private=True)
@@ -463,7 +475,8 @@ class IssueStore:
     def __init__(self, api, repository, writer):
         if not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+', repository):
             raise LifecycleError('Invalid intake repository')
-        if api.get('repos/' + repository).get('private') is not True:
+        destination = api.get('repos/' + repository)
+        if destination.get('private') is not True or destination.get('visibility', 'private') != 'private':
             raise LifecycleError('Intake destination must be a private repository')
         self.api, self.repository, self.writer = api, repository, writer
         self.issues = {}
@@ -475,7 +488,11 @@ class IssueStore:
             return None
         if INTAKE_LABEL not in {l['name'] for l in issue.get('labels', [])}:
             return None
-        match = MARKER.search(issue.get('body') or '')
+        # Only the intake App writes items: a person who can label issues must not be
+        # able to plant a look-alike that takes over an item.
+        if (issue.get('user') or {}).get('type') != 'Bot':
+            return None
+        match = MARKER.match(issue.get('body') or '')
         if not match:
             return None
         return int(match.group(1)), {'number': issue['number'], 'fingerprint': match.group(2), 'state': issue['state']}
@@ -493,7 +510,13 @@ class IssueStore:
             rid, number = int(rid), int(number)
             if number in found.get(rid, {}):
                 continue
-            parsed = self._parse(self.api.get(f'repos/{self.repository}/issues/{number}'))
+            try:
+                issue = self.api.get(f'repos/{self.repository}/issues/{number}')
+            except router.APIError as error:
+                if error.status in (404, 410):
+                    continue  # deleted or transferred: the listing decides from here on
+                raise
+            parsed = self._parse(issue)
             if parsed and parsed[0] == rid:
                 found.setdefault(rid, {})[number] = parsed[1]
         for rid, items in found.items():
@@ -561,9 +584,10 @@ def gh_writer(method, endpoint, fields, runner=None):
     if method not in ('POST', 'PATCH') or not re.fullmatch(r'repos/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/issues(/\d+)?', endpoint):
         raise LifecycleError('Unsupported intake write')
     env = dict(os.environ)
-    if env.get('PYA_INTAKE_TOKEN'):
+    if not env.get('PYA_INTAKE_TOKEN'):
         # The issues-only intake writer, never the read-only collector token.
-        env['GH_TOKEN'] = env.pop('PYA_INTAKE_TOKEN')
+        raise LifecycleError('Intake token missing')
+    env['GH_TOKEN'] = env.pop('PYA_INTAKE_TOKEN')
     result = (runner or subprocess.run)(['gh', 'api', '--method', method, endpoint, '--input', '-'],
                                         input=json.dumps(fields), capture_output=True, text=True, timeout=60, check=False,
                                         env=env)
@@ -592,7 +616,7 @@ def record_delivery(ledger, delivery, event, payload, organization_id):
     previous = ledger.data['deliveries'].get(delivery)
     if previous is not None:
         if previous['fingerprint'] != fingerprint:
-            raise LifecycleError('Delivery ID reused with different content')
+            raise DeliveryConflict('Delivery ID reused with different content')
         if previous['state'] == 'reconciled':
             return 'duplicate'
     ledger.data['deliveries'][delivery] = {'fingerprint': fingerprint, 'repository_id': rid,
@@ -624,7 +648,24 @@ def verified_payload(path, signature, secret=None):
 
 # ---------------------------------------------------------------- run
 
-def run(*, api, state, public_register, private_register, policy, mapping, issue_store=None,
+def run(*, state, **kwargs):
+    """One reconciliation under an exclusive lock on the state directory, so an
+    event run and a scheduled run never interleave ledger updates."""
+    state = Path(state)
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lock = state / LOCK
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError:
+        # Never guess that a lock is stale; an operator removes it after checking.
+        raise LifecycleError('Another reconciliation holds the state lock') from None
+    try:
+        return _run(state=state, **kwargs)
+    finally:
+        lock.rmdir()
+
+
+def _run(*, api, state, public_register, private_register, policy, mapping, issue_store=None,
         public_output=None, delivery=None, inventories=None):
     """One reconciliation. On any failure the last good report and projection stay in place."""
     state = Path(state)
@@ -674,14 +715,16 @@ def run(*, api, state, public_register, private_register, policy, mapping, issue
                 counts[result] = counts.get(result, 0) + 1
         # Counts only: callers may log this in a public workflow run.
         return {'status': 'complete', 'summary': report['summary'], 'intake': counts, 'actions': actions}
-    except Exception:
-        if delivery is not None:
+    except Exception as error:
+        if delivery is not None and not isinstance(error, DeliveryConflict):
             # Record the failed delivery against the last committed ledger, never
             # the failed run's in-memory intake state or scan time.
             try:
                 committed = LedgerStore(ledger.path)
-                entry = committed.data['deliveries'].get(delivery[0]) or ledger.data['deliveries'].get(delivery[0])
-                if entry is not None:
+                kept = committed.data['deliveries'].get(delivery[0])
+                entry = kept or ledger.data['deliveries'].get(delivery[0])
+                # Never downgrade a delivery whose committed state is already reconciled.
+                if entry is not None and (kept or {}).get('state') != 'reconciled':
                     committed.data['deliveries'][delivery[0]] = {**entry, 'state': 'failed'}
                     committed.save()
             except Exception:

@@ -25,10 +25,21 @@ Team roles stay in the escalation policy; this register does not duplicate them,
 
 ## What the reconciler checks
 
-On every run it reads all repositories and Project links through the existing collector, then compares each live ID with its record and with the process inventories: the escalation policy, the public mapping, Project links, the brand kit release list, Knowledge Base CODEOWNERS hand-back paths and the vocabulary tracker rows. Findings include `unregistered`, `renamed`, `public_to_private`, `private_to_public`, `archived`, `not_observed`, `escalation_missing`, `directory_missing`, `project_unlinked`, `project_link_unrecorded`, `brand_release_missing`, `handback_owner_missing` and `handback_row_missing`.
+On every run it reads all repositories and Project links through the existing collector, then compares each live ID with its record and with the process inventories: the escalation policy, the public mapping, Project links, the brand kit release list, Knowledge Base CODEOWNERS hand-back paths and the vocabulary tracker rows. Finding codes:
+
+- Identity and visibility: `unregistered`, `private_register_unavailable`, `renamed`, `renamed_back`, `public_to_private`, `private_to_public`, `visibility_changed`, `archived`, `not_observed`.
+- Escalation and directory: `escalation_missing`, `escalation_register_stale`, `directory_missing`, `directory_unrecorded`.
+- Tracking: `project_unlinked`, `project_link_unrecorded`.
+- Brand kit release list: `brand_release_missing`, `brand_release_unrecorded`, `brand_release_stale_name`, `brand_release_private_name`.
+- Vocabulary hand-back: `handback_owner_missing`, `handback_row_missing`.
+- Decisions: `pending_decision`.
+
+Each finding is an `error` or a `warning`. The projection's `summary.with_errors` counts repositories with at least one error, so a repository with only warnings (for example `project_link_unrecorded`) is not in that count.
 
 - **Idempotent intake.** Each ID has one intake item, found by a hidden `repository-lifecycle id=` marker. A rename or visibility change updates that item; it never opens a second one. An item closes when no actionable drift remains and reopens if drift returns.
 - **Events and polling converge.** A `repository` webhook event (`created`, `deleted`, `archived`, `unarchived`, `edited`, `renamed`, `transferred`, `publicized`, `privatized`) only triggers a full read, so the event and the next periodic scan produce the same item. Duplicate deliveries are suppressed, and a reused delivery ID with different content fails closed. A missed event is caught by the next complete scan.
+- **One run at a time.** A run holds `lifecycle.lock` in its state directory, so an event run and a scheduled run never interleave ledger updates. A run that finds the lock fails; an operator removes a lock left by a killed run after checking that no run is active.
+- **Intake items are App-authored.** Only issues written by an App (the intake writer) whose body opens with the marker count as items, so a look-alike issue cannot take over an ID. An item that was deleted or transferred out of the intake repository is dropped and recreated on the next run.
 - **Failure keeps the last good state.** An incomplete scan or a failed read raises, records a failed status with the last success time, and leaves the last report and projection untouched. A repository is reported `not_observed` only from a complete scan.
 - **Private stays private.** The issue intake refuses a destination that is not private. Workflow logs and summaries carry counts only. The public projection lists only repositories that are public now and publicly registered; all others are counted in `summary.withheld`.
 

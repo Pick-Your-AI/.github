@@ -72,6 +72,7 @@ jobs:
             echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY + REPOSITORY_LIFECYCLE_INTAKE_APP_ID): per-repository findings are not persisted after this run; only counts are reported.'
           fi
       # Issues-only token for the private intake repository; never the read token.
+      # The action revokes this token in its own post step.
       - name: Short-lived intake writer token
         id: intake-token
         if: steps.intake.outputs.name != ''
@@ -118,9 +119,4 @@ jobs:
         if: always() && steps.read-token.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
-        run: gh api --method DELETE installation/token
-      - name: Revoke short-lived intake token
-        if: always() && steps.intake-token.outputs.token != ''
-        env:
-          GH_TOKEN: ${{ steps.intake-token.outputs.token }}
         run: gh api --method DELETE installation/token

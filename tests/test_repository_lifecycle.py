@@ -50,6 +50,7 @@ class FakeAPI:
         self.fail = False
         self.issues = []
         self.intake_private = True
+        self.intake_visibility = 'private'
         self.lag = 0
 
     def get(self, endpoint):
@@ -58,14 +59,17 @@ class FakeAPI:
         if endpoint == 'orgs/Example':
             return {'id': 900, 'login': 'Example'}
         if endpoint == 'repos/Example/intake':
-            return {'private': self.intake_private}
+            return {'private': self.intake_private, 'visibility': self.intake_visibility}
         if endpoint.startswith('repos/Example/intake/issues?state=all&labels=repository-lifecycle'):
             # Simulates the listing lagging behind the newest `self.lag` issues.
             visible = self.issues[:len(self.issues) - self.lag] if self.lag else self.issues
             return copy.deepcopy(visible) if endpoint.endswith('page=1') else []
         if endpoint.startswith('repos/Example/intake/issues/'):
             number = int(endpoint.rsplit('/', 1)[1])
-            return copy.deepcopy(next(i for i in self.issues if i['number'] == number))
+            found = [i for i in self.issues if i['number'] == number]
+            if not found:
+                raise router.APIError(endpoint, 'not_found', 404)
+            return copy.deepcopy(found[0])
         raise AssertionError(endpoint)
 
     def pages(self, endpoint):
@@ -90,7 +94,8 @@ class FakeAPI:
     def writer(self, method, endpoint, fields):
         if method == 'POST':
             issue = {'id': len(self.issues) + 1000, 'number': len(self.issues) + 1, 'state': 'open',
-                     'labels': [{'name': lab} for lab in fields['labels']], 'body': fields['body'], 'title': fields['title']}
+                     'labels': [{'name': lab} for lab in fields['labels']], 'body': fields['body'], 'title': fields['title'],
+                     'user': {'login': 'intake-app[bot]', 'type': 'Bot'}}
             self.issues.append(issue)
             return issue
         number = int(endpoint.rsplit('/', 1)[1])
@@ -436,6 +441,109 @@ class ReviewFixTests(unittest.TestCase):
             lc.gh_writer('POST', 'repos/Example/intake/issues', {'title': 't'}, runner=runner)
         self.assertEqual(seen['GH_TOKEN'], 'synthetic-write')
         self.assertNotIn('PYA_INTAKE_TOKEN', seen)
+
+
+class SecondReviewTests(unittest.TestCase):
+    """Regression tests for the DUET review findings on .github#71."""
+
+    setUp = LifecycleTests.setUp
+    tearDown = LifecycleTests.tearDown
+    run_once = LifecycleTests.run_once
+
+    def add_private_repo(self):
+        self.api.repos.append({'id': 3, 'name': 'new-thing', 'visibility': 'private', 'archived': False, 'fork': False})
+
+    def test_deleted_recorded_issue_does_not_block_later_runs(self):
+        self.add_private_repo()
+        self.run_once()
+        self.assertEqual(len(self.api.issues), 1)
+        self.api.issues.clear()  # deleted or transferred out of the intake repository
+        result = self.run_once()
+        self.assertEqual(result['status'], 'complete')
+        self.assertEqual(len(self.api.issues), 1)
+
+    def test_reused_delivery_id_keeps_the_original_reconciled(self):
+        original = ('d-1', 'repository', event('created', 1))
+        self.run_once(delivery=original)
+        with self.assertRaises(lc.DeliveryConflict):
+            self.run_once(delivery=('d-1', 'repository', event('deleted', 1)))
+        self.assertEqual(self.run_once(delivery=original), {'status': 'duplicate_delivery'})
+
+    def test_look_alike_issue_cannot_take_over_an_item(self):
+        marker = f'<!-- repository-lifecycle id=3 fingerprint={"0" * 64} -->'
+        planted = {'id': 1, 'number': 1, 'state': 'open', 'title': 'planted', 'body': marker + '\n',
+                   'labels': [{'name': lc.INTAKE_LABEL}], 'user': {'login': 'someone', 'type': 'User'}}
+        self.api.issues.append(copy.deepcopy(planted))
+        self.add_private_repo()
+        self.run_once()
+        self.run_once()
+        bot = [i for i in self.api.issues if i['user']['type'] == 'Bot']
+        self.assertEqual(len(bot), 1)
+        self.assertEqual(bot[0]['state'], 'open')
+        self.assertEqual(self.api.issues[0], planted)
+        # The marker must open the body, even on an App-authored issue.
+        late = {**planted, 'body': 'note\n' + marker, 'user': {'login': 'intake-app[bot]', 'type': 'Bot'}}
+        self.assertIsNone(lc.IssueStore(self.api, 'Example/intake', self.api.writer)._parse(late))
+
+    def test_register_errors_never_print_repository_ids(self):
+        both = copy.deepcopy(self.private)
+        both['repositories'][0]['id'] = 1
+        with self.assertRaises(lc.LifecycleError) as caught:
+            lc.combined(self.public, both)
+        self.assertFalse(any(ch.isdigit() for ch in lc.safe_detail(caught.exception)))
+        twice = copy.deepcopy(self.private)
+        twice['repositories'].append(copy.deepcopy(twice['repositories'][0]))
+        twice['repositories'][1]['name'] = 'other-ops'
+        with self.assertRaises(lc.LifecycleError) as caught:
+            lc.validate_register(twice, 'private', 900)
+        self.assertNotIn('2', lc.safe_detail(caught.exception).split(':', 1)[1])
+
+    def test_concurrent_runs_are_refused_and_the_lock_is_released(self):
+        self.run_once()
+        self.assertFalse((self.state / lc.LOCK).exists())
+        (self.state / lc.LOCK).mkdir()
+        with self.assertRaises(lc.LifecycleError):
+            self.run_once()
+
+    def test_ledger_reports_a_reopened_item(self):
+        ledger = lc.LedgerStore(Path(self.tmp.name) / 'l.json')
+        item = {'id': 7, 'open': True, 'fingerprint': 'a'}
+        self.assertEqual(ledger.upsert(item, 't1'), 'created')
+        self.assertEqual(ledger.upsert({**item, 'open': False}, 't2'), 'resolved')
+        self.assertEqual(ledger.upsert({**item, 'fingerprint': 'b'}, 't3'), 'reopened')
+
+    def test_issue_store_refuses_internal_destination(self):
+        self.api.intake_visibility = 'internal'
+        with self.assertRaises(lc.LifecycleError):
+            lc.IssueStore(self.api, 'Example/intake', self.api.writer)
+
+    def test_intake_writer_refuses_without_its_token(self):
+        from unittest.mock import patch
+        def runner(args, **kwargs):
+            raise AssertionError('must not run')
+        with patch.dict('os.environ', {'GH_TOKEN': 'synthetic-read'}, clear=True):
+            with self.assertRaises(lc.LifecycleError):
+                lc.gh_writer('POST', 'repos/Example/intake/issues', {'title': 't'}, runner=runner)
+
+    def test_inventories_read_current_names_and_lists(self):
+        import base64 as b64
+        seen = []
+        files = {'adopters.json': json.dumps({'repositories': ['alpha']}),
+                 '.github/CODEOWNERS': '/vocab/alpha.yaml @owner\n',
+                 'dictionary/epics.json': json.dumps({'tracker': 9})}
+        class InventoryAPI:
+            def get(self, endpoint):
+                seen.append(endpoint)
+                if '/issues/' in endpoint:
+                    return {'body': '- [x] `alpha`'}
+                path = endpoint.split('/contents/', 1)[1]
+                return {'encoding': 'base64', 'content': b64.b64encode(files[path].encode()).decode()}
+        result = lc.process_inventories(InventoryAPI())
+        self.assertEqual(result['vocabulary']['tracker_rows'], ['alpha'])
+        self.assertTrue(all('Knowledge-Base' not in e for e in seen))
+        self.assertTrue(any(e.startswith('repos/' + lc.KNOWLEDGE_BASE) for e in seen))
+        files['adopters.json'] = json.dumps({'repositories': 'alpha'})
+        self.assertIsNone(lc.process_inventories(InventoryAPI())['brand_adopters'])
 
 
 class SignatureTests(unittest.TestCase):
