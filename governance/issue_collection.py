@@ -52,11 +52,11 @@ class Collection:
 
         retained = 0
 
-        def admit():
+        def admit(count=1):
             nonlocal retained
-            if retained >= self.max_nodes:
+            if retained + count > self.max_nodes:
                 raise Truncated()
-            retained += 1
+            retained += count
 
         def fail(resource, reason):
             admit()
@@ -89,29 +89,27 @@ class Collection:
                 fail(source, "inaccessible_or_invalid_node")
                 return None
             alias = {"repository_id": rid, "repository": name, "number": number, "url": url, "source": source}
-            if ident not in items:
-                admit()
-            item = items.setdefault(ident, {"id": ident, "observations": []})
             observation = {"state": state, **alias}
-            if observation not in item["observations"]:
-                admit()
-                item["observations"].append(observation)
-            if rid not in repos:
-                admit()
-            repository = repos.setdefault(rid, {"id": rid, "aliases": []})
             repo_alias = {"name": name, "source": source}
-            if repo_alias not in repository["aliases"]:
-                admit()
+            item = items.get(ident)
+            repository = repos.get(rid)
+            new_observation = item is None or observation not in item["observations"]
+            new_alias = repository is None or repo_alias not in repository["aliases"]
+            admit(int(item is None) + int(new_observation) + int(repository is None) + int(new_alias))
+            if item is None:
+                item = items[ident] = {"id": ident, "observations": []}
+            if new_observation:
+                item["observations"].append(observation)
+            if repository is None:
+                repository = repos[rid] = {"id": rid, "aliases": []}
+            if new_alias:
                 repository["aliases"].append(repo_alias)
             return ident
 
         def enqueue(ident, source):
             if ident not in queued:
-                if len(queued) >= self.max_nodes:
-                    fail(source, "node_budget")
-                else:
-                    queued.add(ident)
-                    queue.append(ident)
+                queued.add(ident)
+                queue.append(ident)
 
         try:
             for index, root in enumerate(islice(roots, self.max_nodes + 1)):
@@ -151,10 +149,10 @@ class Collection:
                     if ident:
                         alias = {"repository": f"{owner}/{name}", "number": number, "source": resource,
                                  "evidence": "matching_node_id" if equivalent else "same_location"}
-                        aliases = items[ident].setdefault("requested_aliases", [])
+                        aliases = items[ident].get("requested_aliases", [])
                         if alias not in aliases:
                             admit()
-                            aliases.append(alias)
+                            items[ident].setdefault("requested_aliases", []).append(alias)
                         enqueue(ident, resource)
 
             edge_observations = 0

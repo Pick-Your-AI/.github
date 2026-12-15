@@ -82,6 +82,17 @@ class CollectionTests(unittest.TestCase):
         self.assertLessEqual(len(result["items"]), 12)
         self.assertEqual(len(runner.calls), 3)
 
+    def test_retention_boundary_keeps_entries_complete(self):
+        item = issue()
+        for budget in range(1, 6):
+            with self.subTest(budget=budget):
+                result, _ = self.collect([lookup(item)], max_nodes=budget, max_requests=1)
+                self.assertFalse(result["complete"])
+                self.assertTrue(all(v["observations"] for v in result["items"].values()))
+                self.assertTrue(all(v["aliases"] for v in result["repositories"].values()))
+                self.assertTrue(all(v.get("requested_aliases", [True]) for v in result["items"].values()))
+                self.assertEqual(bool(result["items"]), bool(result["repositories"]))
+
     def test_many_roots_stop(self):
         runner = Runner([lookup(None)] * 10)
         roots = [{"owner": "x", "repository": "y", "number": 1}] * 100
