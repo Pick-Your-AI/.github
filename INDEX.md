@@ -17,15 +17,18 @@ freezes nothing, and changes no meanings. The consolidated hand-back is
 | `docs/ORGANIZATION_ACTIVATION.md` / `docs/ORGANIZATION_ACCEPTANCE.md` | Organization activation and acceptance criteria. |
 | `docs/governance/ESCALATION.md` | Governed routing and escalation guidance (stages, recipients). |
 | `docs/governance/DECISIONS.md` | Governance disposition log: selected policy scope, pending decisions, activation boundaries. |
-| `docs/governance/ACCESS_ALIGNMENT.md` | Access-alignment rules. |
+| `docs/governance/ACCESS_ALIGNMENT.md` | Access-alignment proposal (owner review, no settings changes). |
 | `docs/governance/RESEARCH_REFRESH.md` | Proposed evidence-refresh procedure and intervals. |
-| `docs/governance/POLICY_FORMAT.md` | Format for governance policy records. |
+| `governance/POLICY_FORMAT.md` | Format for governance policy records. |
 | `governance/escalation-policy.json` | Machine-readable escalation policy consumed by `governance/router.py` (validated by `router.py validate-policy`). |
 | `governance/router.py` | Resolver for current recipients through the escalation policy. |
+| `governance/organization.py` | Organization inventory and public projection (canonical implementation; policy remains in `router.py`). |
+| `governance/organization-mapping.json` | Versioned public-entity allowlist and display areas, with owner and decision provenance. |
+| `governance/discord-layout.json` | Exported Discord category and channel layout that defines the display areas. |
 | `docs/directory/README.md` / `docs/directory/directory.json` | Generated routing directory (dated team destinations; rerun the resolver before relying on it). |
-| `docs/organization/current/README.md` | Current organization chart source. |
+| `docs/organization/current/README.md` | Generated current organization chart (dated observation; rerun the publisher before relying on it). |
 | `automation/` (`organization_status.py`, `publish_organization.py`, `refresh_trigger.py`, `discord_areas.py`, `collector_token.mjs`) | Organization status, publishing and refresh automation. |
-| `assets/PROMPTS.md` | Shared prompt assets. |
+| `assets/PROMPTS.md` | Image-generation record for committed illustrations. |
 | `profile/README.md` | Public organization profile text. |
 
 Deliberately not done here: no Glossary terms, upper-ontology attachments,
