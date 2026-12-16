@@ -1,7 +1,7 @@
 {
   "coverage": "All repository IDs visible to the read-only collector. Repositories that are not public, or not in the public register, are counted in summary.withheld and never named here.",
-  "observed_at": "2026-12-14T23:07:43Z",
-  "register_revision": "476ec52292dfa6822467a91c53c14a12c104382c364b4c7deaf673db11b806e9",
+  "observed_at": "2026-12-16T18:42:01Z",
+  "register_revision": "d00f10a685c07a91b7610f8f0346b4958950912923ed24deaec768867fbf237a",
   "repositories": [
     {
       "drift": [],
@@ -275,11 +275,11 @@
       "escalation": "policy",
       "id": 1481587224,
       "name": "pick-your-ai-hardware",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
@@ -288,11 +288,11 @@
       "escalation": "policy",
       "id": 1481588537,
       "name": "pick-your-ai-data-quality",
-      "pending_decisions": 1,
+      "pending_decisions": 0,
       "public_directory": "approved",
-      "status": "pending",
+      "status": "accepted",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       }
     },
@@ -370,12 +370,12 @@
   ],
   "schema_version": 1,
   "summary": {
-    "classified": 35,
-    "live_total": 35,
-    "oldest_pending_decision_days": 0,
+    "classified": 37,
+    "live_total": 37,
+    "oldest_pending_decision_days": 2,
     "pending": 21,
     "unclassified": 0,
     "with_errors": 2,
-    "withheld": 10
+    "withheld": 12
   }
 }

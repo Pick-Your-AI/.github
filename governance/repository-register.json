@@ -592,11 +592,11 @@
       "visibility": "public",
       "purpose": "Hardware catalog for Pick Your AI: GPUs, accelerators, PC parts and complete systems, with specs, prices and measurements, built on the shared contract in pick-your-ai-research.",
       "upstream": null,
-      "status": "pending",
+      "status": "accepted",
       "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -607,17 +607,12 @@
         "state": "handback",
         "path": "vocab/pick-your-ai-hardware.yaml"
       },
-      "pending": [
-        {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Repository lead (.github#75)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+        "https://github.com/Pick-Your-AI/pick-your-ai-hardware/issues/27"
       ],
-      "reviewed_at": "2026-12-14"
+      "reviewed_at": "2026-12-16"
     },
     {
       "id": 1481588537,
@@ -626,11 +621,11 @@
       "visibility": "public",
       "purpose": "Data quality for the Pick Your AI catalog: record verification, machine-readable compatibility rules, coverage of every component type, and measurements linked to catalog items.",
       "upstream": null,
-      "status": "pending",
+      "status": "accepted",
       "escalation": "policy",
       "public_directory": "approved",
       "tracking": {
-        "mode": "pending",
+        "mode": "issue_only",
         "projects": []
       },
       "brand": {
@@ -641,17 +636,12 @@
         "state": "handback",
         "path": "vocab/pick-your-ai-data-quality.yaml"
       },
-      "pending": [
-        {
-          "decision": "Choose a dedicated board, a shared board or issue-only tracking; backfill agreed items.",
-          "recipient": "Repository lead (.github#75)",
-          "opened": "2026-12-14"
-        }
-      ],
+      "pending": [],
       "decision_refs": [
-        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration"
+        "https://github.com/Pick-Your-AI/.github/blob/main/docs/governance/DECISIONS.md#granted-repository-registration",
+        "https://github.com/Pick-Your-AI/pick-your-ai-data-quality/issues/30"
       ],
-      "reviewed_at": "2026-12-14"
+      "reviewed_at": "2026-12-16"
     },
     {
       "id": 1481715418,
