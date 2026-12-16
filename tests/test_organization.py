@@ -82,6 +82,23 @@ class OrganizationTests(unittest.TestCase):
             self.assertNotIn(private, text)
         self.assertFalse(org.public_model(model, p, m)['repositories'])
 
+    def test_interim_fallback_destination_follows_public_allowlist(self):
+        p, m, model = fixture()
+        p['repositories'][0]['roles'][1]['member_selector'] = 'team_managers'
+        p['repositories'][0]['roles'][1]['interim_fallback'] = {'team_ids': [40], 'decision_refs': [REF]}
+        routing_fixtures.seal(model['routing'], p)
+        model['observation']['policy_revision'] = org.router.digest(p)
+        level = org.public_model(model, p, m)['routing']['repositories'][0]['levels'][1]
+        self.assertEqual([t['name'] for t in level['interim_fallback_teams']], ['Team 40'])
+        self.assertNotIn('interim_fallback_disposition', level)
+        m['approved_public']['teams'].remove(40)
+        model['observation']['mapping_revision'] = org.router.digest(m)
+        public = org.public_model(model, p, m)
+        level = public['routing']['repositories'][0]['levels'][1]
+        self.assertEqual(level['interim_fallback_teams'], [])
+        self.assertEqual(level['interim_fallback_disposition'], 'unapproved_destination_withheld')
+        self.assertNotIn('team-40', json.dumps(public['routing']))
+
     def test_rename_preserves_identity(self):
         p, m, model = fixture()
         before = org.public_model(model, p, m)
