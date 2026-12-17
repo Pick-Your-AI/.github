@@ -1,13 +1,21 @@
 flowchart TB
 accTitle: Pick Your AI organization relationships
 accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.
+  n326f7677e2f610d2b557(["Discord crm"])
+  n660e46ecd413527eaa13(["Discord crm-leads"])
   n1e2cef769417274b6329(["Discord marketing"])
   n9cbd35bd41b7a01f5761(["Discord marketing-leads"])
   n8c9a2cfd53a118c295ae["Marketing"]
   n06da72e3bd72d67080a7["Lead Maintainers - Marketing"]
   na68a24bbc3620d877fd3["Maintainers - Marketing"]
+  n145ffe42bf0f8d2f934b["CRM"]
+  n2478574cce8826fc5a44["Lead Maintainers - CRM"]
   n8c9a2cfd53a118c295ae -.->|Discord| n1e2cef769417274b6329
   n8c9a2cfd53a118c295ae -->|github_parent| na68a24bbc3620d877fd3
+  n8c9a2cfd53a118c295ae -->|github_parent| n145ffe42bf0f8d2f934b
+  n8c9a2cfd53a118c295ae -->|github_parent| n2478574cce8826fc5a44
   n06da72e3bd72d67080a7 -.->|Discord| n9cbd35bd41b7a01f5761
+  n145ffe42bf0f8d2f934b -.->|Discord| n326f7677e2f610d2b557
+  n2478574cce8826fc5a44 -.->|Discord| n660e46ecd413527eaa13
   classDef discord fill:#13775e,stroke:#0f5f45,color:#ffffff
-  class n1e2cef769417274b6329,n9cbd35bd41b7a01f5761 discord
+  class n1e2cef769417274b6329,n326f7677e2f610d2b557,n660e46ecd413527eaa13,n9cbd35bd41b7a01f5761 discord

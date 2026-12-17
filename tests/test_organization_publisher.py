@@ -9,6 +9,11 @@ from automation import publish_organization as publisher
 
 
 class PublisherTests(unittest.TestCase):
+    def test_publication_branch_is_one_the_workflow_token_may_create(self):
+        # The "Contributor boundary: branches" ruleset blocks branch creation
+        # outside contrib/** for the Actions token (run 49983511922 failed here).
+        self.assertTrue(publisher.BRANCH.startswith('contrib/'))
+
     def test_failed_validation_retries_same_run_with_bound(self):
         for attempt in (1, 3):
             calls = []

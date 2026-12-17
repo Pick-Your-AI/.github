@@ -1,6 +1,8 @@
 flowchart TB
 accTitle: Pick Your AI organization relationships
 accDescr: Solid arrows show actual team parents. Dotted labeled arrows distinguish responsibility, Project links and Discord channels.
+  n0adeb5eb21935e7a8b62(["Discord certifications"])
+  ne14c92826ebb5d041ca1(["Discord certifications-leads"])
   n8317e429adb0a1417e70(["Discord education"])
   n717422356e8446c4276f(["Discord education-leads"])
   nfd59582702d8bad9e63a["Pick Your AI — Community — Education"]
@@ -8,12 +10,18 @@ accDescr: Solid arrows show actual team parents. Dotted labeled arrows distingui
   n676d31a5f96b3dd69f49["Education"]
   ncd72b81f98bfe9614d1b["Lead Maintainers - Education"]
   n849e258cad55eef09345["Maintainers - Education"]
+  n12b4cb47a18b523a20d8["Certifications"]
+  nc626cb29e5f2f2fecc3b["Lead Maintainers - Certifications"]
   nfd59582702d8bad9e63a -.->|project_link| n65a5f21b0518ccc21f6a
   n676d31a5f96b3dd69f49 -.->|Discord| n8317e429adb0a1417e70
   n676d31a5f96b3dd69f49 -->|github_parent| n849e258cad55eef09345
+  n676d31a5f96b3dd69f49 -->|github_parent| n12b4cb47a18b523a20d8
+  n676d31a5f96b3dd69f49 -->|github_parent| nc626cb29e5f2f2fecc3b
   n676d31a5f96b3dd69f49 -.->|repository_maintainer| n65a5f21b0518ccc21f6a
   n676d31a5f96b3dd69f49 -.->|repository_team| n65a5f21b0518ccc21f6a
   ncd72b81f98bfe9614d1b -.->|Discord| n717422356e8446c4276f
   ncd72b81f98bfe9614d1b -.->|repository_lead_maintainer| n65a5f21b0518ccc21f6a
+  n12b4cb47a18b523a20d8 -.->|Discord| n0adeb5eb21935e7a8b62
+  nc626cb29e5f2f2fecc3b -.->|Discord| ne14c92826ebb5d041ca1
   classDef discord fill:#13775e,stroke:#0f5f45,color:#ffffff
-  class n717422356e8446c4276f,n8317e429adb0a1417e70 discord
+  class n0adeb5eb21935e7a8b62,n717422356e8446c4276f,n8317e429adb0a1417e70,ne14c92826ebb5d041ca1 discord
