@@ -21,7 +21,7 @@ An empty manager/lead stage remains explicitly vacant; owner placeholders are ex
 
 ## Lead maintainer appointments
 
-On 2026-12-06, Luke Cline (`@luke-cline` on GitHub) volunteered and requested to serve as a lead maintainer for Android and Cloud Agents. Pick Your AI appointed him to both roles and confirmed his active membership in both lead maintainer teams. [Android lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-android) · [Cloud Agents lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-cloud-agents)
+On 2026-12-06, Luke Cline (`@luke-cline` on GitHub) volunteered and requested to serve as a lead maintainer for Android and Cloud Agents. Pick Your AI appointed Luke Cline to both roles and confirmed, as observed on 2026-12-06, that Luke Cline is an active member of both lead maintainer teams. This entry changes no team, membership, team-manager role, grant or protection. [Android lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-android) · [Cloud Agents lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-cloud-agents)
 
 ## Prior work
 
