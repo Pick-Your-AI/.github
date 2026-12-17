@@ -34,7 +34,7 @@ class Collection:
     def __init__(self, api=None, max_requests=500, max_nodes=500, max_pages=100):
         if any(type(n) is not int or n < 1 for n in (max_requests, max_nodes, max_pages)):
             raise ValueError("budgets must be positive integers")
-        transport = api or GitHub()
+        transport = GitHub() if api is None else api
         if type(transport) is not GitHub:
             raise ValueError("api must be a router.GitHub instance")
         self.api = copy.copy(transport)
@@ -48,6 +48,9 @@ class Collection:
         queue, queued = deque(), set()
 
         class Truncated(Exception):
+            pass
+
+        class RateLimited(Exception):
             pass
 
         retained = 0
@@ -71,9 +74,14 @@ class Collection:
             for key, value in variables.items():
                 args.extend(["-F" if key == "number" else "-f", f"{key}={value}"])
             try:
-                return self.api._call(args, resource)["data"]
+                data = self.api._call(args, resource)["data"]
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return data
             except APIError as exc:
                 fail(resource, exc.category)
+                if exc.category == "rate_limited":
+                    raise RateLimited() from None
             except (KeyError, TypeError):
                 fail(resource, "invalid_response")
             return None
@@ -116,11 +124,16 @@ class Collection:
                 if index >= self.max_nodes:
                     raise Truncated()
                 try:
+                    if not isinstance(root, dict):
+                        raise TypeError()
                     owner, name, number = root["owner"], root["repository"], root["number"]
+                    expected = root.get("expected_id")
                     if not all(isinstance(v, str) and v for v in (owner, name)) or type(number) is not int or number < 1:
                         raise ValueError()
                 except (KeyError, TypeError, ValueError):
                     raise ValueError("root requires owner, repository and positive number") from None
+                if expected is not None and (not isinstance(expected, str) or not expected):
+                    raise ValueError("expected_id must be a nonempty string")
                 resource = f"root:{index}"
                 data = call(LOOKUP, {"owner": owner, "name": name, "number": number}, resource)
                 if data is not None:
@@ -131,18 +144,21 @@ class Collection:
                     # A lookup at a changed location is not proof of a transfer.
                     try:
                         actual = node["repository"]["nameWithOwner"]
-                        same_location = actual.casefold() == f"{owner}/{name}".casefold() and node["number"] == number
-                        expected = root.get("expected_id")
-                        equivalent = isinstance(expected, str) and expected and expected == node["id"]
-                        if expected is not None and (not isinstance(expected, str) or not expected):
-                            raise ValueError("expected_id must be a nonempty string")
+                        node_id = node["id"]
+                        node_number = node["number"]
+                        if (not isinstance(actual, str) or not actual or
+                                not isinstance(node_id, str) or not node_id or
+                                type(node_number) is not int or node_number < 1):
+                            raise TypeError()
+                        same_location = actual.casefold() == f"{owner}/{name}".casefold() and node_number == number
+                        equivalent = expected is not None and expected == node_id
                         if expected is not None and not equivalent:
                             fail(resource, "identity_mismatch")
                             continue
                         if not same_location and not equivalent:
                             fail(resource, "unresolved_alias")
                             continue
-                    except (KeyError, TypeError):
+                    except (AttributeError, KeyError, TypeError):
                         fail(resource, "inaccessible_or_invalid_node")
                         continue
                     ident = observe(node, resource)
@@ -220,6 +236,8 @@ class Collection:
                         cursor = next_cursor
                     else:
                         fail(f"{resource}:{relation}", "page_budget")
+        except RateLimited:
+            pass
         except Truncated:
             unknown.append({"resource": "collection", "reason": "retention_budget"})
         return {"complete": not unknown, "items": items, "repositories": repos,
