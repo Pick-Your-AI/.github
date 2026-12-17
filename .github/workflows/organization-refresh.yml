@@ -1,6 +1,11 @@
 name: Organization refresh
-# Intentionally manual and owner-gated; no scheduled or push-triggered live collection.
+# Hourly at minute 23, plus manual recovery runs. Owner-approved on #100 (2026-12-17):
+# hourly, with a three-hour freshness limit. Every run is still gated on
+# ORG_DIRECTORY_ACTIVATION_APPROVED; set it to anything but 'true' to stop collection.
+# The concurrency group below queues scheduled and manual runs one at a time.
 on:
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
