@@ -546,6 +546,79 @@ class SecondReviewTests(unittest.TestCase):
         self.assertIsNone(lc.process_inventories(InventoryAPI())['brand_adopters'])
 
 
+
+class ThirdReviewTests(unittest.TestCase):
+    """Regression tests for the Codex findings on .github#71 at 8331e6b."""
+
+    setUp = LifecycleTests.setUp
+    tearDown = LifecycleTests.tearDown
+    run_once = LifecycleTests.run_once
+    report = LifecycleTests.report
+    codes = LifecycleTests.codes
+
+    def route_private_record(self):
+        self.private['repositories'][0].update(escalation='policy', pending=[])
+
+    def test_private_policy_satisfies_a_private_record(self):
+        self.route_private_record()
+        self.run_once()
+        self.assertIn('escalation_missing', self.codes(2))
+        lc.run(api=self.api, state=self.state, public_register=self.public, private_register=self.private,
+               policy=POLICY, mapping=MAPPING, public_output=self.public_out,
+               inventories=copy.deepcopy(INVENTORIES), private_policy={'repositories': [{'id': 2}]})
+        self.assertNotIn('escalation_missing', self.codes(2))
+
+    def test_private_policy_never_routes_a_public_record(self):
+        self.public['repositories'][0]['escalation'] = 'policy'
+        policy = {'organization': ORG, 'repositories': []}
+        report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, policy, MAPPING,
+                              copy.deepcopy(INVENTORIES), private_policy={'repositories': [{'id': 1}]})
+        entry = next(e for e in report['repositories'] if e['id'] == 1)
+        self.assertIn('escalation_missing', {f['code'] for f in entry['findings']})
+
+    def test_private_policy_is_validated_and_kept_outside_the_repository(self):
+        root = Path(__file__).resolve().parents[1]
+        public_policy = router.read_json(root / 'governance/escalation-policy.json')
+        path = Path(self.tmp.name) / 'private-policy.json'
+        path.write_text(json.dumps(public_policy))
+        loaded = lc.load_private_policy(str(path), public_policy['organization']['id'])
+        self.assertEqual(len(loaded['repositories']), len(public_policy['repositories']))
+        with self.assertRaises(lc.LifecycleError):
+            lc.load_private_policy(str(path), public_policy['organization']['id'] + 1)
+        with self.assertRaises(lc.LifecycleError):
+            lc.load_private_policy(str(root / 'governance/escalation-policy.json'), public_policy['organization']['id'])
+        path.write_text(json.dumps({'schema_version': 1}))
+        with self.assertRaises(router.RoutingError):
+            lc.load_private_policy(str(path), public_policy['organization']['id'])
+        self.assertIsNone(lc.load_private_policy(None, 900))
+
+    def test_retired_record_closes_its_intake_item(self):
+        self.api.repos.pop(1)  # repository 2 deleted or transferred
+        self.run_once()
+        self.assertEqual(self.codes(2), {'not_observed'})
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+        self.private['repositories'] = []  # owner retires the record
+        result = self.run_once()
+        self.assertNotIn(2, {e['id'] for e in self.report()['repositories']})
+        self.assertEqual(result['intake'].get('resolved'), 2)  # ledger + issue store
+        self.assertEqual([i['state'] for i in self.api.issues], ['closed'])
+        self.assertIn('Resolved: record retired', self.api.issues[0]['body'])
+        ledger = router.read_json(self.state / 'lifecycle-ledger.json')
+        self.assertEqual(ledger['items']['2']['state'], 'resolved')
+        # Later runs leave the retired item alone and never reopen it.
+        again = self.run_once()
+        self.assertNotIn('resolved', again['intake'])
+        self.assertEqual([i['state'] for i in self.api.issues], ['closed'])
+
+    def test_retired_item_closes_in_the_issue_store_even_if_the_ledger_was_lost(self):
+        self.api.repos.pop(1)
+        self.run_once()
+        (self.state / 'lifecycle-ledger.json').unlink()
+        self.private['repositories'] = []
+        result = self.run_once()
+        self.assertEqual(result['actions'][2], {'IssueStore': 'resolved'})
+        self.assertEqual([i['state'] for i in self.api.issues], ['closed'])
+
 class SignatureTests(unittest.TestCase):
     def test_event_payload_requires_valid_signature(self):
         import hashlib

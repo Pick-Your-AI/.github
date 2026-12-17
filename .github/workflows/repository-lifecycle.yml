@@ -6,6 +6,8 @@ name: Repository lifecycle reconciliation
 # main-only organization-collector environment, and writes nothing to GitHub
 # except one private intake issue per repository ID, through the issues-only
 # intake App (REPOSITORY_LIFECYCLE_INTAKE_APP_ID/_KEY) on the configured repository.
+# The intake repository's name is private: it comes from an environment secret
+# and its short form is masked before any later step can print it.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -60,16 +62,32 @@ jobs:
           else
             echo '::warning::REPOSITORY_REGISTER_PRIVATE is not configured; non-public repositories are reported as unclassified.'
           fi
+      - name: Private escalation policy from the protected environment
+        env:
+          PRIVATE_POLICY: ${{ secrets.REPOSITORY_ESCALATION_POLICY_PRIVATE }}
+        run: |
+          umask 077
+          if [ -n "$PRIVATE_POLICY" ]; then
+            printf '%s' "$PRIVATE_POLICY" > "$RUNNER_TEMP/lifecycle/private-policy.json"
+            echo "PRIVATE_POLICY_ARG=--private-policy=$RUNNER_TEMP/lifecycle/private-policy.json" >> "$GITHUB_ENV"
+          else
+            echo '::warning::REPOSITORY_ESCALATION_POLICY_PRIVATE is not configured; private records routed by the private policy report escalation_missing.'
+          fi
       - name: Private intake target
         id: intake
         env:
-          INTAKE_REPOSITORY: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY }}
+          # A secret, not a variable: the runner prints step env and action inputs in
+          # this public repository's logs, and only secrets and masked values are hidden.
+          INTAKE_REPOSITORY: ${{ secrets.REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY }}
           INTAKE_APP_ID: ${{ vars.REPOSITORY_LIFECYCLE_INTAKE_APP_ID }}
         run: |
           if [[ "$INTAKE_REPOSITORY" =~ ^Pick-Your-AI/[A-Za-z0-9_.-]+$ ]] && [ -n "$INTAKE_APP_ID" ]; then
-            echo "name=${INTAKE_REPOSITORY#Pick-Your-AI/}" >> "$GITHUB_OUTPUT"
+            name="${INTAKE_REPOSITORY#Pick-Your-AI/}"
+            # Mask the short name too, before it reaches the token action's inputs or any env.
+            echo "::add-mask::$name"
+            echo "name=$name" >> "$GITHUB_OUTPUT"
           else
-            echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY + REPOSITORY_LIFECYCLE_INTAKE_APP_ID): per-repository findings are not persisted after this run; only counts are reported.'
+            echo '::warning::No private intake configured (REPOSITORY_LIFECYCLE_INTAKE_REPOSITORY secret + REPOSITORY_LIFECYCLE_INTAKE_APP_ID variable): per-repository findings are not persisted after this run; only counts are reported.'
           fi
       # Issues-only token for the private intake repository; never the read token.
       # The action revokes this token in its own post step.
@@ -95,7 +113,7 @@ jobs:
             INTAKE_ARG="--intake-repository=Pick-Your-AI/$INTAKE_NAME"
           fi
           cp docs/organization/lifecycle/coverage.json "$RUNNER_TEMP/lifecycle/coverage.json"
-          python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG $INTAKE_ARG \
+          python governance/repository_lifecycle.py reconcile --state "$RUNNER_TEMP/lifecycle/state" $PRIVATE_ARG $PRIVATE_POLICY_ARG $INTAKE_ARG \
             --public-output "$RUNNER_TEMP/lifecycle/coverage.json" > "$RUNNER_TEMP/lifecycle/result.json"
           python - "$RUNNER_TEMP/lifecycle/result.json" <<'PY'
           import json, os, sys
