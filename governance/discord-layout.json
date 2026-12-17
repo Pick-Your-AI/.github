@@ -2,7 +2,7 @@
   "schema_version": 1,
   "organization": "Pick-Your-AI",
   "source": "Pick-Your-AI/pick-your-ai-discord-github-bridge",
-  "source_revision": "bdc7823968f942184f2a1282571e210c6feae16e",
+  "source_revision": "270039d86aee33decf582c4ddf6b5d746b81a8db",
   "categories": [
     {
       "id": "organization-maintainers",
@@ -979,10 +979,22 @@
       "team_slug": "education",
       "channels": [
         {
+          "name": "certifications",
+          "team_id": 21222606,
+          "team_slug": "certifications",
+          "kind": "team"
+        },
+        {
           "name": "education",
           "team_id": 20422276,
           "team_slug": "education",
           "kind": "team"
+        },
+        {
+          "name": "certifications-leads",
+          "team_id": 21222607,
+          "team_slug": "lead-maintainers-certifications",
+          "kind": "leads"
         },
         {
           "name": "education-leads",
@@ -992,6 +1004,11 @@
         }
       ],
       "roles": [
+        {
+          "team_id": 21222606,
+          "team_slug": "certifications",
+          "kind": "team"
+        },
         {
           "team_id": 20422276,
           "team_slug": "education",
@@ -1028,6 +1045,11 @@
           "kind": "maintainer"
         },
         {
+          "team_id": 21222607,
+          "team_slug": "lead-maintainers-certifications",
+          "kind": "lead"
+        },
+        {
           "team_id": 20422282,
           "team_slug": "lead-maintainers-education",
           "kind": "lead"
@@ -1041,10 +1063,22 @@
       "team_slug": "marketing",
       "channels": [
         {
+          "name": "crm",
+          "team_id": 21222608,
+          "team_slug": "crm",
+          "kind": "team"
+        },
+        {
           "name": "marketing",
           "team_id": 21006908,
           "team_slug": "marketing",
           "kind": "team"
+        },
+        {
+          "name": "crm-leads",
+          "team_id": 21222609,
+          "team_slug": "lead-maintainers-crm",
+          "kind": "leads"
         },
         {
           "name": "marketing-leads",
@@ -1055,6 +1089,11 @@
       ],
       "roles": [
         {
+          "team_id": 21222608,
+          "team_slug": "crm",
+          "kind": "team"
+        },
+        {
           "team_id": 21045114,
           "team_slug": "maintainers-marketing",
           "kind": "maintainer"
@@ -1063,6 +1102,11 @@
           "team_id": 21006908,
           "team_slug": "marketing",
           "kind": "team"
+        },
+        {
+          "team_id": 21222609,
+          "team_slug": "lead-maintainers-crm",
+          "kind": "lead"
         },
         {
           "team_id": 21006925,

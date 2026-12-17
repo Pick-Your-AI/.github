@@ -8,7 +8,7 @@
     }
   ],
   "export_kind": "static_snapshot",
-  "freshness_threshold_seconds": 86400,
+  "freshness_threshold_seconds": 10800,
   "notice": "Static export: status was evaluated at generation under the displayed threshold and is not a continuing freshness claim. Automatic refresh is not activated by this tool. Rerun the resolver before relying on this directory. Team destinations only; membership does not establish accepted issue ownership. See the private collection status for the latest successful refresh time.",
   "repositories": [
     {
@@ -261,7 +261,144 @@
       "exceptions": [],
       "levels": [
         {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Universal Asset Discovery",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/universal-asset-discovery"
+            }
+          ]
+        },
+        {
+          "disposition": "interim_fallback",
+          "interim_fallback_teams": [
+            {
+              "name": "Lead Maintainers - Universal Asset Discovery",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-universal-asset-discovery"
+            }
+          ],
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "primary_disposition": "placeholder_only",
+          "teams": [
+            {
+              "name": "Universal Asset Discovery",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/universal-asset-discovery"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Universal Asset Discovery",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-universal-asset-discovery"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/research"
+            },
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-asset-discovery",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-asset-discovery"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing"
+            }
+          ]
+        },
+        {
           "disposition": "placeholder_only",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-brand-kit",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-brand-kit"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
           "level": "repository_team",
           "member_selector": "members",
           "policy_state": "accepted",
@@ -285,7 +422,7 @@
           ]
         },
         {
-          "disposition": "vacant",
+          "disposition": "already_included",
           "level": "repository_lead_maintainer",
           "member_selector": "members",
           "policy_state": "accepted",
@@ -352,7 +489,7 @@
           ]
         },
         {
-          "disposition": "already_included",
+          "disposition": "resolved",
           "level": "repository_lead_maintainer",
           "member_selector": "members",
           "policy_state": "accepted",
@@ -395,6 +532,73 @@
       "exceptions": [],
       "levels": [
         {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Data Quality",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/data-quality"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Data Quality",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/data-quality"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Data Quality",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-data-quality"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/research"
+            },
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-data-quality",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-data-quality"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
           "disposition": "placeholder_only",
           "level": "repository_team",
           "member_selector": "members",
@@ -419,10 +623,17 @@
           ]
         },
         {
-          "disposition": "vacant",
+          "disposition": "already_included",
+          "interim_fallback_teams": [
+            {
+              "name": "Lead Maintainers - Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-research"
+            }
+          ],
           "level": "repository_lead_maintainer",
           "member_selector": "members",
           "policy_state": "accepted",
+          "primary_disposition": "vacant",
           "teams": [
             {
               "name": "Lead Maintainers - Datasets & Benchmarks",
@@ -459,9 +670,7 @@
       "url": "https://github.com/Pick-Your-AI/pick-your-ai-datasets"
     },
     {
-      "exceptions": [
-        "unbootstrapped"
-      ],
+      "exceptions": [],
       "levels": [
         {
           "disposition": "resolved",
@@ -520,8 +729,137 @@
         }
       ],
       "repository": "Pick-Your-AI/pick-your-ai-education",
-      "repository_state": "unbootstrapped",
+      "repository_state": "populated",
       "url": "https://github.com/Pick-Your-AI/pick-your-ai-education"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Hardware",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/hardware"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Hardware",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/hardware"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Hardware",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-hardware"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Hardware & Infrastructure",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/hardware-infrastructure"
+            },
+            {
+              "name": "Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/research"
+            },
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-hardware",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-hardware"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "placeholder_only",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "proposed",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "proposed",
+          "teams": [
+            {
+              "name": "Review Leads",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/review-leads"
+            }
+          ]
+        },
+        {
+          "disposition": "vacant",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": []
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-knowledge-base",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-knowledge-base"
     },
     {
       "exceptions": [],
@@ -540,9 +878,16 @@
         },
         {
           "disposition": "already_included",
+          "interim_fallback_teams": [
+            {
+              "name": "Lead Maintainers - Contributor Leaderboard",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-contributor-leaderboard"
+            }
+          ],
           "level": "repository_maintainer",
           "member_selector": "team_managers",
           "policy_state": "accepted",
+          "primary_disposition": "vacant",
           "teams": [
             {
               "name": "Contributor Leaderboard",
@@ -653,9 +998,72 @@
           "teams": []
         }
       ],
-      "repository": "Pick-Your-AI/pick-your-ai-market",
+      "repository": "Pick-Your-AI/pick-your-ai-market-research",
       "repository_state": "populated",
-      "url": "https://github.com/Pick-Your-AI/pick-your-ai-market"
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-market-research"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/marketing"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/marketing"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Marketing",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-marketing"
+            }
+          ]
+        },
+        {
+          "disposition": "placeholder_only",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-marketing",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-marketing"
     },
     {
       "exceptions": [],
@@ -685,10 +1093,17 @@
           ]
         },
         {
-          "disposition": "vacant",
+          "disposition": "already_included",
+          "interim_fallback_teams": [
+            {
+              "name": "Lead Maintainers - Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-research"
+            }
+          ],
           "level": "repository_lead_maintainer",
           "member_selector": "members",
           "policy_state": "accepted",
+          "primary_disposition": "vacant",
           "teams": [
             {
               "name": "Lead Maintainers - AI Papers & Index",
@@ -752,7 +1167,7 @@
           ]
         },
         {
-          "disposition": "vacant",
+          "disposition": "already_included",
           "level": "repository_lead_maintainer",
           "member_selector": "members",
           "policy_state": "accepted",
@@ -790,6 +1205,73 @@
       "repository": "Pick-Your-AI/pick-your-ai-research",
       "repository_state": "populated",
       "url": "https://github.com/Pick-Your-AI/pick-your-ai-research"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Schema",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/schema"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Schema",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/schema"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Schema",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-schema"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Research",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/research"
+            },
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-schema",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-schema"
     },
     {
       "exceptions": [],
@@ -868,8 +1350,8 @@
           "policy_state": "accepted",
           "teams": [
             {
-              "name": "Main Website",
-              "url": "https://github.com/orgs/Pick-Your-AI/teams/main-website"
+              "name": "Voice Builder",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/voice-builder"
             }
           ]
         },
@@ -878,6 +1360,138 @@
           "level": "repository_maintainer",
           "member_selector": "team_managers",
           "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Voice Builder",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/voice-builder"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Voice Builder",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-voice-builder"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Websites",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/websites"
+            },
+            {
+              "name": "Organization Maintainers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/organization-maintainers"
+            }
+          ]
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-voice-builder",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-voice-builder"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Volunteers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-volunteers"
+            }
+          ]
+        },
+        {
+          "disposition": "placeholder_only",
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Volunteers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-volunteers"
+            }
+          ]
+        },
+        {
+          "disposition": "already_included",
+          "level": "repository_lead_maintainer",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Lead Maintainers - Volunteers",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-volunteers"
+            }
+          ]
+        },
+        {
+          "disposition": "vacant",
+          "level": "parent_teams",
+          "member_selector": "direct_members",
+          "policy_state": "accepted",
+          "teams": []
+        },
+        {
+          "disposition": "resolved",
+          "level": "owner",
+          "member_selector": null,
+          "policy_state": "accepted",
+          "teams": []
+        }
+      ],
+      "repository": "Pick-Your-AI/pick-your-ai-volunteers",
+      "repository_state": "populated",
+      "url": "https://github.com/Pick-Your-AI/pick-your-ai-volunteers"
+    },
+    {
+      "exceptions": [],
+      "levels": [
+        {
+          "disposition": "resolved",
+          "level": "repository_team",
+          "member_selector": "members",
+          "policy_state": "accepted",
+          "teams": [
+            {
+              "name": "Main Website",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/main-website"
+            }
+          ]
+        },
+        {
+          "disposition": "interim_fallback",
+          "interim_fallback_teams": [
+            {
+              "name": "Lead Maintainers - Main Website",
+              "url": "https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-main-website"
+            }
+          ],
+          "level": "repository_maintainer",
+          "member_selector": "team_managers",
+          "policy_state": "accepted",
+          "primary_disposition": "vacant",
           "teams": [
             {
               "name": "Main Website",
@@ -927,7 +1541,7 @@
     }
   ],
   "schema_version": 1,
-  "snapshot_content_verified_at": "2026-10-30T03:21:19Z",
+  "snapshot_content_verified_at": "2026-12-17T00:32:31Z",
   "status": "current",
   "status_scope": "at_generation_only"
 }

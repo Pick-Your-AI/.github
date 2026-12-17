@@ -1,0 +1,44 @@
+{
+  "sources": [
+    {
+      "repository": "example/project",
+      "kind": "checklist_section",
+      "location": "https://github.com/example/project/issues/1",
+      "decision": "https://github.com/example/project/issues/2",
+      "relations": [
+        {
+          "subject": {
+            "id": "I_subject",
+            "alias": "example/project#1"
+          },
+          "target": {
+            "id": "I_target0",
+            "alias": "example/project#3"
+          },
+          "type": "parent",
+          "disposition": "required",
+          "provenance": "https://github.com/example/project/issues/1",
+          "decision": "https://github.com/example/project/issues/2"
+        },
+        {
+          "subject": {
+            "id": "I_target0",
+            "alias": "example/project#3"
+          },
+          "target": {
+            "id": "I_target1",
+            "alias": "example/project#4"
+          },
+          "type": "blocked_by",
+          "disposition": "deferred",
+          "provenance": "https://github.com/example/project/issues/1",
+          "decision": "https://github.com/example/project/issues/2"
+        }
+      ],
+      "repository_id": "R_synthetic",
+      "status": "accepted",
+      "section": "Work"
+    }
+  ],
+  "schema_version": 1
+}
