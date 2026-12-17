@@ -12,7 +12,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from governance import organization as org
 
-BRANCH = 'automation/current-organization'
+BRANCH = 'contrib/automation/current-organization'
 OUTPUT = 'docs/organization/current'
 DISCORD_LAYOUT = 'governance/discord-layout.json'
 
