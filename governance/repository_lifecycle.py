@@ -605,7 +605,11 @@ def apply_intake(stores, report, at):
         results = {store.__class__.__name__: store.upsert(item, at) for store in stores}
         actions[rid] = results
     # A retired record takes its ID out of the report entirely, so the loop above
-    # never reaches it: close every still-open stored item whose ID is gone.
+    # never reaches it: close every still-open stored item whose ID is gone. Without
+    # the private register every private record is missing from the report too, so
+    # an absent ID is no evidence of retirement then and nothing is closed.
+    if not report.get('private_register'):
+        return actions
     for store in stores:
         for rid in sorted(store.open_ids() - set(items)):
             actions.setdefault(rid, {})[store.__class__.__name__] = store.upsert(retired_item(rid), at)

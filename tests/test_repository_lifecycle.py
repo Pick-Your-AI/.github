@@ -619,6 +619,17 @@ class ThirdReviewTests(unittest.TestCase):
         self.assertEqual(result['actions'][2], {'IssueStore': 'resolved'})
         self.assertEqual([i['state'] for i in self.api.issues], ['closed'])
 
+    def test_run_without_private_register_never_retires_items(self):
+        self.api.repos.pop(1)
+        self.run_once()
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+        result = self.run_once(private=False)
+        self.assertNotIn(2, result['actions'])
+        self.assertNotIn('resolved', result['intake'])
+        self.assertEqual([i['state'] for i in self.api.issues], ['open'])
+        ledger = router.read_json(self.state / 'lifecycle-ledger.json')
+        self.assertEqual(ledger['items']['2']['state'], 'open')
+
 class SignatureTests(unittest.TestCase):
     def test_event_payload_requires_valid_signature(self):
         import hashlib
