@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "organization": "Pick-Your-AI",
-  "source": "Pick-Your-AI/pick-your-ai-discord-github-bridge",
-  "source_revision": "270039d86aee33decf582c4ddf6b5d746b81a8db",
+  "source": "Pick-Your-AI/pick-your-ai-worker-discord-bridge",
+  "source_revision": "3861978fb560d738d483dbc1a3886c9b36552376",
   "categories": [
     {
       "id": "organization-maintainers",
@@ -1040,6 +1040,11 @@
           "kind": "lane"
         },
         {
+          "team_id": 21226843,
+          "team_slug": "maintainers-certifications",
+          "kind": "maintainer"
+        },
+        {
           "team_id": 21045102,
           "team_slug": "maintainers-education",
           "kind": "maintainer"
@@ -1092,6 +1097,11 @@
           "team_id": 21222608,
           "team_slug": "crm",
           "kind": "team"
+        },
+        {
+          "team_id": 21226842,
+          "team_slug": "maintainers-crm",
+          "kind": "maintainer"
         },
         {
           "team_id": 21045114,
