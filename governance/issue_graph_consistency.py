@@ -1035,7 +1035,7 @@ def check_consistency(snapshot, config=None, *, checklists=None):
             for p_exp in exp_p:
                 if p_exp in obs_set:
                     continue
-                if not (is_accessible(child_id) and is_accessible(p_exp)):
+                if not is_accessible(child_id):
                     continue
                 parent_mismatch_edges.add(("parent", p_exp, child_id))
                 provs = list(canonical_relations[("parent", p_exp, child_id)]["provenance"])

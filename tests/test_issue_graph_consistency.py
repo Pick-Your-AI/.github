@@ -1010,6 +1010,25 @@ class IssueGraphConsistencyTests(unittest.TestCase):
         }
         self.assertEqual(keys_b_after, keys_b_before)
 
+    def test_wrong_parent_detected_when_expected_parent_is_inaccessible(self):
+        # Child C is accessible and observed under parent O, while expected parent E is inaccessible.
+        items = [make_item("I_OBS_PARENT", number=1), make_item("I_CHILD", number=2)]
+        edges = [{"from": "I_CHILD", "to": "I_OBS_PARENT", "type": "parent", "source": "issue:I_CHILD"}]
+        cfg = make_config([make_source([make_relation("I_EXP_INACCESSIBLE", "I_CHILD", "parent", "required")])])
+        res = check_consistency(make_snapshot(items, edges), cfg)
+        self.assertEqual(res["status"], "inconsistent")
+        self.assertFalse(res["complete"])
+        self.assertEqual(finding_kinds(res), ["wrong_parent"])
+        details = res["findings"][0]["details"]
+        self.assertEqual(details["reason"], "parent_mismatch")
+        self.assertEqual(details["expected_parent_id"], "I_EXP_INACCESSIBLE")
+        self.assertEqual(details["observed_parent_id"], "I_OBS_PARENT")
+        self.assertIn("I_EXP_INACCESSIBLE", res["coverage"]["inaccessible_nodes"])
+        self.assertEqual(
+            {(e["type"], e["subject_id"], e["target_id"]) for e in res["coverage"]["unknown_edges"]},
+            {("parent", "I_EXP_INACCESSIBLE", "I_CHILD")},
+        )
+
     def test_invalid_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
             check_consistency("not-a-dict")
