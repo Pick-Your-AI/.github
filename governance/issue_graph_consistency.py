@@ -722,7 +722,47 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                     inaccessible_nodes.add(expected_id)
                 continue
 
-            if not is_accessible(target_id):
+            # Check target_id vs expected_id BEFORE accessibility short-circuiting so a wrong link
+            # to an inaccessible node is still flagged deterministically and never added to relations.
+            target_accessible = is_accessible(target_id)
+            if expected_id is not None and target_id != expected_id:
+                if not target_accessible:
+                    inaccessible_nodes.add(target_id)
+                if not is_accessible(expected_id):
+                    inaccessible_nodes.add(expected_id)
+                observed_title = items_info[target_id]["title"] if target_accessible else None
+                link_nodes = sorted({source_id, target_id, expected_id})
+                findings.append({
+                    "key": _finding_key(
+                        "wrong_checklist_link",
+                        source_key,
+                        row_index,
+                        referenced_alias or "",
+                        target_id,
+                        "target_id_mismatch",
+                    ),
+                    "kind": "wrong_checklist_link",
+                    "nodes": link_nodes,
+                    "details": {
+                        "source_id": source_id,
+                        "location": location,
+                        "section": section,
+                        "row_index": row_index,
+                        **({"line": line} if line is not None else {}),
+                        "raw_text": raw_text,
+                        "referenced_alias": referenced_alias,
+                        "target_id": target_id,
+                        "expected_id": expected_id,
+                        **({"expected_title": expected_title} if expected_title is not None else {}),
+                        **({"observed_title": observed_title} if observed_title is not None else {}),
+                        "reason": "target_id_mismatch",
+                        "disposition": disposition,
+                    },
+                    "provenance": [row_prov],
+                })
+                continue
+
+            if not target_accessible:
                 inaccessible_nodes.add(target_id)
                 unknown_checklist_rows.append({
                     "source_id": source_id,
@@ -743,15 +783,11 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                 })
                 continue
 
-            # Check for wrong checklist link (wrong issue ID or mismatched title on resolved node).
+            # Check for mismatched title on the resolved accessible node.
             link_reason = None
             observed_title = items_info[target_id]["title"]
             title_status = items_info[target_id]["title_status"]
-            if expected_id is not None and target_id != expected_id:
-                link_reason = "target_id_mismatch"
-                if not is_accessible(expected_id):
-                    inaccessible_nodes.add(expected_id)
-            elif expected_title is not None:
+            if expected_title is not None:
                 if observed_title is None:
                     unknown_checklist_rows.append({
                         "source_id": source_id,
@@ -772,8 +808,7 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                 findings.append({
                     "key": _finding_key(
                         "wrong_checklist_link",
-                        source_id,
-                        section,
+                        source_key,
                         row_index,
                         referenced_alias or "",
                         target_id,
@@ -816,8 +851,7 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                     findings.append({
                         "key": _finding_key(
                             "checklist_state_mismatch",
-                            source_id,
-                            section,
+                            source_key,
                             row_index,
                             target_id,
                             direction,
@@ -1135,7 +1169,7 @@ def check_consistency(snapshot, config=None, *, checklists=None):
             })
 
     # Deterministic final output assembly.
-    findings.sort(key=lambda f: (f["kind"], f["key"]))
+    findings.sort(key=lambda f: (f["kind"], f["key"], json.dumps(f, separators=(",", ":"), sort_keys=True)))
 
     relations_out = []
     dispositions_out = {d: [] for d in ("optional", "deferred", "superseded", "withdrawn", "untracked")}

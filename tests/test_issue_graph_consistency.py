@@ -916,6 +916,100 @@ class IssueGraphConsistencyTests(unittest.TestCase):
         self.assertTrue(res_same["complete"])
         self.assertEqual(res_same["findings"], [])
 
+    def test_inaccessible_wrong_checklist_link_detected_without_polluting_relations(self):
+        # target_id is inaccessible AND disagrees with expected_id (both accessible and inaccessible expected_id).
+        snap = make_snapshot([make_item("I_EPIC", number=1), make_item("I_EXPECTED", number=2)], [])
+        cl = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row(
+                    "I_WRONG_INACCESSIBLE",
+                    row_index=1,
+                    expected_id="I_EXPECTED",
+                ),
+                make_checklist_row(
+                    "I_WRONG_INACCESSIBLE_2",
+                    row_index=2,
+                    expected_id="I_EXPECTED_INACCESSIBLE",
+                ),
+            ],
+        )
+        res = check_consistency(snap, checklists=[cl])
+        self.assertEqual(res["status"], "inconsistent")
+        self.assertFalse(res["complete"])
+        self.assertEqual(finding_kinds(res), ["wrong_checklist_link", "wrong_checklist_link"])
+        self.assertEqual(
+            {f["details"]["reason"] for f in res["findings"]},
+            {"target_id_mismatch"},
+        )
+        self.assertEqual(
+            res["coverage"]["inaccessible_nodes"],
+            ["I_EXPECTED_INACCESSIBLE", "I_WRONG_INACCESSIBLE", "I_WRONG_INACCESSIBLE_2"],
+        )
+        # Wrong links must never pollute canonical relations or dispositions.
+        self.assertEqual(res["relations"], [])
+        self.assertEqual(res["coverage"]["unknown_checklist_rows"], [])
+
+    def test_distinct_checklist_locations_have_unique_deterministic_keys_and_isolated_clearing(self):
+        snap = make_snapshot(
+            [
+                make_item("I_EPIC", number=1, title="Epic"),
+                make_item("I_OPEN", number=2, state="OPEN", title="Real child"),
+                make_item("I_WRONG", number=3, state="OPEN", title="Other issue"),
+            ],
+            [
+                {"from": "I_EPIC", "to": "I_OPEN", "type": "subIssues", "source": "issue:I_EPIC:subIssues:page:1"},
+            ],
+        )
+        cl_a = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_OPEN", row_index=1, checked=True),
+                make_checklist_row("I_WRONG", row_index=2, expected_id="I_OPEN"),
+            ],
+            location="https://github.com/org/alpha/issues/1#body",
+            section="Tasks",
+        )
+        cl_b = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_OPEN", row_index=1, checked=True),
+                make_checklist_row("I_WRONG", row_index=2, expected_id="I_OPEN"),
+            ],
+            location="https://github.com/org/alpha/issues/1#comment-99",
+            section="Tasks",
+        )
+        res_ab = check_consistency(snap, checklists=[cl_a, cl_b])
+        res_ba = check_consistency(snap, checklists=[cl_b, cl_a])
+        self.assertEqual(json.dumps(res_ab, sort_keys=True), json.dumps(res_ba, sort_keys=True))
+        self.assertEqual(
+            finding_kinds(res_ab),
+            ["checklist_state_mismatch", "checklist_state_mismatch", "wrong_checklist_link", "wrong_checklist_link"],
+        )
+        keys_ab = [f["key"] for f in res_ab["findings"]]
+        self.assertEqual(len(keys_ab), len(set(keys_ab)), "distinct locations must produce distinct finding keys")
+
+        # Fixing only location A clears only location A's keys while preserving location B's keys unchanged.
+        cl_a_fixed = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_OPEN", row_index=1, checked=False),
+                make_checklist_row("I_OPEN", row_index=2, expected_id="I_OPEN"),
+            ],
+            location="https://github.com/org/alpha/issues/1#body",
+            section="Tasks",
+        )
+        res_after = check_consistency(snap, checklists=[cl_a_fixed, cl_b])
+        keys_b_before = {
+            f["key"]: f for f in res_ab["findings"]
+            if f["details"]["location"] == "https://github.com/org/alpha/issues/1#comment-99"
+        }
+        keys_b_after = {
+            f["key"]: f for f in res_after["findings"]
+            if f["details"]["location"] == "https://github.com/org/alpha/issues/1#comment-99"
+        }
+        self.assertEqual(keys_b_after, keys_b_before)
+
     def test_invalid_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
             check_consistency("not-a-dict")
