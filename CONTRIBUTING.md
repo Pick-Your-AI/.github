@@ -59,6 +59,10 @@ If you are not an early contributor, fork the repository, push your branch to th
 - Maintainers merge with **Merge without waiting for requirements to be met (bypass rules)**, or `gh pr merge --admin`. This skips only the branch restrictions; the approval is still required, as are the required checks where a repository enforces them (`ci-required` in `pick-your-ai-website`).
 - Nobody except an organization admin can push directly to `main`.
 
+## Issues and triage
+
+Open issues are triaged with one shared set of priority, size and state labels. See the [triage guide](docs/TRIAGE.md) before labelling issues or adding labels to a repository. Triage never changes assignees, ownership or accepted decisions.
+
 ## Volunteer participation
 
 The volunteer hub is [pick-your-ai-volunteers](https://github.com/Pick-Your-AI/pick-your-ai-volunteers). Its [volunteer guide](https://github.com/Pick-Your-AI/pick-your-ai-volunteers/blob/main/docs/volunteer-guide.md) describes applying, onboarding and leaving. Recruiting, review and onboarding capacity are not yet confirmed: an application does not promise acceptance, and acceptance does not grant GitHub access or change the review rules above. Continue contributing through the existing repository workflows; research submissions continue through their existing repository workflow.

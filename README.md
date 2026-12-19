@@ -34,6 +34,7 @@ This repository maintains the public [Pick Your AI organization profile](https:/
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards, reporting, and enforcement |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Organization-wide access, branch, review and merge rules |
 | [docs/NAMING.md](docs/NAMING.md) | Canonical team, repository and Project names |
+| [docs/TRIAGE.md](docs/TRIAGE.md) | Shared issue triage labels and how to apply them |
 | [Escalation guidance](docs/governance/ESCALATION.md) | Governed routing, live lookup and public directory generation |
 | [Generated routing directory](docs/directory/README.md) | Dated team destinations; rerun the resolver before relying on them |
 | [Governance disposition](docs/governance/DECISIONS.md) | Selected policy scope, pending decisions and activation boundaries |
