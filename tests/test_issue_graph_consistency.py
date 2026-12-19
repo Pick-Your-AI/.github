@@ -950,6 +950,55 @@ class IssueGraphConsistencyTests(unittest.TestCase):
         self.assertEqual(res["relations"], [])
         self.assertEqual(res["coverage"]["unknown_checklist_rows"], [])
 
+    def test_duplicate_inaccessible_checklist_rows_emit_duplicate_edge_and_preserve_unknown_coverage(self):
+        snap = make_snapshot([make_item("I_EPIC", number=1)], [])
+        cl = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_PRIVATE", row_index=1, expected_id="I_PRIVATE"),
+                make_checklist_row("I_PRIVATE", row_index=2),
+                # Excluded target_id_mismatch row must NOT be counted as a duplicate.
+                make_checklist_row("I_OTHER_PRIVATE", row_index=3, expected_id="I_EXPECTED"),
+                make_checklist_row("I_OTHER_PRIVATE", row_index=4, expected_id="I_EXPECTED"),
+            ],
+        )
+        res = check_consistency(snap, checklists=[cl])
+        self.assertEqual(res["status"], "inconsistent")
+        self.assertFalse(res["complete"])
+        dup_findings = [f for f in res["findings"] if f["kind"] == "duplicate_edge"]
+        self.assertEqual(len(dup_findings), 1)
+        self.assertEqual(dup_findings[0]["details"]["relation_type"], "parent")
+        self.assertEqual(dup_findings[0]["details"]["subject_id"], "I_EPIC")
+        self.assertEqual(dup_findings[0]["details"]["target_id"], "I_PRIVATE")
+        self.assertEqual(dup_findings[0]["details"]["occurrences"], 2)
+        self.assertEqual(len(dup_findings[0]["provenance"]), 2)
+        self.assertIn("I_PRIVATE", res["coverage"]["inaccessible_nodes"])
+        self.assertEqual(
+            [r["row_index"] for r in res["coverage"]["unknown_checklist_rows"]],
+            [1, 2],
+        )
+        self.assertEqual(
+            {r["reason"] for r in res["coverage"]["unknown_checklist_rows"]},
+            {"inaccessible_target"},
+        )
+        # Deterministic key matches what is produced if the target later becomes accessible.
+        snap_accessible = make_snapshot(
+            [make_item("I_EPIC", number=1), make_item("I_PRIVATE", number=2)],
+            [{"from": "I_EPIC", "to": "I_PRIVATE", "type": "subIssues", "source": "s1"}],
+        )
+        cl_only_private = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_PRIVATE", row_index=1, expected_id="I_PRIVATE"),
+                make_checklist_row("I_PRIVATE", row_index=2),
+            ],
+        )
+        res_acc = check_consistency(snap_accessible, checklists=[cl_only_private])
+        self.assertEqual(
+            [f["key"] for f in res_acc["findings"] if f["kind"] == "duplicate_edge"],
+            [dup_findings[0]["key"]],
+        )
+
     def test_distinct_checklist_locations_have_unique_deterministic_keys_and_isolated_clearing(self):
         snap = make_snapshot(
             [

@@ -774,6 +774,8 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                     "disposition": disposition,
                     "reason": "inaccessible_target",
                 })
+                # Duplicate row inside the same checklist section (kept 1:1 with checklist_declared).
+                per_checklist_targets[target_id].append(row_prov)
                 # Retain the declared relation for every disposition so relations and dispositions
                 # stay explicit; downstream rules still filter inactive dispositions.
                 checklist_declared[("parent", source_id, target_id)].append({
