@@ -2,6 +2,8 @@ name: Early Contributors checks
 
 on:
   push:
+    branches: [main, 'release/**']
+    tags: ['**']
   pull_request:
 
 permissions:
