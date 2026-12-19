@@ -24,3 +24,7 @@ Screenshots use headless Chromium via Docker Playwright MCP, 1440×1000 viewport
 The default-branch organization profile cannot display this PR before merge. A maintainer should verify the newly published org profile in both themes after merge, including main-branch relative image resolution. No org settings, avatar, social previews or repository metadata were changed.
 
 The built-in image tool did not expose its underlying model identifier or seed. That limitation is recorded in `../PROMPTS.md`; no model name has been guessed. Generation and asset review used the local calendar date above (America/New_York; later verification calls fall on October 17 UTC).
+
+## Recolour contact sheet — 2026-12-16
+
+`recolour-2026-12-16.webp` shows the images after the brand-kit recolour for [#54](https://github.com/Pick-Your-AI/.github/issues/54): both banners (rendered from the SVGs with CairoSVG), the six repository cards, and the seven tier icons on the light and dark page backgrounds. It is a local render for review, not a GitHub screenshot. The org profile itself should still be checked in both themes after merge. Method and measurements are in [`../PROMPTS.md`](../PROMPTS.md#recolour-to-the-brand-kit-2026-12-16-54).

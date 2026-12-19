@@ -2,6 +2,9 @@
 
 Usage: python assets/build_assets.py SOURCE_DIRECTORY [PNGQUANT_PATH]
 Source filenames correspond to the selected built-in generations in PROMPTS.md.
+
+This reproduces the October 2026 files only. The published files were then recoloured to the
+brand kit by recolour_assets.py (PROMPTS.md, "Recolour to the brand kit"); run that after this.
 """
 import base64
 from io import BytesIO
