@@ -877,6 +877,45 @@ class IssueGraphConsistencyTests(unittest.TestCase):
             ["I_SUP", "I_UNT", "I_WD"],
         )
 
+    def test_conflicting_disposition_across_accepted_sources_and_control(self):
+        items = [make_item("I_EPIC", number=1), make_item("I_CHILD", number=2)]
+        edges = [{"from": "I_EPIC", "to": "I_CHILD", "type": "subIssues", "source": "issue:I_EPIC:subIssues:page:1"}]
+        snap = make_snapshot(items, edges)
+
+        src_required = make_source(
+            [make_relation("I_EPIC", "I_CHILD", "parent", "required")],
+            location="https://github.com/org/alpha/issues/1",
+            decision="https://github.com/org/alpha/issues/10",
+        )
+        src_optional = make_source(
+            [make_relation("I_EPIC", "I_CHILD", "parent", "optional")],
+            location="https://github.com/org/alpha/issues/2",
+            decision="https://github.com/org/alpha/issues/11",
+        )
+
+        res_ab = check_consistency(snap, make_config([src_required, src_optional]))
+        res_ba = check_consistency(snap, make_config([src_optional, src_required]))
+        self.assertEqual(json.dumps(res_ab, sort_keys=True), json.dumps(res_ba, sort_keys=True))
+        self.assertEqual(res_ab["status"], "inconsistent")
+        self.assertEqual(finding_kinds(res_ab), ["conflicting_disposition"])
+        details = res_ab["findings"][0]["details"]
+        self.assertEqual(details["relation_type"], "parent")
+        self.assertEqual(details["subject_id"], "I_EPIC")
+        self.assertEqual(details["target_id"], "I_CHILD")
+        self.assertEqual(details["dispositions"], ["optional", "required"])
+        self.assertEqual(details["effective_disposition"], "required")
+
+        # Same-disposition control across two accepted sources must not produce a conflict.
+        src_required_2 = make_source(
+            [make_relation("I_EPIC", "I_CHILD", "parent", "required")],
+            location="https://github.com/org/alpha/issues/2",
+            decision="https://github.com/org/alpha/issues/11",
+        )
+        res_same = check_consistency(snap, make_config([src_required, src_required_2]))
+        self.assertEqual(res_same["status"], "consistent")
+        self.assertTrue(res_same["complete"])
+        self.assertEqual(res_same["findings"], [])
+
     def test_invalid_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
             check_consistency("not-a-dict")
