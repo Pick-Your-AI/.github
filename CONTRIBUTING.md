@@ -53,6 +53,8 @@ If you are not an early contributor, fork the repository, push your branch to th
 
 ## Reviews and merging
 
+Each push can start another CI run and Pullfrog review. To reduce repeat runs, group related fixes locally and push them together. You can keep separate commits in a single push. Before pushing, run the repository’s documented checks, including any configured secret scan, and verify any required commit signatures.
+
 - Every pull request into `main` needs one approval from someone other than its author.
 - If anyone pushes after the approval, someone other than the person who pushed must approve again.
 - Any approval from someone with write access counts. Only maintainers and admins can merge.
