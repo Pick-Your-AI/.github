@@ -21,12 +21,14 @@
   <a href="https://github.com/Pick-Your-AI/pick-your-ai-website/blob/main/LICENSE">MIT licence</a>
 </p>
 
+<h3 align="center">Pick Your AI helps anyone build an AI stack they can understand, verify and own.</h3>
+
 > [!NOTE]
 > **Preview status.** The application is available as a preview. Its components, prices, and compatibility results use synthetic demonstration data. The real component catalog is still being researched; preview results are not validated recommendations or current vendor quotes.
 
 ## Get involved
 
-Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick-your-ai-volunteers); recruiting capacity is not yet confirmed, and an application does not grant repository access. Continue using the contribution paths below. Pick Your AI intends to pursue US 501(c)(3) status; this volunteer program does not establish incorporation, tax exemption or tax-deductible donation eligibility.
+Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick-your-ai-volunteers); recruiting capacity is not yet confirmed, and an application does not grant repository access. Continue using the contribution paths below. Pick Your AI is a volunteer project that is being set up as a non-profit; this volunteer program does not establish incorporation, tax exemption or tax-deductible donation eligibility.
 
 <table>
 <tr>
@@ -69,6 +71,18 @@ Everyone follows our [Code of Conduct](https://github.com/Pick-Your-AI/.github/b
 Pick Your AI is a web-based builder for assembling a complete AI solution, like a PC build. Start with a workload and deployment mode, then choose models, infrastructure, and optional capabilities. The goal is to help people understand compatibility, costs, and tradeoffs, with evidence behind each recommendation.
 
 [PCPartPicker](https://pcpartpicker.com/list/) is a functional reference; Pick Your AI develops its own brand, interface, and code.
+
+### What we're building toward
+
+The catalog still runs on demonstration data. These principles describe the catalog we are building, not what the preview does today:
+
+- **Evidence, not assurances.** Each claim will link to a source anyone can check. No source, no claim.
+- **See who holds your data.** Builds will show which third parties see your data, so you can choose fewer of them.
+- **Open and local on equal footing.** Open-weight and local options are compared fairly with hosted ones.
+- **Every build shows how to leave it.** Portability, self-hosting and data export will be rated.
+- **Plan for failure.** Retention, encryption and how easily parts can be swapped will be rated, not assumed.
+- **Calm over hype.** We publish dates, sources and uncertainty, not predictions.
+- **Neutral.** We don't sell models, and no vendor pays for placement.
 
 ## The problem
 
