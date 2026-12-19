@@ -86,7 +86,7 @@ def _parse_unknown_coverage(snapshot_unknown):
         resource = _nonempty_str(entry.get("resource"), "snapshot.unknown[].resource")
         reason = _nonempty_str(entry.get("reason"), "snapshot.unknown[].reason")
         normalized.append({"resource": resource, "reason": reason})
-        if resource == "collection":
+        if resource == "collection" or reason == "rate_limited":
             global_truncated = True
         elif resource.startswith("issue:"):
             rest = resource[len("issue:"):]
@@ -171,13 +171,22 @@ def _extract_items(snapshot):
         else:
             state = next(iter(states))
 
-        resolved_title = next(iter(titles)) if len(titles) == 1 else None
+        if len(titles) == 1:
+            resolved_title = next(iter(titles))
+            title_status = "known"
+        elif len(titles) > 1:
+            resolved_title = None
+            title_status = "ambiguous"
+        else:
+            resolved_title = None
+            title_status = "unavailable"
         items_info[node_id] = {
             "id": node_id,
             "state": state,
             "repository_ids": sorted(repo_ids),
             "aliases": sorted(aliases),
             "title": resolved_title,
+            "title_status": title_status,
             "expanded_node": expanded_node,
         }
     return items_info, unknown_nodes
@@ -646,13 +655,17 @@ def check_consistency(snapshot, config=None, *, checklists=None):
         if global_truncated:
             return False
         if edge_type == "parent":
-            # Both parent's subIssues and child's parent must be free of collection errors.
+            # Both parent's subIssues and child's parent must be expanded and free of collection errors.
+            if not (items_info[subject_id]["expanded_node"] and items_info[target_id]["expanded_node"]):
+                return False
             if subject_id in incomplete_nodes or target_id in incomplete_nodes:
                 return False
             if "subIssues" in incomplete_relations.get(subject_id, ()):
                 return False
             return True
-        # blocked_by: subject's blockedBy list must be complete.
+        # blocked_by: subject must be expanded and its blockedBy list must be complete.
+        if not items_info[subject_id]["expanded_node"]:
+            return False
         if subject_id in incomplete_nodes:
             return False
         if "blockedBy" in incomplete_relations.get(subject_id, ()):
@@ -721,28 +734,38 @@ def check_consistency(snapshot, config=None, *, checklists=None):
                     "disposition": disposition,
                     "reason": "inaccessible_target",
                 })
-                # Keep required relation visible so closed epic checks still catch unknown required child.
-                if disposition in ACTIVE_DISPOSITIONS and target_id != source_id:
-                    checklist_declared[("parent", source_id, target_id)].append({
-                        "source_key": source_key,
-                        "disposition": disposition,
-                        "provenance": row_prov,
-                    })
+                # Retain the declared relation for every disposition so relations and dispositions
+                # stay explicit; downstream rules still filter inactive dispositions.
+                checklist_declared[("parent", source_id, target_id)].append({
+                    "source_key": source_key,
+                    "disposition": disposition,
+                    "provenance": row_prov,
+                })
                 continue
 
             # Check for wrong checklist link (wrong issue ID or mismatched title on resolved node).
             link_reason = None
             observed_title = items_info[target_id]["title"]
+            title_status = items_info[target_id]["title_status"]
             if expected_id is not None and target_id != expected_id:
                 link_reason = "target_id_mismatch"
                 if not is_accessible(expected_id):
                     inaccessible_nodes.add(expected_id)
-            elif (
-                expected_title is not None
-                and observed_title is not None
-                and _normalize_title(expected_title) != _normalize_title(observed_title)
-            ):
-                link_reason = "title_mismatch"
+            elif expected_title is not None:
+                if observed_title is None:
+                    unknown_checklist_rows.append({
+                        "source_id": source_id,
+                        "location": location,
+                        "section": section,
+                        "row_index": row_index,
+                        **({"line": line} if line is not None else {}),
+                        "target_id": target_id,
+                        "expected_title": expected_title,
+                        "disposition": disposition,
+                        "reason": "ambiguous_title" if title_status == "ambiguous" else "unavailable_title",
+                    })
+                elif _normalize_title(expected_title) != _normalize_title(observed_title):
+                    link_reason = "title_mismatch"
 
             if link_reason is not None:
                 link_nodes = sorted({source_id, target_id} | ({expected_id} if expected_id else set()))

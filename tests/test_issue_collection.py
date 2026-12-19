@@ -259,6 +259,17 @@ class CollectionTests(unittest.TestCase):
         self.assertIn({"resource": "issue:I1:subIssues:page:2", "reason": "request_budget"}, result["unknown"])
         self.assertNotIn("page_budget", [x["reason"] for x in result["unknown"]])
 
+    def test_title_collected_on_observations_and_malformed_title_fails_closed(self):
+        titled = {**issue("I1"), "title": "Track dependency graph"}
+        result, _ = self.collect([lookup(titled), node(titled), page("subIssues"), page("blockedBy")])
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["items"]["I1"]["observations"][0]["title"], "Track dependency graph")
+
+        bad_title = {**issue("I1"), "title": 42}
+        result_bad, _ = self.collect([lookup(bad_title)])
+        self.assertFalse(result_bad["complete"])
+        self.assertEqual(result_bad["unknown"], [{"resource": "root:0", "reason": "inaccessible_or_invalid_node"}])
+
 
 if __name__ == "__main__":
     unittest.main()

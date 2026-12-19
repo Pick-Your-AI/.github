@@ -120,6 +120,42 @@ def finding_kinds(result):
     return [f["kind"] for f in result["findings"]]
 
 
+def make_checklist(source_id, rows, *, location="https://github.com/org/alpha/issues/1", section="Tasks", status="accepted"):
+    return {
+        "source_id": source_id,
+        "location": location,
+        "section": section,
+        "status": status,
+        "rows": list(rows),
+    }
+
+
+def make_checklist_row(
+    target_id,
+    *,
+    row_index=1,
+    checked=False,
+    disposition="required",
+    expected_id=None,
+    expected_title=None,
+    referenced_alias=None,
+    raw_text=None,
+):
+    row = {
+        "row_index": row_index,
+        "raw_text": raw_text or f"- [{'x' if checked else ' '}] {target_id or 'unresolved'}",
+        "checked": checked,
+        "referenced_alias": referenced_alias or f"org/alpha#{row_index + 2}",
+        "target_id": target_id,
+        "disposition": disposition,
+    }
+    if expected_id is not None:
+        row["expected_id"] = expected_id
+    if expected_title is not None:
+        row["expected_title"] = expected_title
+    return row
+
+
 class IssueGraphConsistencyTests(unittest.TestCase):
     def test_valid_multi_epic_independent_siblings_and_optional_open_child_pass(self):
         items = [
@@ -592,6 +628,254 @@ class IssueGraphConsistencyTests(unittest.TestCase):
         self.assertEqual(len(result["dispositions"]["deferred"]), 1)
         self.assertEqual(result["dispositions"]["deferred"][0]["subject_id"], "I_target0")
         self.assertEqual(result["dispositions"]["deferred"][0]["target_id"], "I_target1")
+
+    def test_rate_limit_after_subissues_keeps_unexpanded_nodes_unknown(self):
+        def gql_issue(ident, number, title="Issue"):
+            return {
+                "id": ident,
+                "number": number,
+                "title": title,
+                "state": "OPEN",
+                "url": f"https://github.com/org/alpha/issues/{number}",
+                "repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha"},
+            }
+
+        i_a = gql_issue("I_A", 1, "Epic A")
+        i_b = gql_issue("I_B", 2, "Task B")
+        i_c = gql_issue("I_C", 3, "Task C")
+        # A's NODE and subIssues succeed (observing & queuing B and C), then A's blockedBy hits 429.
+        # B and C are siblings under A; a declared required B -> C blocked_by edge must remain unknown
+        # (never false-reported as missing_required_edge) because B was never expanded.
+        responses = iter([
+            {"data": {"repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha", "issue": i_a}}},
+            {"data": {"node": {**i_a, "parent": None}}},
+            {"data": {"node": {"id": "I_A", "subIssues": {"nodes": [i_b, i_c], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}},
+            429,
+        ])
+
+        def runner(args, **kwargs):
+            val = next(responses)
+            if isinstance(val, int):
+                return subprocess.CompletedProcess(args, 1, "", f"HTTP {val}")
+            return subprocess.CompletedProcess(args, 0, json.dumps(val), "")
+
+        snap = Collection(GitHub(runner=runner, retries=0)).collect([
+            {"owner": "org", "repository": "alpha", "number": 1, "expected_id": "I_A"}
+        ])
+        self.assertFalse(snap["complete"])
+        self.assertIn("I_B", snap["items"])
+        self.assertIn("I_C", snap["items"])
+
+        cfg_blocked = make_config([
+            make_source([
+                make_relation("I_B", "I_C", "blocked_by", "required"),
+            ])
+        ])
+        res = check_consistency(snap, cfg_blocked)
+        self.assertEqual(res["status"], "incomplete")
+        self.assertFalse(res["complete"])
+        self.assertEqual(res["findings"], [])
+        self.assertEqual(
+            {(e["type"], e["subject_id"], e["target_id"]) for e in res["coverage"]["unknown_edges"]},
+            {("blocked_by", "I_B", "I_C")},
+        )
+
+        # Also verify rate_limited on A.subIssues prevents false missing_required_edge on A.blockedBy
+        # (since RateLimited exits before A.blockedBy is ever queried).
+        responses2 = iter([
+            {"data": {"repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha", "issue": i_a}}},
+            {"data": {"repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha", "issue": i_b}}},
+            {"data": {"node": {**i_a, "parent": None}}},
+            429,
+        ])
+
+        def runner2(args, **kwargs):
+            val = next(responses2)
+            if isinstance(val, int):
+                return subprocess.CompletedProcess(args, 1, "", f"HTTP {val}")
+            return subprocess.CompletedProcess(args, 0, json.dumps(val), "")
+
+        snap2 = Collection(GitHub(runner=runner2, retries=0)).collect([
+            {"owner": "org", "repository": "alpha", "number": 1, "expected_id": "I_A"},
+            {"owner": "org", "repository": "alpha", "number": 2, "expected_id": "I_B"},
+        ])
+        res2 = check_consistency(
+            snap2,
+            make_config([make_source([make_relation("I_A", "I_B", "blocked_by", "required")])]),
+        )
+        self.assertEqual(res2["status"], "incomplete")
+        self.assertEqual(res2["findings"], [])
+        self.assertEqual(len(res2["coverage"]["unknown_edges"]), 1)
+
+        # Unexpanded items (observed only from another node's subIssues page, without rate_limited)
+        # must also stay unknown for both blocked_by and parent rather than asserting native absence.
+        unexpanded_snap = make_snapshot(
+            [
+                make_item("I_A", number=1),
+                make_item("I_B", number=2, source="issue:I_A:subIssues:page:1"),
+                make_item("I_C", number=3, source="issue:I_A:subIssues:page:1"),
+            ],
+            [],
+            complete=True,
+        )
+        cfg_both = make_config([
+            make_source([
+                make_relation("I_B", "I_C", "blocked_by", "required"),
+                make_relation("I_B", "I_C", "parent", "required"),
+            ])
+        ])
+        res_unexp = check_consistency(unexpanded_snap, cfg_both)
+        self.assertEqual(res_unexp["status"], "incomplete")
+        self.assertFalse(res_unexp["complete"])
+        self.assertEqual(res_unexp["findings"], [])
+        self.assertEqual(len(res_unexp["coverage"]["unknown_edges"]), 2)
+
+    def test_collector_checklist_title_validation_and_unknown_title_coverage(self):
+        def gql_issue(ident, number, title=None):
+            payload = {
+                "id": ident,
+                "number": number,
+                "state": "OPEN",
+                "url": f"https://github.com/org/alpha/issues/{number}",
+                "repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha"},
+            }
+            if title is not None:
+                payload["title"] = title
+            return payload
+
+        epic = gql_issue("I_EPIC", 1, "Program epic")
+        child = gql_issue("I_CHILD", 2, "Actual child title")
+        responses = iter([
+            {"data": {"repository": {"id": "R_ALPHA", "nameWithOwner": "org/alpha", "issue": epic}}},
+            {"data": {"node": {**epic, "parent": None}}},
+            {"data": {"node": {"id": "I_EPIC", "subIssues": {"nodes": [child], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}},
+            {"data": {"node": {"id": "I_EPIC", "blockedBy": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}},
+            {"data": {"node": {**child, "parent": epic}}},
+            {"data": {"node": {"id": "I_CHILD", "subIssues": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}},
+            {"data": {"node": {"id": "I_CHILD", "blockedBy": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}}}},
+        ])
+
+        def runner(args, **kwargs):
+            return subprocess.CompletedProcess(args, 0, json.dumps(next(responses)), "")
+
+        snap = Collection(GitHub(runner=runner, retries=0)).collect([
+            {"owner": "org", "repository": "alpha", "number": 1, "expected_id": "I_EPIC"}
+        ])
+        self.assertTrue(snap["complete"])
+
+        # Mismatched title on real Collection.collect() output triggers wrong_checklist_link.
+        cl_mismatch = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row(
+                    "I_CHILD",
+                    expected_id="I_CHILD",
+                    expected_title="Different expected title",
+                )
+            ],
+        )
+        res_mismatch = check_consistency(snap, checklists=[cl_mismatch])
+        self.assertEqual(res_mismatch["status"], "inconsistent")
+        self.assertEqual(finding_kinds(res_mismatch), ["wrong_checklist_link"])
+        self.assertEqual(res_mismatch["findings"][0]["details"]["reason"], "title_mismatch")
+        self.assertEqual(res_mismatch["findings"][0]["details"]["observed_title"], "Actual child title")
+
+        # Matching title on real Collection.collect() output is consistent and complete.
+        cl_ok = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row(
+                    "I_CHILD",
+                    expected_id="I_CHILD",
+                    expected_title="Actual child title",
+                )
+            ],
+        )
+        res_ok = check_consistency(snap, checklists=[cl_ok])
+        self.assertEqual(res_ok["status"], "consistent")
+        self.assertTrue(res_ok["complete"])
+        self.assertEqual(res_ok["findings"], [])
+
+        # Unavailable title never silently passes expected_title validation.
+        no_title_snap = make_snapshot(
+            [make_item("I_EPIC", number=1), make_item("I_CHILD", number=2)],
+            [{"from": "I_EPIC", "to": "I_CHILD", "type": "subIssues", "source": "s1"}],
+        )
+        res_unavail = check_consistency(no_title_snap, checklists=[cl_mismatch])
+        self.assertEqual(res_unavail["status"], "incomplete")
+        self.assertFalse(res_unavail["complete"])
+        self.assertEqual(res_unavail["findings"], [])
+        self.assertEqual(
+            [r["reason"] for r in res_unavail["coverage"]["unknown_checklist_rows"]],
+            ["unavailable_title"],
+        )
+
+        # Ambiguous titles across observations also record explicit unknown coverage.
+        ambig_child = {
+            "id": "I_CHILD",
+            "observations": [
+                {
+                    "state": "OPEN",
+                    "repository_id": "R_ALPHA",
+                    "repository": "org/alpha",
+                    "number": 2,
+                    "url": "https://github.com/org/alpha/issues/2",
+                    "source": "issue:I_CHILD",
+                    "title": "Title one",
+                },
+                {
+                    "state": "OPEN",
+                    "repository_id": "R_ALPHA",
+                    "repository": "org/alpha",
+                    "number": 2,
+                    "url": "https://github.com/org/alpha/issues/2",
+                    "source": "issue:I_EPIC:subIssues:page:1",
+                    "title": "Title two",
+                },
+            ],
+        }
+        ambig_snap = make_snapshot(
+            [make_item("I_EPIC", number=1), ambig_child],
+            [{"from": "I_EPIC", "to": "I_CHILD", "type": "subIssues", "source": "s1"}],
+        )
+        res_ambig = check_consistency(ambig_snap, checklists=[cl_mismatch])
+        self.assertEqual(res_ambig["status"], "incomplete")
+        self.assertFalse(res_ambig["complete"])
+        self.assertEqual(res_ambig["findings"], [])
+        self.assertEqual(
+            [r["reason"] for r in res_ambig["coverage"]["unknown_checklist_rows"]],
+            ["ambiguous_title"],
+        )
+
+    def test_inaccessible_inactive_checklist_rows_remain_explicit_without_findings(self):
+        snap = make_snapshot([make_item("I_EPIC", state="CLOSED", number=1)], [])
+        cl = make_checklist(
+            "I_EPIC",
+            [
+                make_checklist_row("I_SUP", row_index=1, disposition="superseded"),
+                make_checklist_row("I_WD", row_index=2, disposition="withdrawn"),
+                make_checklist_row("I_UNT", row_index=3, disposition="untracked"),
+            ],
+        )
+        res = check_consistency(snap, checklists=[cl])
+        self.assertEqual(res["status"], "incomplete")
+        self.assertFalse(res["complete"])
+        self.assertEqual(res["findings"], [])
+        self.assertEqual(
+            {(r["subject_id"], r["target_id"], r["disposition"], r["observed"]) for r in res["relations"]},
+            {
+                ("I_EPIC", "I_SUP", "superseded", "unknown"),
+                ("I_EPIC", "I_WD", "withdrawn", "unknown"),
+                ("I_EPIC", "I_UNT", "untracked", "unknown"),
+            },
+        )
+        self.assertEqual([d["target_id"] for d in res["dispositions"]["superseded"]], ["I_SUP"])
+        self.assertEqual([d["target_id"] for d in res["dispositions"]["withdrawn"]], ["I_WD"])
+        self.assertEqual([d["target_id"] for d in res["dispositions"]["untracked"]], ["I_UNT"])
+        self.assertEqual(
+            sorted(r["target_id"] for r in res["coverage"]["unknown_checklist_rows"]),
+            ["I_SUP", "I_UNT", "I_WD"],
+        )
 
     def test_invalid_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
