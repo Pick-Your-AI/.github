@@ -129,7 +129,7 @@ jobs:
           progress_comments: disabled
           timeout: 18m
           output_schema: |
-            {"type":"object","additionalProperties":false,"required":["verdict","findings"],"properties":{"verdict":{"enum":["complete","incomplete"]},"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":1},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
+            {"type":"object","additionalProperties":false,"required":["verdict","findings"],"properties":{"verdict":{"enum":["complete","incomplete"]},"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":0},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
       - name: Verify the read-only tool guard ran
         id: verify
         env:

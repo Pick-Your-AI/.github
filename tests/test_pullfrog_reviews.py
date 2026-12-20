@@ -96,6 +96,27 @@ class RoutineReviewTests(unittest.TestCase):
         self.assertNotIn("allowance", body)
         self.assertEqual(routine.render_findings([bug], body, REPO, HEAD), "")
 
+    def test_deletion_only_findings_link_to_an_existing_file_without_inventing_a_line(self):
+        previous = "3" * 40
+        packet = {
+            "head_sha": HEAD, "base_sha": BASE, "diff_base": previous,
+            "file_inventory": [
+                {"path": "deleted.py", "status": "D", "changed_lines": []},
+                {"path": "edited.py", "status": "M", "changed_lines": []},
+                {"path": "added.py", "status": "A", "changed_lines": [[1, 4]]},
+            ],
+        }
+        finding = {"line": 0, "severity": "P1", "impact": "Removing the guard permits duplicate writes."}
+        for filename, sha in (("deleted.py", previous), ("edited.py", HEAD)):
+            with self.subTest(filename):
+                findings = routine.anchored_findings([finding | {"path": filename}], packet)
+                body = routine.render_findings(findings, "", REPO, HEAD)
+                self.assertIn(f"https://github.com/{REPO}/blob/{sha}/{filename}", body)
+                self.assertNotIn("#L0", body)
+        for filename, line in (("added.py", 0), ("deleted.py", 4), ("missing.py", 0)):
+            with self.subTest(filename=filename, line=line), self.assertRaises(ValueError):
+                routine.anchored_findings([finding | {"path": filename, "line": line}], packet)
+
     def test_stale_head_is_never_published(self):
         with patch.dict(os.environ, ENV | {"REVIEW_HEAD": HEAD, "REVIEW_BASE": BASE}), patch.object(
             routine, "api", return_value={"state": "open", "draft": False, "head": {"sha": BASE}}
