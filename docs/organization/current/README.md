@@ -2,6 +2,6 @@
 
 [Searchable directory](index.html) · [Model](organization.json) · [Overview](overview.svg)
 
-Observation: 2026-12-17T08:25:10Z
+Observation: 2026-12-20T12:42:19Z
 
 Areas are the Discord server categories; team nodes link to their Discord channels. This is a generated approved-public projection, not a membership roster. Unmapped entities have unresolved responsibility. See [operation](../../ORGANIZATION.md).
