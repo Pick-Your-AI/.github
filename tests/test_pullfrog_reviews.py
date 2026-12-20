@@ -126,6 +126,60 @@ class RoutineReviewTests(unittest.TestCase):
 
 
 class CandidateEvidenceTests(unittest.TestCase):
+    def test_review_focus_is_bounded_and_cache_only_accepts_the_same_focus(self):
+        with patch.dict(os.environ, {"PULLFROG_REVIEW_FOCUS": "Check\nmodel\x1b coverage. " + "x" * 1400}):
+            focus = context.repository_review_focus()
+        self.assertEqual(len(focus), 1200)
+        self.assertTrue(focus.startswith("Check model coverage. "))
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(context.repository_review_focus(), "")
+        receipt = "Final candidate evidence: 50 pf-final-v1:7:base:head"
+        stamp = "2026-01-01T00:00:00.000Z "
+        legacy = (stamp + receipt + "\n").encode()
+        log = legacy + (stamp + "Repository review focus ID: " + context.focus_digest(focus)).encode()
+        self.assertTrue(context.logged_review(log, receipt, focus))
+        self.assertFalse(context.logged_review(log, receipt, "Changed guidance"))
+        self.assertFalse(context.logged_review(log, receipt, ""))
+        self.assertFalse(context.logged_review(legacy, receipt, ""))
+        self.assertFalse(context.logged_review(log, "Different candidate", focus))
+
+    def test_specialists_and_leads_receive_frozen_focus_as_readable_evidence(self):
+        focus = "Check that the changed client handles disconnected state."
+        candidate = {
+            "repository": REPO, "pr": 7, "head_sha": HEAD, "base_sha": BASE, "diff_base": BASE,
+            "title": "Client retry", "body": "", "issues": [], "related_sources": [], "evidence_limits": [],
+            "files": ["client.py"], "file_inventory": [{"path": "client.py"}], "evidence_files": [],
+            "diff": "diff --git a/client.py b/client.py\n+retry()\n", "diff_parts": [],
+            "repository_review_focus": focus,
+        }
+        for lane in ("behavior", "lead", "astra", "opus", "final-lead"):
+            with self.subTest(lane), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                manifest = root / "review" / "context.json"
+                manifest.parent.mkdir()
+                manifest.write_text(json.dumps(candidate))
+                stage = root / "stage"
+                with patch.object(final, "CONTEXT", manifest), patch.object(routine, "CONTEXT", manifest), patch.object(
+                    final, "stage_directory", return_value=stage
+                ), patch.dict(os.environ, ENV | {"EXPECTED_HEAD": HEAD, "EXPECTED_BASE": BASE,
+                                                 "EXPECTED_PACKET": final.packet_digest(),
+                                                 "PULLFROG_REVIEW_FOCUS": "New setting after capture"}):
+                    if lane in ("behavior", "lead"):
+                        with patch.dict(os.environ, {"REVIEW_LANE": lane, "REVIEW_MODEL": routine.ROLES[lane][0]}), patch.object(
+                            routine.subprocess, "run"
+                        ):
+                            routine.prepare()
+                    else:
+                        role = "lead" if lane == "final-lead" else lane
+                        with patch.dict(os.environ, {"ROLE": role}), patch.object(final, "verify_current"), patch.object(
+                            final, "combined", return_value=({}, {})
+                        ):
+                            final.prepare()
+                pages = (stage / "index.txt").read_text().splitlines()[1:]
+                evidence = "".join((stage / page).read_text() for page in pages)
+                self.assertIn(focus, evidence)
+                self.assertNotIn("New setting after capture", evidence)
+
     def test_final_diff_and_consumer_evidence_use_the_test_merge_tree(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
