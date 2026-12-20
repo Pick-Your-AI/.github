@@ -81,6 +81,8 @@ The volunteer hub is [pick-your-ai-volunteers](https://github.com/Pick-Your-AI/p
 - Workflows on contributor branches run without access to deployment secrets. The `pick-your-ai-website` `production` environment accepts only `main`.
 - `pick-your-ai-website` deploys automatically when a pull request merges into `main`. Manual redeploys, rollbacks and re-runs of old deploys run only for logins in the admin-managed `DEPLOY_DISPATCHERS` repository variable.
 
+Specialist reviews use the pinned Pullfrog action revision `4aeccc0c8870c753276f7abe6a646b3cec818780`. Keep this revision in the repository Actions allowlist alongside any pins in active workflows. Once the quiet review workflow is active, findings appear on the PR and provider-capacity diagnostics appear in Actions. For a final review, a maintainer dispatches `pullfrog-final.yml` from the default branch with the PR number after ordinary CI passes. The `Pullfrog / Final merge review` check is advisory. An enforceable gate needs independently verified workflow identity or a dedicated trusted issuer. Existing merge approvals and CI continue to apply.
+
 ## Where the rules are enforced
 
 The following rulesets describe the established control pattern; they are not a claim that every current repository has every rule. The [configuration disposition](docs/governance/DECISIONS.md) records the outstanding alignment work, including Market and Cloud Agents, and Education's completed bootstrap. If an authorized change updates enforcement, update this page in the same change.

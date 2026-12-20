@@ -11,6 +11,9 @@ on:
       - 'docs/organization/**'
       - '.github/workflows/organization-refresh.yml'
       - '.github/workflows/governance-checks.yml'
+      - '.github/scripts/pullfrog_*'
+      - '.github/workflows/pullfrog-routine.yml'
+      - '.github/workflows/pullfrog-final.yml'
       - '.github/workflows/repository-lifecycle.yml'
   workflow_dispatch:
 
