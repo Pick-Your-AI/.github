@@ -5,7 +5,8 @@
     "https://github.com/Pick-Your-AI/.github/issues/17",
     "https://github.com/Pick-Your-AI/.github/pull/22",
     "https://github.com/Pick-Your-AI/.github/pull/26",
-    "https://github.com/Pick-Your-AI/.github/pull/57"
+    "https://github.com/Pick-Your-AI/.github/pull/57",
+    "https://github.com/Pick-Your-AI/.github/issues/75"
   ],
   "approved_public": {
     "teams": [
@@ -113,7 +114,10 @@
       1481584837,
       1481586300,
       1481587224,
-      1481588537
+      1481588537,
+      1439241566,
+      1489264279,
+      1484294195
     ],
     "projects": [
       "PVT_kwDOFHg4Xc4BpYpe",
@@ -147,7 +151,8 @@
         21025696
       ],
       "repositories": [
-        1439294441
+        1439294441,
+        1439241566
       ],
       "projects": [
         "PVT_kwDOFHg4Xc4BpZWN"
@@ -156,7 +161,8 @@
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -210,7 +216,8 @@
         1431120964,
         1439072266,
         1481586300,
-        1481588537
+        1481588537,
+        1484294195
       ],
       "projects": [
         "PVT_kwDOFHg4Xc4BnUon",
@@ -226,7 +233,8 @@
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -252,7 +260,8 @@
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -280,7 +289,8 @@
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -312,7 +322,8 @@
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -334,7 +345,8 @@
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     },
     {
@@ -347,13 +359,16 @@
         21222609,
         21006925
       ],
-      "repositories": [],
+      "repositories": [
+        1489264279
+      ],
       "projects": [],
       "decision_refs": [
         "https://github.com/Pick-Your-AI/.github/issues/17",
         "https://github.com/Pick-Your-AI/.github/pull/22",
         "https://github.com/Pick-Your-AI/.github/pull/26",
-        "https://github.com/Pick-Your-AI/.github/pull/57"
+        "https://github.com/Pick-Your-AI/.github/pull/57",
+        "https://github.com/Pick-Your-AI/.github/issues/75"
       ]
     }
   ],
