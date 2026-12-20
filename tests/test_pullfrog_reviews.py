@@ -20,6 +20,51 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]), patch.dict(os.environ
 
 
 class FinalReviewTests(unittest.TestCase):
+    def test_publish_accepts_the_actions_check_link_for_its_own_registration(self):
+        candidate = {"pr": 7, "head_sha": HEAD, "base_sha": BASE}
+        environment = ENV | {"EXPECTED_HEAD": HEAD, "EXPECTED_BASE": BASE, "CHECK_ID": "50"}
+        check = {"id": 50, "name": final.CHECK_NAME, "app": {"id": final.ACTIONS_APP_ID},
+                 "head_sha": HEAD, "external_id": final.check_key(candidate),
+                 "details_url": f"https://github.com/{REPO}/runs/50", "output": {"text": None}}
+        locator = {"text": f"Workflow run: {final.RUN_URL}"}
+        for fields, registration_ok, should_publish, should_read_log in (
+            ({}, True, True, True),
+            ({}, False, False, True),
+            ({"output": locator}, False, True, False),
+            ({"details_url": final.RUN_URL}, False, True, False),
+            ({"output": {"text": "Workflow run: " + final.RUN_URL + "0"}}, True, False, False),
+            ({"details_url": f"https://github.com/{REPO}/runs/51"}, True, False, False),
+            ({"id": 51}, True, False, False),
+            ({"external_id": "different candidate"}, True, False, False),
+            ({"app": {"id": -1}}, True, False, False),
+        ):
+            record = check | fields
+            with self.subTest(fields=fields, logged=registration_ok), patch.dict(os.environ, environment), patch.object(
+                final, "request", side_effect=[record, {}]
+            ) as requests, patch.object(final, "verified_previous_check", return_value=registration_ok) as logged, patch.object(
+                final, "load_packet", return_value=candidate
+            ), patch.object(final, "render", return_value=("success", "Final review passed", "Verified")), patch.object(
+                final, "verify_current"
+            ) as fresh:
+                if should_publish:
+                    final.finish()
+                    fresh.assert_called_once()
+                    self.assertEqual(requests.call_args.args[:2], ("PATCH", "check-runs/50"))
+                    self.assertEqual(requests.call_args.args[2]["output"]["text"], locator["text"])
+                else:
+                    with self.assertRaises(ValueError):
+                        final.finish()
+                    requests.assert_called_once_with("GET", "check-runs/50")
+                self.assertEqual(logged.called, should_read_log)
+
+    def test_cache_locator_requires_the_exact_repository_and_canonical_check(self):
+        url = f"https://github.com/{REPO}/runs/50"
+        source = {"id": 50, "details_url": url, "output": {"text": "Workflow run: " + final.RUN_URL}}
+        self.assertEqual(final.producer_run(source), final.RUN)
+        self.assertIsNone(final.producer_run(source | {"output": {}}))
+        self.assertIsNone(final.producer_run(source | {"details_url": url + "0"}))
+        self.assertIsNone(final.producer_run(source | {"output": {"text": "Workflow run: https://github.com/other/repo/actions/runs/42"}}))
+
     def test_manifest_and_shards_are_bound_to_the_candidate(self):
         candidate = {"repository": REPO, "pr": 7, "head_sha": HEAD, "base_sha": BASE}
         with TemporaryDirectory() as folder:
