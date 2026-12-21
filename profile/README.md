@@ -29,7 +29,7 @@
 
 ## Get involved
 
-Pick Your AI is a volunteer project that is being set up as a non-profit; its legal status is unverified. Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick-your-ai-volunteers); recruiting capacity is not yet confirmed, and an application does not grant repository access. Contributors join the [Discord server](https://discord.gg/pick-your-ai) first and request organization access from there; an owner approves each request. Continue using the contribution paths below.
+Pick Your AI is a volunteer project that is being set up as a non-profit; its legal status is unverified. This volunteer program does not establish incorporation, tax exemption or tax-deductible donation eligibility. Volunteers can start at the [volunteer hub](https://github.com/Pick-Your-AI/pick-your-ai-volunteers); recruiting capacity is not yet confirmed, and an application does not grant repository access. New contributors start in the [Discord server](https://discord.gg/pick-your-ai), where they request the GitHub organization through the bot and join a team through the bot's team picker, where that team's leads and maintainers vote. Continue using the contribution paths below.
 
 <table>
 <tr>
