@@ -193,6 +193,9 @@ class CandidateEvidenceTests(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
+            # The initial fetch must omit blobs, as it does on GitHub.
+            git("config", "uploadpack.allowFilter", "true")
+            (root / "test_billing.py").write_text("from billing import calculate_charge\nassert calculate_charge() > 0\n")
             (root / "billing.py").write_text("def calculate_charge():\n    return 1\n")
             git("add", ".")
             git("commit", "-qm", "ancestor")
@@ -217,9 +220,14 @@ class CandidateEvidenceTests(unittest.TestCase):
             def local_remote(argv, **kwargs):
                 if argv[:1] == ["git"] and argv[-4:-1] == ["remote", "add", "origin"]:
                     argv = [*argv[:-1], root.as_uri()]
+                # Two generations leave this tiny repository shallow while keeping the merge base.
+                if "--depth=128" in argv:
+                    argv = ["--depth=2" if arg == "--depth=128" else arg for arg in argv]
                 return run(argv, **kwargs)
 
             with patch.object(context.subprocess, "run", side_effect=local_remote):
+                _, _, _, _, sources, _, _ = context.evidence_diff(client, pr)
+                self.assertEqual([source["path"] for source in sources], ["test_billing.py"])
                 inventory, _, _, start, sources, _, _ = context.evidence_diff(client, pr, final=True)
                 self.assertEqual(start, base)
                 self.assertEqual([entry["path"] for entry in inventory], ["billing.py"])
