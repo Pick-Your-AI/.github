@@ -13,7 +13,7 @@ try:
 except ImportError:  # Direct local invocation from governance/
     from router import APIError, GitHub
 
-FIELDS = "id number state url repository { id nameWithOwner }"
+FIELDS = "id number title state url repository { id nameWithOwner }"
 LOOKUP = """query CollectionLookup($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { id nameWithOwner issue(number: $number) { %s } }
 }""" % FIELDS
@@ -91,13 +91,18 @@ class Collection:
                 ident, number, state, url = node["id"], node["number"], node["state"], node["url"]
                 repo = node["repository"]
                 rid, name = repo["id"], repo["nameWithOwner"]
-                if not all(isinstance(v, str) and v for v in (ident, state, url, rid, name)) or type(number) is not int or number < 1:
+                raw_title = node.get("title")
+                if (not all(isinstance(v, str) and v for v in (ident, state, url, rid, name))
+                        or type(number) is not int or number < 1
+                        or (raw_title is not None and not isinstance(raw_title, str))):
                     raise ValueError()
             except (KeyError, TypeError, ValueError):
                 fail(source, "inaccessible_or_invalid_node")
                 return None
             alias = {"repository_id": rid, "repository": name, "number": number, "url": url, "source": source}
             observation = {"state": state, **alias}
+            if isinstance(raw_title, str) and raw_title.strip():
+                observation["title"] = raw_title
             repo_alias = {"name": name, "source": source}
             item = items.get(ident)
             repository = repos.get(rid)
