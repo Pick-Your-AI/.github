@@ -19,6 +19,10 @@ The canonical mapping therefore uses Research Maintainers (20198473) at the main
 
 An empty manager/lead stage remains explicitly vacant; owner placeholders are excluded until the final stage. `.github` remains the owner-controlled exception. Education's routing policy does not authorize creating its first branch. Existing permission mismatches remain read-only findings under #16.
 
+## Lead maintainer appointments
+
+On 2026-12-06, Luke Cline (`@luke-cline` on GitHub) volunteered and requested to serve as a lead maintainer for Android and Cloud Agents. Pick Your AI appointed Luke Cline to both roles and confirmed, as observed on 2026-12-06, that Luke Cline is an active member of both lead maintainer teams. This entry changes no team, membership, team-manager role, grant or protection. [Android lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-android) · [Cloud Agents lead maintainers](https://github.com/orgs/Pick-Your-AI/teams/lead-maintainers-cloud-agents)
+
 ## Prior work
 
 [PR #20](https://github.com/Pick-Your-AI/.github/pull/20) is reused for the bot issue. [PR #21](https://github.com/Pick-Your-AI/.github/pull/21) owns frozen organization charts and is not rewritten; its roster/invitee disclosure requires the owner's review before that separate proposal is accepted. [PR #22](https://github.com/Pick-Your-AI/.github/pull/22) owns the naming register; this change is stacked above it. Repository entrypoint changes are stacked above Research #516, Website #331, Leaderboard #526, Android #761 and Apple #455, preserving their ownership and content. Static naming/charts do not implement live routing.
