@@ -42,14 +42,14 @@ def request(method, path, body=None):
 
 def capture_context():
     CONTEXT.parent.mkdir(exist_ok=True)
-    subprocess.run([sys.executable, ".github/scripts/pullfrog_context.py", "--mode", "final",
-                    "--output", str(CONTEXT)], check=True)
+    subprocess.run([sys.executable, str(Path(__file__).resolve().with_name("pullfrog_context.py")),
+                    "--mode", "final", "--output", str(CONTEXT)], check=True)
     return json.loads(CONTEXT.read_text())
 
 
 def verify_current():
-    subprocess.run([sys.executable, ".github/scripts/pullfrog_context.py", "--mode", "final",
-                    "--verify-snapshot", str(CONTEXT)], check=True)
+    subprocess.run([sys.executable, str(Path(__file__).resolve().with_name("pullfrog_context.py")),
+                    "--mode", "final", "--verify-snapshot", str(CONTEXT)], check=True)
 
 
 def output(key, value):
@@ -87,7 +87,9 @@ def verified_previous_check(record, run_id, c):
     from pullfrog_context import logged_review
 
     jobs = request("GET", f"actions/runs/{run_id}/jobs?per_page=100")["jobs"]
-    entries = [j for j in jobs if j["name"] == "Register final review" and j["conclusion"] == "success"]
+    entries = [j for j in jobs
+               if (j["name"] == "Register final review" or j["name"].endswith(" / Register final review"))
+               and j["conclusion"] == "success"]
     if len(entries) != 1:
         return False
     response = subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{REPO}/actions/jobs/{entries[0]['id']}/logs"],

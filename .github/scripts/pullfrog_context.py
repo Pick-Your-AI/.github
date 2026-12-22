@@ -252,7 +252,9 @@ class GitHub:
                 return False
             jobs = self.request(self.path + f"/actions/runs/{run_id}/attempts/{int(run['run_attempt'])}/jobs",
                                 {"per_page":100})["jobs"]
-            matches = [j for j in jobs if j["name"] == "publish" and j["conclusion"] == "success"]
+            matches = [j for j in jobs
+                       if (j["name"] == "publish" or j["name"].endswith(" / publish"))
+                       and j["conclusion"] == "success"]
             if len(matches) != 1:
                 return False
             log = subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{self.repository}/actions/jobs/{int(matches[0]['id'])}/logs"],
@@ -332,8 +334,10 @@ def related_sources(git, changes, sections):
     snippets = []
     selected = sorted(ranked)[:36]
     if selected:
-        # Batch specific promisor blob requests rather than opening a connection per file.
-        git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+        # These are exact blob IDs. Negotiating commit history for them can fail
+        # with "bad revision" in a shallow partial clone. Keep the fetch batched.
+        git("-c", "fetch.negotiationAlgorithm=noop", "fetch", "--quiet", "--no-tags",
+            "--no-recurse-submodules", "--no-write-fetch-head",
             "--filter=blob:none", "origin", *sorted({item[2] for item in selected}), fetch=True)
     for _, path, oid, named_test in selected:
         if int(git("cat-file", "-s", oid, fetch=True)) > 180_000:
