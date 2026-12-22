@@ -206,6 +206,7 @@ jobs:
       - name: Publish the verdict for the exact candidate
         env:
           GH_TOKEN: ${{ github.token }}
+          PULLFROG_REVIEW_FOCUS: ${{ vars.PULLFROG_REVIEW_FOCUS }}
           MODEL_JOBS_OK: ${{ needs.astra.result == 'success' && needs.opus.result == 'success' && needs.lead.result == 'success' }}
           EXPECTED_HEAD: ${{ needs.candidate.outputs.head }}
           EXPECTED_BASE: ${{ needs.candidate.outputs.base }}

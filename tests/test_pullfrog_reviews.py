@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+import yaml
 from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / ".github" / "scripts"
@@ -20,6 +21,107 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]), patch.dict(os.environ
 
 
 class FinalReviewTests(unittest.TestCase):
+    def test_publish_accepts_the_actions_check_link_for_its_own_registration(self):
+        candidate = {"pr": 7, "head_sha": HEAD, "base_sha": BASE}
+        environment = ENV | {"EXPECTED_HEAD": HEAD, "EXPECTED_BASE": BASE, "CHECK_ID": "50"}
+        check = {"id": 50, "name": final.CHECK_NAME, "app": {"id": final.ACTIONS_APP_ID},
+                 "head_sha": HEAD, "external_id": final.check_key(candidate),
+                 "details_url": f"https://github.com/{REPO}/runs/50", "output": {"text": None}}
+        locator = {"text": f"Workflow run: {final.RUN_URL}"}
+        for fields, registration_ok, should_publish, should_read_log in (
+            ({}, True, True, True),
+            ({}, False, False, True),
+            ({"output": locator}, True, True, True),
+            ({"output": locator}, False, False, True),
+            ({"details_url": final.RUN_URL}, False, True, False),
+            ({"output": {"text": "Workflow run: " + final.RUN_URL + "0"}}, True, False, False),
+            ({"output": {"text": "tampered"}}, True, False, False),
+            ({"details_url": f"https://github.com/{REPO}/runs/51"}, True, False, False),
+            ({"id": 51}, True, False, False),
+            ({"external_id": "different candidate"}, True, False, False),
+            ({"app": {"id": -1}}, True, False, False),
+        ):
+            record = check | fields
+            with self.subTest(fields=fields, logged=registration_ok), patch.dict(os.environ, environment), patch.object(
+                final, "request", side_effect=[record, {}]
+            ) as requests, patch.object(final, "verified_previous_check", return_value=registration_ok) as logged, patch.object(
+                final, "load_packet", return_value=candidate
+            ), patch.object(final, "render", return_value=("success", "Final review passed", "Verified")), patch.object(
+                final, "verify_current"
+            ) as fresh:
+                if should_publish:
+                    final.finish()
+                    fresh.assert_called_once()
+                    self.assertEqual(requests.call_args.args[:2], ("PATCH", "check-runs/50"))
+                    self.assertEqual(requests.call_args.args[2]["output"]["text"], locator["text"])
+                else:
+                    with self.assertRaises(ValueError):
+                        final.finish()
+                    requests.assert_called_once_with("GET", "check-runs/50")
+                self.assertEqual(logged.called, should_read_log)
+
+    def test_publish_passes_and_verifies_nonempty_review_focus_on_canonical_check(self):
+        workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "pullfrog-final-reusable.yml"
+        workflow = yaml.safe_load(workflow_path.read_text())
+        publish_steps = {s["name"]: s for s in workflow["jobs"]["publish"]["steps"]}
+        self.assertEqual(
+            publish_steps["Publish the verdict for the exact candidate"]["env"]["PULLFROG_REVIEW_FOCUS"],
+            "${{ vars.PULLFROG_REVIEW_FOCUS }}",
+        )
+        focus = "Prioritize concurrency and token checks."
+        candidate = {"pr": 7, "head_sha": HEAD, "base_sha": BASE}
+        environment = ENV | {
+            "EXPECTED_HEAD": HEAD,
+            "EXPECTED_BASE": BASE,
+            "CHECK_ID": "50",
+            "PULLFROG_REVIEW_FOCUS": focus,
+        }
+        check = {
+            "id": 50,
+            "name": final.CHECK_NAME,
+            "app": {"id": final.ACTIONS_APP_ID},
+            "head_sha": HEAD,
+            "external_id": final.check_key(candidate),
+            "details_url": f"https://github.com/{REPO}/runs/50",
+            "output": {"text": f"Workflow run: {final.RUN_URL}"},
+        }
+        seen_candidates = []
+
+        def fake_verified(record, run_id, c):
+            seen_candidates.append(dict(c))
+            return c.get("repository_review_focus") == focus
+
+        with patch.dict(os.environ, environment), patch.object(
+            final, "request", side_effect=[check, {}]
+        ) as requests, patch.object(
+            final, "verified_previous_check", side_effect=fake_verified
+        ), patch.object(
+            final, "load_packet", return_value=candidate
+        ), patch.object(
+            final, "render", return_value=("success", "Final review passed", "Verified")
+        ), patch.object(
+            final, "verify_current"
+        ):
+            final.finish()
+        self.assertEqual(seen_candidates[0]["repository_review_focus"], focus)
+        self.assertEqual(requests.call_args.args[:2], ("PATCH", "check-runs/50"))
+
+        with patch.dict(os.environ, environment), patch.object(
+            final, "request", return_value=check
+        ), patch.object(
+            final, "verified_previous_check", return_value=False
+        ):
+            with self.assertRaises(ValueError):
+                final.finish()
+
+    def test_cache_locator_requires_the_exact_repository_and_canonical_check(self):
+        url = f"https://github.com/{REPO}/runs/50"
+        source = {"id": 50, "details_url": url, "output": {"text": "Workflow run: " + final.RUN_URL}}
+        self.assertEqual(final.producer_run(source), final.RUN)
+        self.assertIsNone(final.producer_run(source | {"output": {}}))
+        self.assertIsNone(final.producer_run(source | {"details_url": url + "0"}))
+        self.assertIsNone(final.producer_run(source | {"output": {"text": "Workflow run: https://github.com/other/repo/actions/runs/42"}}))
+
     def test_manifest_and_shards_are_bound_to_the_candidate(self):
         candidate = {"repository": REPO, "pr": 7, "head_sha": HEAD, "base_sha": BASE}
         with TemporaryDirectory() as folder:
