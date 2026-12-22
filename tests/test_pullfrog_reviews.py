@@ -180,6 +180,36 @@ class CandidateEvidenceTests(unittest.TestCase):
                 self.assertIn(focus, evidence)
                 self.assertNotIn("New setting after capture", evidence)
 
+    def test_stage_evidence_initializes_git_repo_without_exposing_it(self):
+        candidate = {
+            "repository": REPO, "pr": 7, "head_sha": HEAD, "base_sha": BASE, "diff_base": BASE,
+            "title": "Empty workspace review", "body": "", "issues": [], "related_sources": [],
+            "evidence_limits": [], "files": ["client.py"], "file_inventory": [{"path": "client.py"}],
+            "evidence_files": [], "diff": "diff --git a/client.py b/client.py\n+retry()\n",
+            "diff_parts": [], "repository_review_focus": "",
+        }
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            review = root / "review"
+            review.mkdir()
+            manifest = review / "context.json"
+            manifest.write_text(json.dumps(candidate))
+            stage = root / "stage"
+            with patch.object(final, "CONTEXT", manifest), patch.object(
+                final, "stage_directory", return_value=stage
+            ), patch.dict(os.environ, ENV | {"ROLE": "astra"}):
+                pages = final.stage_evidence(candidate)
+            self.assertTrue((review / ".git").is_dir())
+            self.assertNotIn(".git", pages)
+            policies = json.loads((review / "opencode.json").read_text())["policies"]
+            self.assertEqual(policies[0], {"action": "tool.use", "resource": "*", "effect": "deny"})
+            self.assertFalse(any(".git" in p["resource"] for p in policies))
+            plugin = (review / ".opencode" / "plugins" / "final-scope.js").read_text()
+            self.assertIn('new Set(["read", "pullfrog_set_output"])', plugin)
+            self.assertIn("!names.has(name)", plugin)
+            diff = subprocess.run(["git", "diff"], cwd=review, capture_output=True, text=True)
+            self.assertEqual(diff.returncode, 0, diff.stderr)
+
     def test_final_diff_and_consumer_evidence_use_the_test_merge_tree(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
