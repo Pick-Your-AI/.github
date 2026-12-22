@@ -314,6 +314,8 @@ def stage_evidence(c, specialists=None, *, expected_model=None):
         policies.append({"action":"tool.use","resource":f"read:*/{name}","effect":"allow"})
         policies.append({"action":"tool.use","resource":f"read:{name}","effect":"allow"})
     (root / "opencode.json").write_text(json.dumps({"policies":policies}))
+    if not (root / ".git").exists():
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     return pages
 
 
