@@ -334,8 +334,10 @@ def related_sources(git, changes, sections):
     snippets = []
     selected = sorted(ranked)[:36]
     if selected:
-        # Batch specific promisor blob requests rather than opening a connection per file.
-        git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+        # These are exact blob IDs. Negotiating commit history for them can fail
+        # with "bad revision" in a shallow partial clone. Keep the fetch batched.
+        git("-c", "fetch.negotiationAlgorithm=noop", "fetch", "--quiet", "--no-tags",
+            "--no-recurse-submodules", "--no-write-fetch-head",
             "--filter=blob:none", "origin", *sorted({item[2] for item in selected}), fetch=True)
     for _, path, oid, named_test in selected:
         if int(git("cat-file", "-s", oid, fetch=True)) > 180_000:
