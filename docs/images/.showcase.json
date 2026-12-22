@@ -1,11 +1,48 @@
 {
- "config_sha256": "bd2386d654a06b2602ae9a379db613a44b7718a69e59e596c1aa59b3a6519e56",
- "fingerprint": "e006ad0426122121ad7afe564d15d47b21218a4d6ec439a86b5b9d97e269af21",
+ "config_sha256": "300b5450ece5975a6c6b35a7550fd3e8921fad5cd5d31a727fdd69af2f4db4e1",
+ "evidence": {
+  "config_sha256": "300b5450ece5975a6c6b35a7550fd3e8921fad5cd5d31a727fdd69af2f4db4e1",
+  "inputs": {
+   "description": "Organization profile, contribution guidance, and shared community health files for Pick Your AI, a PCPartPicker-inspired AI stack builder.",
+   "icon_sha256": "a99019b527de2b753f220fa6e65ee4413d09acd278a2fe29fb833e07dc0a8083",
+   "language": "Python",
+   "license": "MIT",
+   "override_sha256": "867c5cbcd7a0e020eabc9053ccc3c485178ab12b901288b9c6447ba038d06eb7",
+   "owner": "Pick-Your-AI",
+   "repo": ".github",
+   "topics": [
+    "ai",
+    "ai-stack",
+    "community",
+    "github-profile",
+    "organization-profile",
+    "pick-your-ai"
+   ],
+   "type": "github-profile",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "b2def6f1a7465dbf4ac30ea5137915132abec0ebb0ed6598263747ef33d74935"
+   },
+   "docs/images/banner.png": {
+    "sha256": "c9ddbd02ec566a2e243acee397678c4119f72abecbe1b0f6d419ca46a0325fd6"
+   },
+   "docs/images/card.svg": {
+    "exempt": "exempt:no-card"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "36764e89c9858f9c2399d97296b3475fbb95b51dfb0d9168063d8844b6386eb5",
  "inputs": {
   "description": "Organization profile, contribution guidance, and shared community health files for Pick Your AI, a PCPartPicker-inspired AI stack builder.",
   "icon_sha256": "a99019b527de2b753f220fa6e65ee4413d09acd278a2fe29fb833e07dc0a8083",
   "language": "Python",
-  "license": null,
+  "license": "MIT",
   "override_sha256": "867c5cbcd7a0e020eabc9053ccc3c485178ab12b901288b9c6447ba038d06eb7",
   "owner": "Pick-Your-AI",
   "repo": ".github",
@@ -22,7 +59,7 @@
  },
  "outputs": {
   "banner.png": {
-   "bytes": 73226,
+   "bytes": 129646,
    "chips": [
     {
      "box": [
@@ -58,6 +95,7 @@
      "text": "Code of conduct"
     }
    ],
+   "fingerprint": "36764e89c9858f9c2399d97296b3475fbb95b51dfb0d9168063d8844b6386eb5",
    "icon_source": "repo",
    "px": [
     2560,
@@ -65,7 +103,33 @@
    ],
    "repository_id": 1422014674,
    "scale": 2,
-   "sha256": "9117b8636eda22f823ce8aab39986426f9841e8630043377cf7f83c9b359fbdb"
+   "sha256": "c9ddbd02ec566a2e243acee397678c4119f72abecbe1b0f6d419ca46a0325fd6"
+  },
+  "card.svg": {
+   "exempt": "exempt:no-card",
+   "fingerprint": "36764e89c9858f9c2399d97296b3475fbb95b51dfb0d9168063d8844b6386eb5",
+   "repository_id": 1422014674
+  }
+ },
+ "provenance": {
+  "fingerprint": "36764e89c9858f9c2399d97296b3475fbb95b51dfb0d9168063d8844b6386eb5",
+  "first_run_at": "2026-12-18T01:58:49Z",
+  "last_changed_at": "2026-12-18T01:58:49Z",
+  "last_run_at": "2026-12-18T01:58:49Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "docs/images/banner.png",
+   "docs/images/card.svg"
+  ],
+  "target": {
+   "id": "Pick-Your-AI/.github",
+   "kind": "repo"
   }
  },
  "schema": 1,
