@@ -252,7 +252,9 @@ class GitHub:
                 return False
             jobs = self.request(self.path + f"/actions/runs/{run_id}/attempts/{int(run['run_attempt'])}/jobs",
                                 {"per_page":100})["jobs"]
-            matches = [j for j in jobs if j["name"] == "publish" and j["conclusion"] == "success"]
+            matches = [j for j in jobs
+                       if (j["name"] == "publish" or j["name"].endswith(" / publish"))
+                       and j["conclusion"] == "success"]
             if len(matches) != 1:
                 return False
             log = subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{self.repository}/actions/jobs/{int(matches[0]['id'])}/logs"],

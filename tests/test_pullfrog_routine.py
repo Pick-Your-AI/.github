@@ -385,3 +385,27 @@ class ReusableWorkflowTests(unittest.TestCase):
                     patch.object(context, "logged_review", return_value=True),
                 ):
                     self.assertTrue(final.verified_previous_check(record, "555", candidate))
+
+    def test_context_verified_publication_accepts_reusable_job_name_prefix(self):
+        pr = {"base": {"sha": "b" * 40}}
+        pull_request = context.GitHub("example/repo", 7, "token")
+        run_payload = {
+            "conclusion": "success",
+            "path": ".github/workflows/pullfrog-routine.yml",
+            "event": "pull_request_target",
+            "head_sha": "b" * 40,
+            "run_attempt": 1,
+        }
+        for job_name in ("publish", "review / publish"):
+            with self.subTest(job_name=job_name):
+                jobs_payload = {"jobs": [{"id": 123, "name": job_name, "conclusion": "success"}]}
+                with (
+                    patch.object(pull_request, "request", side_effect=[run_payload, jobs_payload]),
+                    patch.object(
+                        context.subprocess,
+                        "run",
+                        return_value=SimpleNamespace(returncode=0, stdout=b"log"),
+                    ),
+                    patch.object(context, "logged_review", return_value=True),
+                ):
+                    self.assertTrue(pull_request.verified_publication("555", pr, "a" * 40, ""))
