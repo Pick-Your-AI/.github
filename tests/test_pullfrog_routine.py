@@ -191,9 +191,93 @@ class RoutineReviewTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.prepare_lead(SPECIALIST_A="tests", REPORT_A=json.dumps(report))
+
+    def test_prepare_exits_78_on_stale_snapshot_and_sets_ready_on_success(self):
+        err = routine.subprocess.CalledProcessError(78, ["pullfrog_context.py"])
+        outputs = {}
+        with (
+            TemporaryDirectory() as folder,
+            patch.dict(os.environ, {"REVIEW_LANE": "lead", "REVIEW_MODEL": routine.ROLES["lead"][0], "GITHUB_OUTPUT": str(Path(folder) / "out")}, clear=True),
+            patch.object(routine, "CONTEXT", Path(folder) / "context.json"),
+            patch.object(final, "load_packet", return_value=REVISIONS),
+            patch.object(routine.subprocess, "run", side_effect=err),
+            patch.object(routine, "output", side_effect=outputs.__setitem__),
+            redirect_stdout(io.StringIO()),
+        ):
+            with self.assertRaises(SystemExit) as cm:
+                routine.prepare()
+            self.assertEqual(cm.exception.code, 78)
+            self.assertEqual(outputs, {})
+        outputs.clear()
+        with (
+            TemporaryDirectory() as folder,
+            patch.dict(os.environ, {"REVIEW_LANE": "lead", "REVIEW_MODEL": routine.ROLES["lead"][0], "GITHUB_OUTPUT": str(Path(folder) / "out")}, clear=True),
+            patch.object(routine, "CONTEXT", Path(folder) / "context.json"),
+            patch.object(final, "load_packet", return_value=REVISIONS),
+            patch.object(routine.subprocess, "run"),
+            patch.object(final, "stage_evidence"),
+            patch.object(routine, "output", side_effect=outputs.__setitem__),
+            redirect_stdout(io.StringIO()),
+        ):
+            routine.prepare()
+            self.assertEqual(outputs, {"ready": "true"})
+
+    def test_reusable_workflow_handles_prepare_exit_78_cleanly(self):
+        workflow = yaml.safe_load(ROUTINE_REUSABLE.read_text())
+        jobs = workflow["jobs"]
+        steps = {s["name"]: s for s in jobs["specialist_a"]["steps"]}
+        prep = steps["Prepare a data-only review packet"]
+        self.assertEqual(prep["id"], "prepare")
+        self.assertIn('if [ "$code" = 78 ]; then exit 0; fi', prep["run"])
+        self.assertEqual(steps["Review changed behavior"]["if"], "steps.prepare.outputs.ready == 'true'")
+        self.assertEqual(steps["Verify the guarded report or request a provider retry"]["if"], "steps.prepare.outputs.ready == 'true'")
+        pub_if = " ".join(jobs["publish"]["if"].split())
+        self.assertIn("(needs.review.outputs.report != '' || needs.fallback_lead.outputs.report != '')", pub_if)
         report.update(role="tests", head_sha="c" * 40)
         with self.assertRaises(ValueError):
             self.prepare_lead(SPECIALIST_A="tests", REPORT_A=json.dumps(report))
+
+    def test_prepare_exits_78_on_stale_snapshot_and_sets_ready_on_success(self):
+        err = routine.subprocess.CalledProcessError(78, ["pullfrog_context.py"])
+        outputs = {}
+        with (
+            TemporaryDirectory() as folder,
+            patch.dict(os.environ, {"REVIEW_LANE": "lead", "REVIEW_MODEL": routine.ROLES["lead"][0], "GITHUB_OUTPUT": str(Path(folder) / "out")}, clear=True),
+            patch.object(routine, "CONTEXT", Path(folder) / "context.json"),
+            patch.object(final, "load_packet", return_value=REVISIONS),
+            patch.object(routine.subprocess, "run", side_effect=err),
+            patch.object(routine, "output", side_effect=outputs.__setitem__),
+            redirect_stdout(io.StringIO()),
+        ):
+            with self.assertRaises(SystemExit) as cm:
+                routine.prepare()
+            self.assertEqual(cm.exception.code, 78)
+            self.assertEqual(outputs, {})
+        outputs.clear()
+        with (
+            TemporaryDirectory() as folder,
+            patch.dict(os.environ, {"REVIEW_LANE": "lead", "REVIEW_MODEL": routine.ROLES["lead"][0], "GITHUB_OUTPUT": str(Path(folder) / "out")}, clear=True),
+            patch.object(routine, "CONTEXT", Path(folder) / "context.json"),
+            patch.object(final, "load_packet", return_value=REVISIONS),
+            patch.object(routine.subprocess, "run"),
+            patch.object(final, "stage_evidence"),
+            patch.object(routine, "output", side_effect=outputs.__setitem__),
+            redirect_stdout(io.StringIO()),
+        ):
+            routine.prepare()
+            self.assertEqual(outputs, {"ready": "true"})
+
+    def test_reusable_workflow_handles_prepare_exit_78_cleanly(self):
+        workflow = yaml.safe_load(ROUTINE_REUSABLE.read_text())
+        jobs = workflow["jobs"]
+        steps = {s["name"]: s for s in jobs["specialist_a"]["steps"]}
+        prep = steps["Prepare a data-only review packet"]
+        self.assertEqual(prep["id"], "prepare")
+        self.assertIn('if [ "$code" = 78 ]; then exit 0; fi', prep["run"])
+        self.assertEqual(steps["Review changed behavior"]["if"], "steps.prepare.outputs.ready == 'true'")
+        self.assertEqual(steps["Verify the guarded report or request a provider retry"]["if"], "steps.prepare.outputs.ready == 'true'")
+        pub_if = " ".join(jobs["publish"]["if"].split())
+        self.assertIn("(needs.review.outputs.report != '' || needs.fallback_lead.outputs.report != '')", pub_if)
 
 
 class ProviderRetryTests(unittest.TestCase):
