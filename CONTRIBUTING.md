@@ -53,10 +53,10 @@ If you are not an early contributor, fork the repository, push your branch to th
 
 ## Reviews and merging
 
-- Every pull request into `main` needs one approval from someone other than its author.
-- If anyone pushes after the approval, someone other than the person who pushed must approve again.
-- Any approval from someone with write access counts. Only maintainers and admins can merge.
-- Maintainers merge with **Merge without waiting for requirements to be met (bypass rules)**, or `gh pr merge --admin`. This skips only the branch restrictions; the approval is still required, as are the required checks where a repository enforces them (`ci-required` in `pick-your-ai-website`).
+- Every pull request into `main` needs approvals from two different reviewers other than the author.
+- Where latest-push approval is required, at least one reviewer other than the last person to push must approve after that push.
+- Both reviewers need write access or higher. Only maintainers and admins can merge.
+- Maintainers merge with **Merge without waiting for requirements to be met (bypass rules)**, or `gh pr merge --admin`. This skips only the branch restrictions; both approvals are still required, as are the required checks where a repository enforces them (`ci-required` in `pick-your-ai-website`).
 - Nobody except an organization admin can push directly to `main`.
 
 ## Volunteer participation
@@ -92,7 +92,7 @@ The following rulesets describe the established control pattern; they are not a 
 | Contributor boundary: default branch | Only maintainers and admins can update, delete or force-push `main`. |
 | Contributor boundary: branches | Branches outside `contrib/` and `dependabot/` are maintainer-only. |
 | Contributor boundary: tags | Only maintainers and admins can create, move or delete tags. |
-| Review required: default branch | One approval, and approval of the most recent push, before merging into `main`. Only organization admins can bypass it. |
+| Review required: default branch | Two distinct non-author approvals, including approval of the most recent push, before merging into `main`. Only organization admins can bypass it. |
 
 `pick-your-ai-website` and `pick-your-ai-research` also keep their earlier `main` rulesets, which require a pull request and block deletion and force pushes. `pick-your-ai-website` also requires the `ci-required` check.
 
