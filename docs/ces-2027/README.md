@@ -10,9 +10,10 @@ Pick Your AI is an open project for people figuring out how to put an AI system 
 
 - [Two-sided card](intro-card.pdf), two 3.5 × 2 inch faces in front/back order.
 - [One-page flyer](one-page-introduction.pdf), US Letter, portrait.
-- [Five-slide introduction](introduction.pptx), widescreen, with presenter notes.
+- [Five-slide introduction (editable deck)](introduction.pptx), widescreen, with presenter notes.
+- [Five-slide introduction (projection PDF)](introduction.pdf), widescreen, with embedded Space Grotesk and DM Sans fonts.
 
-The card and flyer use the unchanged [kit lockup distributed by Knowledge Base](https://github.com/Pick-Your-AI/Knowledge-Base/tree/de48464bda7d75b4bb7936aa80469dc228ecf4cf/documents/build/brand). The slides use the same lockup. Print at actual size for the physical review. The compact deck uses Space Grotesk and DM Sans.
+The card and flyer use the unchanged [kit lockup distributed by Knowledge Base](https://github.com/Pick-Your-AI/Knowledge-Base/tree/de48464bda7d75b4bb7936aa80469dc228ecf4cf/documents/build/brand). The slides use the same lockup. Print at actual size for the physical review. Use [introduction.pdf](introduction.pdf) when projecting on machines that do not have Space Grotesk and DM Sans installed locally, and keep [introduction.pptx](introduction.pptx) as the editable source with presenter notes.
 
 ## Claims and sources
 
