@@ -42,7 +42,8 @@ FAIL, WARN = 'fail', 'warn'
 def read_exceptions(path):
     """Private owner record: {schema_version: 1, private_exceptions: [{repository_id, name, decision}]}."""
     data = router.read_json(path)
-    if not isinstance(data, dict) or data.get('schema_version') != 1 or not isinstance(data.get('private_exceptions'), list):
+    if (not isinstance(data, dict) or type(data.get('schema_version')) is not int
+            or data.get('schema_version') != 1 or not isinstance(data.get('private_exceptions'), list)):
         raise router.RoutingError('Exception record must be schema_version 1 with a private_exceptions list')
     seen = {}
     for entry in data['private_exceptions']:
@@ -166,10 +167,19 @@ def _ref_allowed(ref, actions):
 
 def _pattern_matches(pattern, ref):
     """GitHub allowlist entry: without ``@`` it covers every ref; ``*`` stays within a path segment, ``**`` does not."""
+    if '@' not in ref:
+        return False
+    ref_path, ref_version = ref.rsplit('@', 1)
+    if not ref_path or not ref_version:
+        return False
     if '@' not in pattern:
-        pattern += '@*'
-    regex = re.escape(pattern).replace(r'\*\*', '\0').replace(r'\*', '[^/]*').replace('\0', '.*')
-    return re.fullmatch(regex, ref, re.IGNORECASE) is not None
+        pat_path, pat_version = pattern, '**'
+    else:
+        pat_path, pat_version = pattern.rsplit('@', 1)
+    return all(
+        re.fullmatch(re.escape(part).replace(r'\*\*', '\0').replace(r'\*', '[^/]*').replace('\0', '.*'),
+                     value, re.IGNORECASE) is not None
+        for part, value in ((pat_path, ref_path), (pat_version, ref_version)))
 
 
 def evaluate(observation, exceptions):
@@ -235,11 +245,12 @@ def summary(observation, exceptions, findings):
     """Public-safe report: private repositories appear only as counts."""
     active = [r for r in observation['repositories'] if not r['archived']]
     public = sum(1 for r in active if r['visibility'] == 'public')
+    excluded = sum(1 for r in active if r['visibility'] != 'public' and r['id'] not in exceptions)
     installation = observation.get('installation') or {}
     lines = [f'Pullfrog scope check, observed {observation["observed_at"]}',
              f'Installation selection: {installation.get("repository_selection", "missing")}',
              f'Expected: {public} public repositories and {len(exceptions)} recorded private exceptions; '
-             f'{len(active) - public - sum(1 for r in active if r["id"] in exceptions)} private repositories excluded',
+             f'{excluded} private repositories excluded',
              f'Selected repository list: {observation.get("enrolled_source")}']
     private_counts = {}
     for f in findings:
