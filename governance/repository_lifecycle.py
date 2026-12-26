@@ -64,7 +64,7 @@ KNOWLEDGE_BASE = 'Pick-Your-AI/pick-your-ai-knowledge-base'
 MARKER = re.compile(r'<!-- repository-lifecycle id=(\d+) fingerprint=([0-9a-f]{64}) -->')
 LOCK = 'lifecycle.lock'
 NAME = re.compile(r'[A-Za-z0-9_.-]{1,100}')
-DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
+DATE = re.compile(r'\d{4}-\d{2}-\d{2}', re.ASCII)
 
 
 class LifecycleError(router.RoutingError):
@@ -77,6 +77,15 @@ class DeliveryConflict(LifecycleError):
 
 
 # ---------------------------------------------------------------- register
+
+def _validate_date(value, message):
+    if not isinstance(value, str) or not DATE.fullmatch(value):
+        raise LifecycleError(message)
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        raise LifecycleError(message) from None
+
 
 def validate_record(record, where, visibility):
     router.object_keys(record, RECORD_KEYS, where)
@@ -125,8 +134,7 @@ def validate_record(record, where, visibility):
         router.object_keys(item, ('decision', 'recipient', 'opened'), where + '.pending[]')
         router.string(item['decision'], where + '.pending.decision')
         router.string(item['recipient'], where + '.pending.recipient')
-        if not isinstance(item['opened'], str) or not DATE.fullmatch(item['opened']):
-            raise LifecycleError(f'{where}: pending decision needs an opened date')
+        _validate_date(item['opened'], f'{where}: pending decision needs an opened date')
     undecided = [k for k, v in (('status', record['status']), ('escalation', record['escalation']),
                                 ('public_directory', record['public_directory']), ('tracking', tracking['mode']),
                                 ('brand.check', brand['check']), ('brand.release', brand['release']),
@@ -135,13 +143,12 @@ def validate_record(record, where, visibility):
         raise LifecycleError(f'{where}: pending fields need a named decision and recipient')
     router.refs(record['decision_refs'], where + '.decision_refs',
                 record['status'] != 'pending' or record['escalation'] == 'exception')
-    if not isinstance(record['reviewed_at'], str) or not DATE.fullmatch(record['reviewed_at']):
-        raise LifecycleError(f'{where}: reviewed_at must be a date')
+    _validate_date(record['reviewed_at'], f'{where}: reviewed_at must be a date')
 
 
 def validate_register(register, visibility='public', organization_id=None):
     router.object_keys(register, ('schema_version', 'organization_id', 'owner', 'decision_refs', 'repositories'), 'register')
-    if register['schema_version'] != 1:
+    if type(register['schema_version']) is not int or register['schema_version'] != 1:
         raise LifecycleError('Unsupported register version')
     router.positive(register['organization_id'], 'register.organization_id')
     if organization_id is not None and register['organization_id'] != organization_id:
@@ -344,7 +351,7 @@ def reconcile(observation, public_register, private_register, policy, mapping, i
             if stale and repo['name'] not in adopters['names'] and rid not in adopters['ids']:
                 findings.append(_finding('brand_release_stale_name', 'error',
                                          'The release list uses a former name; the release job resolves names, so update it to the current name.', owner))
-            if live_public is False and repo['name'] in adopters['names'] and rid not in adopters['ids']:
+            if live_public is False and (repo['name'] in adopters['names'] or stale):
                 findings.append(_finding('brand_release_private_name', 'warning',
                                          'Release list names a private repository; list it by ID unless its name is approved for public use.', owner))
         # Vocabulary hand-back.
@@ -459,7 +466,7 @@ class LedgerStore:
         self.path = Path(path)
         self.data = router.read_json(self.path) if self.path.exists() else {
             'schema_version': 1, 'items': {}, 'deliveries': {}, 'last_full_scan': None}
-        if self.data.get('schema_version') != 1:
+        if not isinstance(self.data, dict) or type(self.data.get('schema_version')) is not int or self.data.get('schema_version') != 1:
             raise LifecycleError('Unsupported ledger')
 
     def items(self):
@@ -641,13 +648,19 @@ def record_delivery(ledger, delivery, event, payload, organization_id):
     The event only says which ID to look at: the reconciler re-reads GitHub, so an
     event and the next poll converge on the same intake item.
     """
-    if not re.fullmatch(r'[A-Za-z0-9-]{1,128}', delivery):
+    if not isinstance(delivery, str) or not re.fullmatch(r'[A-Za-z0-9-]{1,128}', delivery):
         raise LifecycleError('Invalid delivery ID')
-    if event != 'repository' or not isinstance(payload, dict) or payload.get('action') not in REPOSITORY_ACTIONS:
+    if event != 'repository' or not isinstance(payload, dict) or not isinstance(payload.get('action'), str) or payload.get('action') not in REPOSITORY_ACTIONS:
         raise LifecycleError('Unsupported event')
-    if (payload.get('organization') or {}).get('id') != organization_id:
+    org = payload.get('organization')
+    if not isinstance(org, dict):
+        raise LifecycleError('Invalid event organization')
+    if type(org.get('id')) is not int or org.get('id') != organization_id:
         raise LifecycleError('Event for another organization')
-    rid = (payload.get('repository') or {}).get('id')
+    repo = payload.get('repository')
+    if not isinstance(repo, dict):
+        raise LifecycleError('Invalid event repository')
+    rid = repo.get('id')
     router.positive(rid, 'event repository ID')
     fingerprint = router.digest({'event': event, 'payload': payload})
     previous = ledger.data['deliveries'].get(delivery)

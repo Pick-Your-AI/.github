@@ -645,6 +645,105 @@ class SignatureTests(unittest.TestCase):
                     lc.verified_payload(path, signature, secret)
 
 
+class HardeningTests(unittest.TestCase):
+    """Regression tests for date validation, webhook payload types, private-name leaks, and schema version."""
+
+    setUp = LifecycleTests.setUp
+    tearDown = LifecycleTests.tearDown
+
+    def test_invalid_calendar_and_non_ascii_dates_fail_validation(self):
+        bad_dates = ('2026-02-30', '2026-02-29', '2026-13-01', '0000-01-01', '٢٠٢٦-٠١-٠١', '2026-01-01\n')
+        for bad in bad_dates:
+            with self.subTest(field='opened', value=bad):
+                pub, priv = registers()
+                priv['repositories'][0]['pending'][0]['opened'] = bad
+                with self.assertRaises(lc.LifecycleError):
+                    lc.validate_register(priv, 'private', 900)
+                with self.assertRaises(lc.LifecycleError):
+                    lc.reconcile(lc.scan(self.api, 'Example', 900), pub, priv, POLICY, MAPPING,
+                                 copy.deepcopy(INVENTORIES))
+            with self.subTest(field='reviewed_at', value=bad):
+                pub, _ = registers()
+                pub['repositories'][0]['reviewed_at'] = bad
+                with self.assertRaises(lc.LifecycleError):
+                    lc.validate_register(pub, 'public', 900)
+        pub, priv = registers()
+        pub['repositories'][0]['reviewed_at'] = '2024-02-29'
+        priv['repositories'][0]['pending'][0]['opened'] = '2024-02-29'
+        lc.validate_register(pub, 'public', 900)
+        lc.validate_register(priv, 'private', 900)
+
+    def test_record_delivery_rejects_malformed_payload_fields_with_lifecycle_error(self):
+        ledger = lc.LedgerStore(Path(self.tmp.name) / 'l.json')
+        cases = (
+            (900, {'action': 'created', 'organization': None, 'repository': {'id': 1}}),
+            (900, {'action': 'created', 'organization': 'not-a-dict', 'repository': {'id': 1}}),
+            (900, {'action': 'created', 'organization': ['not-a-dict'], 'repository': {'id': 1}}),
+            (900, {'action': 'created', 'organization': 900, 'repository': {'id': 1}}),
+            (1, {'action': 'created', 'organization': {'id': True}, 'repository': {'id': 1}}),
+            (900, {'action': 'created', 'organization': {'id': 900}, 'repository': None}),
+            (900, {'action': 'created', 'organization': {'id': 900}, 'repository': 'not-a-dict'}),
+            (900, {'action': 'created', 'organization': {'id': 900}, 'repository': ['not-a-dict']}),
+            (900, {'action': 'created', 'organization': {'id': 900}, 'repository': 1}),
+            (900, {'action': ['created'], 'organization': {'id': 900}, 'repository': {'id': 1}}),
+            (900, {'action': {'name': 'created'}, 'organization': {'id': 900}, 'repository': {'id': 1}}),
+        )
+        for org_id, payload in cases:
+            with self.subTest(org_id=org_id, payload=payload):
+                with self.assertRaises(lc.LifecycleError):
+                    lc.record_delivery(ledger, 'd-bad', 'repository', payload, org_id)
+        with self.assertRaises(lc.LifecycleError):
+            lc.record_delivery(ledger, None, 'repository', event('created', 2, 'secret-ops'), 900)
+        self.assertEqual(lc.record_delivery(ledger, 'd-ok', 'repository', event('created', 2, 'secret-ops'), 900), 2)
+
+    def test_brand_release_private_name_reported_even_when_id_is_also_listed(self):
+        self.private['repositories'][0]['brand'] = {'check': 'caller', 'release': 'adopter'}
+        both = copy.deepcopy(INVENTORIES)
+        both['brand_adopters']['names'].append('secret-ops')
+        both['brand_adopters']['ids'].append(2)
+        report = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, both)
+        codes = {f['code'] for f in report['repositories'][1]['findings']}
+        self.assertIn('brand_release_private_name', codes)
+        self.assertNotIn('brand_release_missing', codes)
+
+        # Listing only by name still flags private name exposure.
+        by_name_only = copy.deepcopy(INVENTORIES)
+        by_name_only['brand_adopters']['names'].append('secret-ops')
+        report_name = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING,
+                                   by_name_only)
+        codes_name = {f['code'] for f in report_name['repositories'][1]['findings']}
+        self.assertIn('brand_release_private_name', codes_name)
+
+        # Former alias leaking in public names is also flagged even when ID is listed.
+        self.api.repos[1]['name'] = 'secret-ops-v2'
+        self.private['repositories'][0].update({'name': 'secret-ops-v2', 'aliases': ['secret-ops']})
+        report_alias = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING, both)
+        codes_alias = {f['code'] for f in report_alias['repositories'][1]['findings']}
+        self.assertIn('brand_release_private_name', codes_alias)
+
+        # Listing only by ID remains clean.
+        by_id_only = copy.deepcopy(INVENTORIES)
+        by_id_only['brand_adopters']['ids'].append(2)
+        report_clean = lc.reconcile(lc.scan(self.api, 'Example', 900), self.public, self.private, POLICY, MAPPING,
+                                    by_id_only)
+        codes_clean = {f['code'] for f in report_clean['repositories'][1]['findings']}
+        self.assertNotIn('brand_release_private_name', codes_clean)
+
+    def test_boolean_and_non_integer_schema_version_is_rejected(self):
+        for bad_version in (True, False, 1.0, '1', None):
+            with self.subTest(target='register', version=bad_version):
+                pub, _ = registers()
+                pub['schema_version'] = bad_version
+                with self.assertRaises(lc.LifecycleError):
+                    lc.validate_register(pub, 'public', 900)
+            with self.subTest(target='ledger', version=bad_version):
+                path = Path(self.tmp.name) / f'ledger-{type(bad_version).__name__}-{bad_version}.json'
+                path.write_text(json.dumps({'schema_version': bad_version, 'items': {}, 'deliveries': {},
+                                            'last_full_scan': None}))
+                with self.assertRaises(lc.LifecycleError):
+                    lc.LedgerStore(path)
+
+
 class RegisterFileTests(unittest.TestCase):
     def test_committed_register_is_valid_and_public_only(self):
         root = Path(__file__).resolve().parents[1]
