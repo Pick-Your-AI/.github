@@ -146,8 +146,17 @@ def prepare():
     from pullfrog_context import focus_digest
     from pullfrog_final import load_packet, stage_evidence
     c = load_packet()
-    subprocess.run([sys.executable, str(Path(__file__).resolve().with_name("pullfrog_context.py")),
-                    "--mode", "routine", "--verify-snapshot", str(CONTEXT)], check=True)
+    try:
+        subprocess.run(
+            [sys.executable, str(Path(__file__).resolve().with_name("pullfrog_context.py")),
+             "--mode", "routine", "--verify-snapshot", str(CONTEXT)],
+            check=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 78:
+            print("::notice::Review candidate changed after snapshot freeze; skipping stale routine job.")
+            sys.exit(78)
+        raise
     role = os.environ["REVIEW_LANE"]
     model, expected = review_model(role)
     question = ROLES[role][2]
@@ -195,6 +204,8 @@ def prepare():
             reports.append(record)
     stage_evidence(c, reports or None, expected_model=expected)
     (CONTEXT.parent / "task.txt").write_text(LEAD_POLICY + "\n\n" + question + "\n")
+    if os.environ.get("GITHUB_OUTPUT"):
+        output("ready", "true")
 
 
 def anchored_findings(findings, context):

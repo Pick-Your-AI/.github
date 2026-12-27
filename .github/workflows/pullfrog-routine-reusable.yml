@@ -119,14 +119,20 @@ jobs:
           merge-multiple: true
           path: review
       - name: Prepare a data-only review packet
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_HEAD: ${{ needs.route.outputs.head }}
           EXPECTED_BASE: ${{ needs.route.outputs.base }}
           EXPECTED_PACKET: ${{ needs.route.outputs.packet_digest }}
-        run: python3 .pullfrog-controller/.github/scripts/pullfrog_routine.py prepare
+        run: |
+          code=0
+          python3 .pullfrog-controller/.github/scripts/pullfrog_routine.py prepare || code=$?
+          if [ "$code" = 78 ]; then exit 0; fi
+          exit "$code"
       - name: Review changed behavior
         id: agent
+        if: steps.prepare.outputs.ready == 'true'
         continue-on-error: ${{ env.REVIEW_ATTEMPT == 'primary' }}
         uses: pullfrog/pullfrog@4aeccc0c8870c753276f7abe6a646b3cec818780 # v0.1.193
         with:
@@ -141,6 +147,7 @@ jobs:
             {"type":"object","additionalProperties":false,"required":["verdict","findings"],"properties":{"verdict":{"enum":["complete","incomplete"]},"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":0},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
       - name: Verify the guarded report or request a provider retry
         id: verify
+        if: steps.prepare.outputs.ready == 'true'
         env:
           AGENT_OUTCOME: ${{ steps.agent.outcome }}
           RAW_RESULT: ${{ steps.agent.outputs.result }}
@@ -230,7 +237,8 @@ jobs:
     needs: [route, review, fallback_lead]
     if: >-
       !cancelled() && needs.route.outputs.ready == 'true' && needs.review.result == 'success' &&
-      (needs.review.outputs.retry != 'true' || needs.fallback_lead.result == 'success')
+      (needs.review.outputs.retry != 'true' || needs.fallback_lead.result == 'success') &&
+      (needs.review.outputs.report != '' || needs.fallback_lead.outputs.report != '')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
