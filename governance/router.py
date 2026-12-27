@@ -13,6 +13,7 @@ import copy
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -528,9 +529,11 @@ def _collect(policy, api=None):
         probe_teams = set(configured["parent_chain"]["expected_team_ids"])
         for role in configured["roles"]:
             probe_teams.update(role["team_ids"])
+            probe_teams.update(role.get("interim_fallback", {}).get("team_ids", []))
         for override in configured["path_overrides"]:
             for role in override["roles"]:
                 probe_teams.update(role["team_ids"])
+                probe_teams.update(role.get("interim_fallback", {}).get("team_ids", []))
         for team_id in probe_teams:
             team = team_index.get(team_id, {})
             for person in team.get("direct_members", []) + team.get("inherited_members", []):
@@ -564,9 +567,16 @@ def read_json(path):
                 raise RoutingError("Duplicate JSON object key")
             obj[key] = value
         return obj
+    def finite_float(raw):
+        value = float(raw)
+        if not math.isfinite(value):
+            raise RoutingError("Nonfinite JSON number")
+        return value
+    def nonfinite(_):
+        raise RoutingError("Nonfinite JSON number")
     try:
         return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=pairs,
-                          parse_constant=lambda _: (_ for _ in ()).throw(RoutingError("Nonfinite JSON number")))
+                          parse_float=finite_float, parse_constant=nonfinite)
     except (OSError, ValueError) as error:
         if isinstance(error, RoutingError):
             raise
@@ -1180,13 +1190,30 @@ def directory(policy, snapshot, max_age_seconds=None, live=False, at=None):
         if not repo["public"] or observed[repo["id"]]["private"]:
             continue
         route = resolve(policy, snapshot, repo["full_name"], max_age_seconds=max_age_seconds, live=live, at=at)
+        level_records = []
+        for item in route["levels"]:
+            fallback_teams = item["interim_fallback"]["teams"] if "interim_fallback" in item else []
+            secret_withheld = any(
+                teams.get(t.get("id"), {}).get("privacy") == "secret"
+                for t in item["teams"] + fallback_teams
+            )
+            entry = {
+                "level": item["level"],
+                "policy_state": item.get("policy_state", "accepted"),
+                "member_selector": item.get("member_selector"),
+                "disposition": "private_team_withheld" if secret_withheld else item["disposition"],
+                "teams": [{"name": t["name"], "url": t["url"]} for t in item["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"],
+            }
+            if "interim_fallback" in item:
+                entry["primary_disposition"] = item["primary_disposition"]
+                entry["interim_fallback_teams"] = [
+                    {"name": t["name"], "url": t["url"]}
+                    for t in fallback_teams
+                    if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"
+                ]
+            level_records.append(entry)
         records.append({"repository": repo["full_name"], "repository_state": route["repository_state"], "url": f"https://github.com/{repo['full_name']}", "exceptions": route["exceptions"],
-                        "levels": [{"level": item["level"], "policy_state": item.get("policy_state", "accepted"), "member_selector": item.get("member_selector"),
-                                    "disposition": "private_team_withheld" if any(teams.get(t.get("id"), {}).get("privacy") == "secret" for t in item["teams"]) else item["disposition"],
-                                    "teams": [{"name": t["name"], "url": t["url"]} for t in item["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"],
-                                    **({"primary_disposition": item["primary_disposition"],
-                                        "interim_fallback_teams": [{"name": t["name"], "url": t["url"]} for t in item["interim_fallback"]["teams"] if "url" in t and teams.get(t.get("id"), {}).get("privacy") != "secret"]}
-                                       if "interim_fallback" in item else {})} for item in route["levels"]]})
+                        "levels": level_records})
     # No roster/permissions/login or private-repo details cross this boundary.
     coordination = []
     for role in policy["coordination_roles"]:

@@ -386,6 +386,52 @@ class ResolverTests(unittest.TestCase):
         self.assertIn("interim_fallback (primary: vacant)", text)
         self.assertNotIn("person-7", router.dump(result) + text)
 
+    def test_directory_withholds_secret_interim_fallback_teams(self):
+        config = self.fallback_config()
+        data = snapshot(config)
+        next(t for t in data["teams"] if t["id"] == 40).update(privacy="secret", slug="secret-fallback-team", name="Secret fallback team")
+        seal(data, config)
+        result = router.directory(config, data, 3600, at=AT)
+        stage = result["repositories"][0]["levels"][1]
+        self.assertEqual(stage["disposition"], "private_team_withheld")
+        self.assertEqual(stage["primary_disposition"], "vacant")
+        self.assertEqual(stage["teams"], [{"name": "Team 20", "url": "https://github.com/orgs/ExampleOrg/teams/team-20"}])
+        self.assertEqual(stage["interim_fallback_teams"], [])
+        text = router.markdown_directory(result)
+        public = router.dump(result) + text
+        for forbidden in ("secret-fallback-team", "Secret fallback team", "person-7"):
+            self.assertNotIn(forbidden, public)
+        self.assertIn("private_team_withheld (primary: vacant)", text)
+
+        # Mixed public + secret interim fallback still signals withholding while keeping public fallback links.
+        mixed_config = self.fallback_config()
+        mixed_config["repositories"][0]["roles"][1]["interim_fallback"]["team_ids"] = [40, 30]
+        mixed_data = snapshot(mixed_config)
+        next(t for t in mixed_data["teams"] if t["id"] == 40).update(privacy="secret", slug="secret-fallback-team", name="Secret fallback team")
+        seal(mixed_data, mixed_config)
+        mixed_result = router.directory(mixed_config, mixed_data, 3600, at=AT)
+        mixed_stage = mixed_result["repositories"][0]["levels"][1]
+        self.assertEqual(mixed_stage["disposition"], "private_team_withheld")
+        self.assertEqual(mixed_stage["interim_fallback_teams"], [{"name": "Team 30", "url": "https://github.com/orgs/ExampleOrg/teams/team-30"}])
+        self.assertNotIn("secret-fallback-team", router.dump(mixed_result) + router.markdown_directory(mixed_result))
+
+        # Already-included secret interim fallback is also marked withheld.
+        next(t for t in data["teams"] if t["id"] == 10)["direct_members"].append(person(7))
+        seal(data, config)
+        already = router.directory(config, data, 3600, at=AT)["repositories"][0]["levels"][1]
+        self.assertEqual(already["disposition"], "private_team_withheld")
+        self.assertEqual(already["interim_fallback_teams"], [])
+        next(t for t in data["teams"] if t["id"] == 10)["direct_members"].pop()
+
+        # When the primary stage is populated, the unconsulted secret fallback does not alter its disposition.
+        primary = next(t for t in data["teams"] if t["id"] == 20)
+        primary["direct_members"][1]["role"] = "MAINTAINER"
+        primary["managers"] = [copy.deepcopy(primary["direct_members"][1])]
+        seal(data, config)
+        populated = router.directory(config, data, 3600, at=AT)["repositories"][0]["levels"][1]
+        self.assertEqual(populated["disposition"], "resolved")
+        self.assertNotIn("interim_fallback_teams", populated)
+
     def test_resolve_by_stable_id_and_after_rename(self):
         config = policy()
         data = snapshot(config)
@@ -579,6 +625,29 @@ class CollectionTests(unittest.TestCase):
         self.assertTrue(data["repositories"][0]["effective_permissions"])
         self.assertFalse(data["repositories"][0]["empty"])
         self.assertEqual(router.drift(config, data), [])
+
+    def test_collect_probes_effective_permissions_for_interim_fallback_teams(self):
+        role_config = policy()
+        role_config["repositories"][0]["roles"][1]["member_selector"] = "team_managers"
+        role_config["repositories"][0]["roles"][1]["interim_fallback"] = {"team_ids": [40], "decision_refs": [REF]}
+
+        override_role = role(router.LEVELS[1], team_ids=[20])
+        override_role["member_selector"] = "team_managers"
+        override_role["interim_fallback"] = {"team_ids": [40], "decision_refs": [REF]}
+        override_config = policy()
+        override_config["repositories"][0]["path_overrides"] = [
+            {"prefix": "docs/", "state": "accepted", "decision_refs": [REF], "roles": [override_role]}
+        ]
+
+        for label, config in (("role", role_config), ("path_override", override_config)):
+            with self.subTest(source=label):
+                source = self.Source()
+                next(t for t in source.data["teams"] if t["id"] == 40)["inherited_members"].append(person(8, "CHILD_TEAM"))
+                data = router.collect(config, source)
+                router.validate_snapshot(config, data)
+                probed = {p["id"] for p in data["repositories"][0]["effective_permissions"]}
+                self.assertIn(7, probed)
+                self.assertIn(8, probed)
 
     def test_refresh_fails_as_a_whole_on_denied_effective_probe(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -828,10 +897,16 @@ class PersistenceAndCLITests(unittest.TestCase):
     def test_duplicate_keys_and_nonfinite_values_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "bad.json"
-            for value in ('{"x":1,"x":2}', '{"x": NaN}'):
-                path.write_text(value)
-                with self.assertRaises(router.RoutingError):
-                    router.read_json(path)
+            path.write_text('{"x":1,"x":2}', encoding="utf-8")
+            with self.assertRaisesRegex(router.RoutingError, "Duplicate JSON object key"):
+                router.read_json(path)
+            for value in ('{"x": NaN}', '{"x": Infinity}', '{"x": -Infinity}', '{"x": 1e309}', '{"x": -1e309}'):
+                with self.subTest(value=value):
+                    path.write_text(value, encoding="utf-8")
+                    with self.assertRaisesRegex(router.RoutingError, "Nonfinite JSON number"):
+                        router.read_json(path)
+            path.write_text('{"x": 1.5, "y": -1e10, "z": 0.0}', encoding="utf-8")
+            self.assertEqual(router.read_json(path), {"x": 1.5, "y": -1e10, "z": 0.0})
 
     def test_entrypoint_check_missing_and_link_drift(self):
         with tempfile.TemporaryDirectory() as temp:
