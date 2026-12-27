@@ -131,6 +131,30 @@ class ReviewFollowUpTests(unittest.TestCase):
         self.assertTrue(scope._ref_allowed('a/b/c@v1', sel(['a/**@v1'])))
         self.assertTrue(scope._ref_allowed('o/r/.github/workflows/x.yml@v1', sel(['o/r/.github/workflows/x.yml@v1'], sha=True)))
 
+    def test_unpinned_allowlist_matches_slashed_refs_without_widening_action_path(self):
+        sel = lambda p: {'enabled': True, 'allowed_actions': 'selected', 'sha_pinning_required': False,
+                         'github_owned_allowed': False, 'patterns_allowed': p}
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@release/v1', sel(['pullfrog/pullfrog'])))
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@refs/heads/main', sel(['pullfrog/pullfrog'])))
+        self.assertTrue(scope._ref_allowed('actions/checkout@releases/v4', sel(['actions/checkout'])))
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@release/v1', sel(['pullfrog/*'])))
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog/sub@release/v1', sel(['pullfrog/**'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog@release/v1', sel(['pullfrog/*', '!pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog/subaction@v1', sel(['pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog/sub@v1', sel(['pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog/sub@v1', sel(['pullfrog/*'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog@', sel(['pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog', sel(['pullfrog/pullfrog'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog@', sel(['pullfrog/*'])))
+        self.assertFalse(scope._ref_allowed('@v1', sel(['*'])))
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@release/v1', sel(['pullfrog/pullfrog@release/*'])))
+        self.assertFalse(scope._ref_allowed('pullfrog/pullfrog@release/v1/rc1', sel(['pullfrog/pullfrog@release/*'])))
+        self.assertTrue(scope._ref_allowed('pullfrog/pullfrog@release/v1/rc1', sel(['pullfrog/pullfrog@release/**'])))
+
+        r = repo(1, 'site', workflows={WF: ['actions/checkout@releases/v4', 'pullfrog/pullfrog@release/v1']},
+                 actions=sel(['actions/checkout', 'pullfrog/pullfrog']))
+        self.assertEqual(scope.evaluate(observation([r], enrolled=['site']), {}), [])
+
     def test_api_error_never_prints_private_endpoint(self):
         class API:
             def get(self, endpoint):
@@ -184,10 +208,31 @@ class OutputTests(unittest.TestCase):
         self.assertIn('FAIL installation_selects_all_repositories', text)
         self.assertIn('private_runs_without_exception: 1 private', text)
 
+    def test_summary_does_not_double_subtract_public_repository_in_exceptions(self):
+        pub_exception = {1: {'repository_id': 1, 'name': 'site', 'decision': 'owner receipt'}}
+        obs = observation([repo(1, 'site')], enrolled=['site'])
+        findings = scope.evaluate(obs, pub_exception)
+        text = scope.summary(obs, pub_exception, findings)
+        self.assertIn('Expected: 1 public repositories and 1 recorded private exceptions; 0 private repositories excluded', text)
+        self.assertIn('WARN exception_repository_is_public: site', text)
+
+        mixed_exceptions = {**pub_exception, **EXCEPTION}
+        mixed_repos = [repo(1, 'site'), repo(200, 'SYNTHETIC_PRIVATE_OK', 'private'),
+                       repo(300, 'SYNTHETIC_PRIVATE_EXCLUDED', 'private', workflows={})]
+        mixed_obs = observation(mixed_repos, enrolled=['site', 'SYNTHETIC_PRIVATE_OK'])
+        mixed_text = scope.summary(mixed_obs, mixed_exceptions, scope.evaluate(mixed_obs, mixed_exceptions))
+        self.assertIn('Expected: 1 public repositories and 2 recorded private exceptions; 1 private repositories excluded', mixed_text)
+        self.assertNotIn('SYNTHETIC', mixed_text)
+
     def test_exception_record_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, 'x.json')
             for bad in ({'schema_version': 2, 'private_exceptions': []},
+                        {'schema_version': True, 'private_exceptions': []},
+                        {'schema_version': False, 'private_exceptions': []},
+                        {'schema_version': 1.0, 'private_exceptions': []},
+                        {'schema_version': '1', 'private_exceptions': []},
+                        {'schema_version': 1, 'private_exceptions': [{'repository_id': True, 'decision': 'x'}]},
                         {'schema_version': 1, 'private_exceptions': [{'repository_id': '5', 'decision': 'x'}]},
                         {'schema_version': 1, 'private_exceptions': [{'repository_id': 5}]},
                         {'schema_version': 1, 'private_exceptions': [{'repository_id': 5, 'decision': 'x'}] * 2}):
