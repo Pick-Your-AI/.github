@@ -315,7 +315,14 @@ def stage_evidence(c, specialists=None, *, expected_model=None):
         policies.append({"action":"tool.use","resource":f"read:{name}","effect":"allow"})
     (root / "opencode.json").write_text(json.dumps({"policies":policies}))
     if not (root / ".git").exists():
-        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        # Pullfrog runs `git diff HEAD` and `git remote set-url origin` in this folder before
+        # the model starts, and asks the model to push whatever `git status` lists afterwards.
+        (root / ".gitignore").write_text("*\n")
+        for command in (["init", "--quiet"],
+                        ["remote", "add", "origin", f"https://github.com/{REPO}.git"],
+                        ["-c", "user.name=review", "-c", "user.email=review@localhost", "commit",
+                         "--quiet", "--allow-empty", "--no-gpg-sign", "--message", "Review evidence"]):
+            subprocess.run(["git", *command], cwd=root, check=True)
     return pages
 
 

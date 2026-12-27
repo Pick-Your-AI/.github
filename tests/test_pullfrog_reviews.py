@@ -207,8 +207,14 @@ class CandidateEvidenceTests(unittest.TestCase):
             plugin = (review / ".opencode" / "plugins" / "final-scope.js").read_text()
             self.assertIn('new Set(["read", "pullfrog_set_output"])', plugin)
             self.assertIn("!names.has(name)", plugin)
-            diff = subprocess.run(["git", "diff"], cwd=review, capture_output=True, text=True)
-            self.assertEqual(diff.returncode, 0, diff.stderr)
+            # The Pullfrog action runs these here before the model starts. A file that
+            # `git status` lists is one it later asks the model to push.
+            for command in (["diff", "--name-only", "HEAD"],
+                            ["remote", "set-url", "origin", "https://example.invalid/repo.git"],
+                            ["status", "--porcelain"]):
+                with self.subTest(command=command):
+                    result = subprocess.run(["git", *command], cwd=review, capture_output=True, text=True)
+                    self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
 
     def test_final_diff_and_consumer_evidence_use_the_test_merge_tree(self):
         with TemporaryDirectory() as folder:
